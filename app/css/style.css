@@ -251,6 +251,10 @@ select { font-family: inherit; }
   display: flex; align-items: center; gap: 6px;
   flex-wrap: wrap;
 }
+.stat-note {
+  margin-top: 6px; font-size: 11px; line-height: 1.5;
+  color: var(--text-muted);
+}
 .delta      { font-weight: 600; }
 .delta.pos  { color: var(--success); }
 .delta.neg  { color: var(--danger); }
@@ -413,6 +417,13 @@ select { font-family: inherit; }
 /* ══════════════════════════════════════════
    MUSCLE ACTIVATION MAP
    ══════════════════════════════════════════ */
+.muscle-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.muscle-chip {
+  font-size: 12px; font-weight: 500; color: var(--text);
+  padding: 4px 10px; border-radius: 4px;
+  background: rgba(255,255,255,0.05); border: 1px solid var(--border-soft);
+}
+.muscle-chip.primary { background: rgba(30,143,225,0.12); border-color: rgba(30,143,225,0.3); color: var(--blue-light); }
 .muscle-map { display: flex; flex-direction: column; gap: 10px; }
 .muscle-row { display: flex; align-items: center; gap: 10px; }
 .muscle-name { font-size: 12px; font-weight: 500; color: var(--text); width: 118px; flex-shrink: 0; }

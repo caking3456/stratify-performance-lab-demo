@@ -4,13 +4,12 @@
  *
  * Wires the simulation engine to the UI:
  *  - Skeleton SVG rendering per exercise
- *  - Live stat updates (reps, force, score)
+ *  - Live stat updates (reps, score)
  *  - Joint angle display
- *  - Muscle activation bars
- *  - Force per rep bar chart
+ *  - Fixed list of muscles each exercise trains
  *  - Set summary (text + sparkline graph)
  *  - Recommendations panel
- *  - Tab switching, export (CSV), session config
+ *  - Tab switching, session config
  */
 
 'use strict';
@@ -45,12 +44,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
 /* ══════════════════════════════════════════
    EXERCISE SELECT
+   Only the exercises the camera can track are offered.
    ══════════════════════════════════════════ */
+const SUPPORTED_EXERCISES = ['squat', 'pushup'];
+
 function populateExerciseSelect() {
   ['exerciseSelect', 'onboardExercise'].forEach(selId => {
     const sel = document.getElementById(selId);
     if (!sel) return;
-    for (const [id, ex] of Object.entries(EXERCISES)) {
+    for (const id of SUPPORTED_EXERCISES) {
+      const ex = EXERCISES[id];
+      if (!ex) continue;
       const opt = document.createElement('option');
       opt.value = id;
       opt.textContent = ex.label;
@@ -88,13 +92,11 @@ function selectOnboardMode(mode) {
 
 function onboardFinish() {
   const exercise = document.getElementById('onboardExercise').value || 'squat';
-  const mass     = parseFloat(document.getElementById('onboardMass').value) || 80;
   const reps     = parseInt(document.getElementById('onboardReps').value) || 8;
   const load     = document.getElementById('onboardLoad').value || 'Bodyweight';
 
   sessionConfig.targetReps = reps;
   sessionConfig.loadLabel  = load;
-  sim.subjectMassKg        = mass;
 
   document.getElementById('targetRepsInput').value = reps;
   document.getElementById('loadInput').value       = load;
@@ -135,18 +137,13 @@ function loadExercise(id) {
   // Render joint angle items
   renderJointAngles(ex);
 
-  // Render empty force chart (target reps)
-  renderForceChart([], sessionConfig.targetReps);
-
   // Reset stat cards
   setEl('statReps',  '0');
   setEl('statRepsDenom', sessionConfig.targetReps);
-  setEl('statForce', '—');
   setEl('statScore', '—');
   setEl('hudRep',    '0');
   setEl('hudPhase',  'SETUP');
   setEl('hudDepth',  '—');
-  setEl('hudForce',  '— N');
 
   // Reset summary
   renderSummary(null);
@@ -158,7 +155,7 @@ function loadExercise(id) {
   if (hepHeader) hepHeader.style.display = 'none';
   const hepBadgeEl = document.getElementById('hepBadge');
   if (hepBadgeEl) hepBadgeEl.style.display = 'none';
-  // Reset clinical card to AI Summary tab
+  // Reset results card to the score tab
   document.querySelectorAll('#clinicalCard .tab').forEach((t, i) => t.classList.toggle('active', i === 0));
   document.querySelectorAll('#clinicalCard .tab-pane').forEach((p, i) => p.classList.toggle('active', i === 0));
   renderRecommendations(ex.recommendations, false);
@@ -193,7 +190,7 @@ function startAnalysis() {
   setEl('statRepsDenom',   sessionConfig.targetReps);
 
   // Configure and start simulation
-  sim.load(currentExerciseId, sessionConfig.targetReps, 80);
+  sim.load(currentExerciseId, sessionConfig.targetReps);
   sim.setNumber = sessionConfig.setNumber;
   sim.onFrame       = handleFrame;
   sim.onRepComplete = handleRepComplete;
@@ -205,10 +202,6 @@ function startAnalysis() {
   btn.classList.add('recording');
   btn.querySelector('span').textContent = 'Stop Analysis';
   btn.querySelector('.btn-icon').innerHTML = stopIcon();
-
-  // Show REC badge
-  document.getElementById('recBadge').style.display = 'flex';
-  document.getElementById('simBadge').style.display = 'none';
 
   // Reset summary pane
   renderSummary(null);
@@ -223,13 +216,9 @@ function stopAnalysis() {
   btn.querySelector('span').textContent = 'Start Analysis';
   btn.querySelector('.btn-icon').innerHTML = startIcon();
 
-  document.getElementById('recBadge').style.display = 'none';
-  document.getElementById('simBadge').style.display = 'flex';
-
   if (summary) {
     renderSummary(summary);
     renderRecommendations(summary.recommendations, true);
-    renderForceChart(summary.repForces, sessionConfig.targetReps);
     renderHEP(prescribeHEP(currentExerciseId, summary));
     sessionConfig.setNumber++;
     setEl('sessionSetNum', sessionConfig.setNumber);
@@ -249,7 +238,6 @@ function handleFrame(frame) {
   setEl('hudRep',   frame.repCount + 1 > sessionConfig.targetReps ? sessionConfig.targetReps : frame.repCount + 1);
   setEl('hudPhase', frame.phase.toUpperCase());
   setEl('hudDepth', frame.depthPct + '%');
-  setEl('hudForce', frame.forceN + ' N');
 
   // HUD phase color
   const phaseEl = document.getElementById('hudPhase');
@@ -262,9 +250,6 @@ function handleFrame(frame) {
     }[frame.phase] || 'var(--blue-light)';
   }
 
-  // Live force stat
-  setEl('statForce', frame.forceN);
-
   // Dispatch phase event for pill update
   document.dispatchEvent(new CustomEvent('stratify:frame', { detail: frame }));
 
@@ -275,7 +260,7 @@ function handleFrame(frame) {
   updateJointAngles(frame.angles, getExercise(currentExerciseId), frame.hasValgus);
 }
 
-function handleRepComplete({ repNum, force, score, hasValgus }) {
+function handleRepComplete({ repNum, score, hasValgus }) {
   // Rep count
   const repEl = document.getElementById('statReps');
   if (repEl) {
@@ -297,9 +282,6 @@ function handleRepComplete({ repNum, force, score, hasValgus }) {
     setEl('statScoreSub', '⚠ Watch your knee alignment');
     document.getElementById('statScoreSub').style.color = 'var(--warn)';
   }
-
-  // Update force chart incrementally
-  renderForceChart(sim.repForces, sessionConfig.targetReps);
 }
 
 function handleSetComplete(summary) {
@@ -469,28 +451,21 @@ function updateSkeletonDepth(phase, depth, hasValgus) {
 }
 
 /* ══════════════════════════════════════════
-   MUSCLE MAP
+   MUSCLES THIS EXERCISE TRAINS
+   A fixed, per-exercise list. Video cannot see which muscles
+   fire, so nothing here is measured or animated.
    ══════════════════════════════════════════ */
 function renderMuscleMap(ex) {
   const primary = document.getElementById('musclePrimary');
   const stab    = document.getElementById('muscleStabilizers');
   if (!primary || !stab) return;
 
-  primary.innerHTML = buildMuscleRows(ex.muscles.primary);
-  stab.innerHTML    = buildMuscleRows(ex.muscles.stabilizers);
+  primary.innerHTML = buildMuscleChips(ex.muscles.primary, 'primary');
+  stab.innerHTML    = buildMuscleChips(ex.muscles.stabilizers, '');
 }
 
-function buildMuscleRows(muscles) {
-  return muscles.map(m => `
-    <div class="muscle-row">
-      <div class="muscle-name">${m.name}</div>
-      <div class="muscle-bar-bg">
-        <div class="muscle-bar" style="width:${m.pct}%;background:${m.color};"></div>
-      </div>
-      <div class="muscle-pct">${m.pct}%</div>
-      <div class="muscle-tag ${m.tag}">${m.tag === 'primary' ? 'Primary' : 'Stab.'}</div>
-    </div>
-  `).join('');
+function buildMuscleChips(muscles, cls) {
+  return muscles.map(m => `<span class="muscle-chip ${cls}">${m.name}</span>`).join('');
 }
 
 /* ══════════════════════════════════════════
@@ -523,63 +498,6 @@ function updateJointAngles(angles, ex) {
       statEl.className = 'angle-status ' + (inRange ? 'good' : close ? 'warn' : 'crit');
       statEl.textContent = inRange ? 'Optimal' : close ? 'Watch' : 'Check';
     }
-  }
-}
-
-/* ══════════════════════════════════════════
-   FORCE BAR CHART
-   ══════════════════════════════════════════ */
-function renderForceChart(forces, targetReps) {
-  const container = document.getElementById('forceChart');
-  if (!container) return;
-  container.innerHTML = '';
-
-  const maxForce = forces.length ? Math.max(...forces) : 1;
-
-  for (let i = 0; i < targetReps; i++) {
-    const col = document.createElement('div');
-    col.className = 'force-col';
-
-    const wrap = document.createElement('div');
-    wrap.className = 'force-bar-wrap';
-
-    const bar = document.createElement('div');
-    bar.className = 'force-bar-fill';
-
-    if (forces[i]) {
-      const heightPct = Math.round((forces[i] / (maxForce * 1.05)) * 100);
-      bar.style.height = heightPct + '%';
-      // Color: first rep blue, last rep warn if fatigue
-      const fatigueIdx = Math.floor(targetReps * 0.7);
-      bar.style.background = i === 0 ? 'var(--blue)' :
-                             i >= fatigueIdx && forces[i] < forces[0] * 0.88 ? 'var(--warn)' :
-                             'var(--blue)';
-    } else {
-      bar.style.height = '8%';
-      bar.style.background = 'rgba(255,255,255,0.05)';
-    }
-
-    wrap.appendChild(bar);
-    col.appendChild(wrap);
-
-    const label = document.createElement('div');
-    label.className = 'force-rep-label';
-    label.textContent = 'R' + (i + 1);
-    col.appendChild(label);
-
-    container.appendChild(col);
-  }
-
-  // Update stats below chart
-  if (forces.length) {
-    const avg     = Math.round(forces.reduce((a,b) => a+b, 0) / forces.length);
-    const peak    = Math.max(...forces);
-    const fatigue = Math.round((1 - forces[forces.length-1] / forces[0]) * 100);
-    setEl('forceStatPeak', `Peak: <strong>${peak}N (R1)</strong>`);
-    setEl('forceStatAvg',  `Avg: <strong>${avg}N</strong>`);
-    setEl('forceStatFatigue', forces.length > 2 && fatigue > 5 ? `<span style="color:var(--warn)">↓ ${fatigue}% fatigue</span>` : '');
-  } else {
-    setEl('forceStatPeak', ''); setEl('forceStatAvg', ''); setEl('forceStatFatigue', '');
   }
 }
 
@@ -761,8 +679,6 @@ function closeSessionConfig() {
 function applySessionConfig() {
   sessionConfig.targetReps = parseInt(document.getElementById('cfgReps').value) || 8;
   sessionConfig.loadLabel  = document.getElementById('cfgLoad').value || '—';
-  const mass = parseFloat(document.getElementById('cfgMass').value) || 80;
-  sim.subjectMassKg = mass;
 
   setEl('sessionLoad',      sessionConfig.loadLabel);
   setEl('sessionTargetReps', sessionConfig.targetReps);
@@ -771,44 +687,6 @@ function applySessionConfig() {
   document.getElementById('loadInput').value       = sessionConfig.loadLabel;
 
   closeSessionConfig();
-}
-
-/* ══════════════════════════════════════════
-   EXPORT CSV
-   ══════════════════════════════════════════ */
-function exportCSV() {
-  if (!sim.repForces.length) {
-    showToast('⚠ Complete a set first to export data.');
-    return;
-  }
-  const ex = getExercise(currentExerciseId);
-  const rows = [
-    ['Stratify Performance Lab — Set Export'],
-    ['Exercise', ex.label],
-    ['Set', sessionConfig.setNumber - 1],
-    ['Date', new Date().toLocaleDateString()],
-    ['Clinician', 'Dr. Chris King PT, DPT, B.S. Kinesiology'],
-    [],
-    ['Rep', 'Peak Force (N)', 'Quality Score', 'Notes'],
-    ...sim.repForces.map((f, i) => [
-      i+1, f, sim.repScores[i] || '—',
-      i+1 >= sim._faultRep ? 'Fatigue/form fault detected' : 'Clean'
-    ]),
-    [],
-    ['Avg Force (N)', Math.round(sim.repForces.reduce((a,b)=>a+b,0)/sim.repForces.length)],
-    ['Avg Score', Math.round(sim.repScores.reduce((a,b)=>a+b,0)/sim.repScores.length)],
-    ['DISCLAIMER', 'AI-generated analysis. For educational purposes only. Not medical advice.'],
-  ];
-
-  const csv  = rows.map(r => r.join(',')).join('\n');
-  const blob = new Blob([csv], { type: 'text/csv' });
-  const url  = URL.createObjectURL(blob);
-  const a    = document.createElement('a');
-  a.href = url;
-  a.download = `stratify_${currentExerciseId}_set${sessionConfig.setNumber - 1}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
-  showToast('✓ Data exported as CSV');
 }
 
 /* ══════════════════════════════════════════
