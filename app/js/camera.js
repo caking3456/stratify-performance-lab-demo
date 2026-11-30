@@ -48,7 +48,6 @@ class CameraController {
     this.isRunning      = false;
     this.exerciseId     = 'squat';
     this.targetReps     = 8;
-    this.subjectMassKg  = 80;
     this.setNumber      = 1;
 
     // Callbacks — same interface as BiomechanicsSimulation
@@ -66,7 +65,6 @@ class CameraController {
     // Rep tracking state
     this._phase         = 'setup';
     this._repCount      = 0;
-    this._repForces     = [];
     this._repScores     = [];
     this._depthHistory  = [];   // rolling window for smoothing
     this._phaseHistory  = [];   // for phase transition debouncing
@@ -89,10 +87,9 @@ class CameraController {
 
   /* ── Public API (mirrors BiomechanicsSimulation) ────────── */
 
-  load(exerciseId, targetReps, subjectMassKg) {
+  load(exerciseId, targetReps) {
     this.exerciseId     = exerciseId;
     this.targetReps     = targetReps;
-    this.subjectMassKg  = subjectMassKg;
     this._loadExerciseConfig(exerciseId);
     this._resetRepState();
   }
@@ -122,8 +119,6 @@ class CameraController {
         minRepDepth:     0.3, // minimum normalised depth to count a rep
         // Valgus: compare left vs right knee x-position relative to ankle
         checkValgus: true,
-        // Force multiplier (matches exercises.js)
-        forceMultiplier: 1.8,
         // Which landmarks to use for primary angle (knee)
         primaryAngle: { a: LM.LEFT_HIP, b: LM.LEFT_KNEE, c: LM.LEFT_ANKLE },
         // Additional angles to report
@@ -141,7 +136,6 @@ class CameraController {
         repTopAngle:    150,  // elbow back to top
         minRepDepth:     0.3,
         checkValgus: false,
-        forceMultiplier: 0.65,
         primaryAngle: { a: LM.LEFT_SHOULDER, b: LM.LEFT_ELBOW, c: LM.LEFT_WRIST },
         angles: {
           elbowL:   { a: LM.LEFT_SHOULDER,  b: LM.LEFT_ELBOW,  c: LM.LEFT_WRIST  },
@@ -259,9 +253,6 @@ class CameraController {
     ));
     const depth = Math.round(depthRaw * 100);
 
-    // Estimate instantaneous force
-    const forceN = this._estimateForce();
-
     // Check valgus (squat only)
     if (cfg.checkValgus) {
       this._hasValgus = this._detectValgus(lm);
@@ -273,7 +264,6 @@ class CameraController {
       phase:       this._phase,
       repCount:    this._repCount,
       depthPct:    depth,
-      forceN,
       tempo:       '—',
       angles,
       hasValgus:   this._hasValgus,
@@ -420,17 +410,12 @@ class CameraController {
     const fatigueDeduct = Math.max(0, (this._repCount - 1) * 2);
     const score = Math.max(55, Math.round(depthScore * 0.7 + 30 - valgusDeduct - fatigueDeduct));
 
-    // Force estimate
-    const force = this._estimateRepForce();
-
-    this._repForces.push(force);
     this._repScores.push(score);
     this._peakDepth = 0;
 
     if (this.onRepComplete) {
       this.onRepComplete({
         repNum:    this._repCount,
-        force,
         score,
         hasValgus: this._hasValgus
       });
@@ -441,26 +426,6 @@ class CameraController {
       const summary = this._buildSetSummary();
       if (this.onSetComplete) this.onSetComplete(summary);
     }
-  }
-
-  /* ── Force Estimation ───────────────────────────────────── */
-
-  _estimateForce() {
-    const bw       = this.subjectMassKg * 9.81;
-    const phase    = this._phase;
-    let mult = 1.0;
-    if (phase === 'concentric') mult = 1.3;
-    if (phase === 'bottom')     mult = 1.1;
-    if (phase === 'eccentric')  mult = 0.85;
-    const fatigue = Math.max(0.75, 1 - this._repCount * 0.012);
-    return Math.round(bw * this._cfg.forceMultiplier * mult * fatigue);
-  }
-
-  _estimateRepForce() {
-    const bw      = this.subjectMassKg * 9.81;
-    const fatigue = Math.max(0.75, 1 - (this._repCount - 1) * 0.015);
-    const variance = 0.95 + Math.random() * 0.1;
-    return Math.round(bw * this._cfg.forceMultiplier * 1.25 * fatigue * variance);
   }
 
   /* ── Valgus Detection (Squat) ───────────────────────────── */
@@ -614,15 +579,11 @@ class CameraController {
   /* ── Set Summary ────────────────────────────────────────── */
 
   _buildSetSummary() {
-    if (!this._repForces.length) return null;
+    if (!this._repScores.length) return null;
 
     const ex        = getExercise(this.exerciseId);
-    const avgForce  = Math.round(this._repForces.reduce((a,b) => a+b,0) / this._repForces.length);
-    const peakForce = Math.max(...this._repForces);
     const avgScore  = Math.round(this._repScores.reduce((a,b) => a+b,0) / this._repScores.length);
-    const fatigue   = this._repForces.length > 1
-      ? Math.round((1 - this._repForces[this._repForces.length-1] / this._repForces[0]) * 100)
-      : 0;
+    const fatigue   = scoreDropPct(this._repScores);
 
     const grade = avgScore >= 88 ? 'Excellent' :
                   avgScore >= 78 ? 'Good — Minor Corrections Needed' :
@@ -635,13 +596,10 @@ class CameraController {
       targetReps:    this.targetReps,
       completedReps: this._repCount,
       avgScore,
-      avgForce,
-      peakForce,
       fatiguePct:    fatigue,
-      repForces:     [...this._repForces],
       repScores:     [...this._repScores],
       grade,
-      summaryText:   `${this._repCount} reps completed via live camera. Avg force ${avgForce}N (peak ${peakForce}N). ${fatigue > 10 ? `${fatigue}% fatigue drop detected.` : 'Consistent force output.'} See Clinical Recommendations.`,
+      summaryText:   `${this._repCount} reps completed on camera. ${fatigue > 10 ? `Your score dropped ${fatigue}% from your first rep to your last.` : 'Your score held steady across the set.'} Check the Tips and Exercises tabs below.`,
       recommendations: ex.recommendations,
       hasValgus:     this._hasValgus,
     };
@@ -650,7 +608,6 @@ class CameraController {
   _resetRepState() {
     this._phase               = 'setup';
     this._repCount            = 0;
-    this._repForces           = [];
     this._repScores           = [];
     this._depthHistory        = [];
     this._angleBuffer         = {};
@@ -660,7 +617,6 @@ class CameraController {
   }
 
   /* ── Public getters (match BiomechanicsSimulation interface) */
-  get repForces() { return this._repForces; }
   get repScores() { return this._repScores; }
   get _faultRep() { return this._repCount; }
 }
@@ -721,7 +677,7 @@ function startCameraAnalysis() {
   if (prompt) prompt.style.display = 'none';
 
   // Wire callbacks — same as sim engine
-  camCtrl.load(currentExerciseId, sessionConfig.targetReps, 80);
+  camCtrl.load(currentExerciseId, sessionConfig.targetReps);
   camCtrl.setNumber      = sessionConfig.setNumber;
   camCtrl.onFrame        = handleFrame;
   camCtrl.onRepComplete  = handleRepComplete;
@@ -734,13 +690,12 @@ function startCameraAnalysis() {
       btn.classList.add('recording');
       btn.querySelector('span').textContent = 'Stop Analysis';
     }
-    document.getElementById('recBadge').style.display = 'flex';
     renderSummary(null);
   }).catch(err => {
     // Re-show prompt so user can try again
     if (prompt) prompt.style.display = 'flex';
     const msg = err.message.includes('MediaPipe')
-      ? '⚠ Camera analysis unavailable — MediaPipe failed to load. Check your internet connection.'
+      ? '⚠ Camera tracking could not load. Check your internet connection.'
       : '⚠ Camera access denied — please allow camera permissions and try again.';
     showToast(msg);
     console.error('[Stratify Camera] start error:', err);
@@ -755,12 +710,10 @@ function stopCameraAnalysis() {
     btn.classList.remove('recording');
     btn.querySelector('span').textContent = 'Start Analysis';
   }
-  document.getElementById('recBadge').style.display = 'none';
 
   if (summary) {
     renderSummary(summary);
     renderRecommendations(summary.recommendations, true);
-    renderForceChart(summary.repForces, sessionConfig.targetReps);
     renderHEP(prescribeHEP(currentExerciseId, summary));
     sessionConfig.setNumber++;
     setEl('sessionSetNum', sessionConfig.setNumber);

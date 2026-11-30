@@ -189,7 +189,7 @@ function prescribeHEP(exerciseId, summary) {
   // Detect valgus (knee cave)
   if (summary.hasValgus) faults.add('valgus');
 
-  // Detect fatigue (>15% force drop across set)
+  // Detect fatigue (>15% Movement Score drop across set)
   if (summary.fatiguePct > 15) faults.add('fatigue');
 
   // Detect general form breakdown

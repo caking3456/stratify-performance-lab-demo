@@ -4,14 +4,14 @@
  *
  * Each exercise defines:
  *  - label, category, description
- *  - muscles: primary and stabilizer activation (0–100%)
+ *  - muscles: main and supporting muscles the exercise trains (names are shown;
+ *    pct values only order the list and are not displayed)
  *  - joints: names and optimal angle ranges
  *  - phases: biomechanical phase labels
  *  - skeletonTop:    SVG pose at top/start position (depth = 0)
  *  - skeletonBottom: SVG pose at bottom/depth position (depth = 1)
  *    Array lengths MUST match between top and bottom for lerp to work.
  *  - recommendations: evidence-based coaching cues
- *  - forceMultiplier: scales GRF estimate relative to bodyweight
  */
 
 const EXERCISES = {
@@ -21,7 +21,6 @@ const EXERCISES = {
     label: 'Back Squat',
     category: 'Lower Body — Knee Dominant',
     description: 'Bilateral compound movement requiring coordinated hip, knee, and ankle flexion under axial spinal load.',
-    forceMultiplier: 1.8,
     phases: ['Setup', 'Eccentric', 'Bottom', 'Concentric'],
 
     muscles: {
@@ -43,7 +42,6 @@ const EXERCISES = {
       { name: 'Knee L', optMin: 80, optMax: 105, unit: '°', key: 'kneeL'  },
       { name: 'Knee R', optMin: 80, optMax: 105, unit: '°', key: 'kneeR'  },
       { name: 'Ankle',  optMin: 20, optMax: 35,  unit: '°', key: 'ankle'  },
-      { name: 'Spine',  optMin: 0,  optMax: 15,  unit: '°', key: 'spine'  },
       { name: 'Trunk',  optMin: 5,  optMax: 25,  unit: '°', key: 'trunk'  },
     ],
 
@@ -61,7 +59,7 @@ const EXERCISES = {
         priority: 'med',
         icon: '💡',
         title: 'Optimize Intra-Abdominal Pressure',
-        body: 'Core (TVA) activation under 50% suggests insufficient bracing. Teach 360° brace and Valsalva maneuver for spinal protection under heavy load.',
+        body: 'Brace before every rep. Take a 360° breath into your belly and hold it through the hardest part of the lift to protect your spine under heavy load.',
         evidence: 'McGill et al. (2003) — IAP is critical for spinal stability under axial compressive load.'
       },
       {
@@ -177,7 +175,6 @@ const EXERCISES = {
     label: 'Deadlift (Conventional)',
     category: 'Lower Body — Hip Dominant',
     description: 'Bilateral hip hinge pulling pattern loading the posterior chain through a large range of hip flexion.',
-    forceMultiplier: 2.2,
     phases: ['Setup', 'Drive', 'Lockout', 'Lower'],
 
     muscles: {
@@ -327,7 +324,6 @@ const EXERCISES = {
     label: 'Forward Lunge',
     category: 'Lower Body — Unilateral',
     description: 'Unilateral stepping pattern training single-leg stability, frontal plane control, and asymmetrical load tolerance.',
-    forceMultiplier: 1.4,
     phases: ['Step', 'Descent', 'Bottom', 'Drive Back'],
 
     muscles: {
@@ -469,7 +465,6 @@ const EXERCISES = {
     label: 'Hip Hinge / RDL',
     category: 'Lower Body — Posterior Chain',
     description: 'Romanian deadlift pattern emphasizing hamstring flexibility and posterior chain strength with minimal knee bend.',
-    forceMultiplier: 1.6,
     phases: ['Hinge', 'Descent', 'Stretch', 'Drive'],
 
     muscles: {
@@ -611,7 +606,6 @@ const EXERCISES = {
     label: 'Push-Up',
     category: 'Upper Body — Push',
     description: 'Closed-chain horizontal push requiring scapular stability, core rigidity, and coordinated upper-extremity extension.',
-    forceMultiplier: 0.65,
     phases: ['Plank', 'Descend', 'Chest Touch', 'Press'],
 
     muscles: {
@@ -632,7 +626,6 @@ const EXERCISES = {
       { name: 'Elbow L', optMin: 80, optMax: 100, unit: '°', key: 'elbowL'   },
       { name: 'Elbow R', optMin: 80, optMax: 100, unit: '°', key: 'elbowR'   },
       { name: 'Shoulder',optMin: 40, optMax: 70,  unit: '°', key: 'shoulder' },
-      { name: 'Wrist',   optMin: 60, optMax: 90,  unit: '°', key: 'wrist'    },
       { name: 'Hip',     optMin: 170,optMax: 180, unit: '°', key: 'hip'      },
       { name: 'Spine',   optMin: 0,  optMax: 5,   unit: '°', key: 'spine'    },
     ],
@@ -751,7 +744,6 @@ const EXERCISES = {
     label: 'Overhead Press',
     category: 'Upper Body — Vertical Push',
     description: 'Bilateral vertical pressing pattern loading the deltoids, rotator cuff, and upper trapezius with spinal stabilization demand.',
-    forceMultiplier: 0.55,
     phases: ['Rack', 'Press', 'Lockout', 'Lower'],
 
     muscles: {

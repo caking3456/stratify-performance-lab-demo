@@ -5,7 +5,6 @@
  * Drives a realistic exercise simulation:
  *  - Rep phase cycling (setup → eccentric → bottom → concentric)
  *  - Joint angle interpolation with jitter
- *  - Ground reaction force estimation (simplified GRF model)
  *  - Movement quality scoring
  *  - Fatigue modeling across reps
  *
@@ -23,10 +22,8 @@ class BiomechanicsSimulation {
     this.repCount      = 0;
     this.targetReps    = 8;
     this.setNumber     = 1;
-    this.subjectMassKg = 80;
 
     // Per-rep data
-    this.repForces     = [];
     this.repScores     = [];
 
     // Current frame state
@@ -46,18 +43,13 @@ class BiomechanicsSimulation {
     this.onFrame      = null;  // called every animation tick
     this.onRepComplete = null; // called when a rep finishes
     this.onSetComplete = null; // called when targetReps reached
-
-    // Force tracking
-    this._peakForceThisRep  = 0;
-    this._forceHistory      = [];
   }
 
   /* ── Public API ─────────────────────────────────────────── */
 
-  load(exerciseId, targetReps, subjectMassKg) {
+  load(exerciseId, targetReps) {
     this.exercise      = getExercise(exerciseId);
     this.targetReps    = targetReps;
-    this.subjectMassKg = subjectMassKg;
     this._reset();
   }
 
@@ -83,14 +75,11 @@ class BiomechanicsSimulation {
 
   _reset() {
     this.repCount        = 0;
-    this.repForces       = [];
     this.repScores       = [];
     this.phase           = 'setup';
     this._phaseTime      = 0;
     this._depth          = 0;
     this._targetDepth    = 0;
-    this._peakForceThisRep = 0;
-    this._forceHistory   = [];
     this._faultRep       = Math.floor(Math.random() * 3) + 3; // fault appears rep 3-5
     this._hasValgus      = false;
   }
@@ -156,19 +145,10 @@ class BiomechanicsSimulation {
     const score          = Math.max(60, Math.round(baseScore - fatiguePenalty - faultPenalty));
     this._hasValgus      = (this.repCount >= this._faultRep);
 
-    // Force estimate (simplified GRF × bodyweight)
-    const bodyweightN     = this.subjectMassKg * 9.81;
-    const fm              = this.exercise.forceMultiplier;
-    const forceVariance   = 0.9 + Math.random() * 0.2;
-    const fatigueFactor   = 1 - (this.repCount - 1) * 0.015;
-    const force           = Math.round(bodyweightN * fm * forceVariance * fatigueFactor);
-
-    this.repForces.push(force);
     this.repScores.push(score);
-    this._peakForceThisRep = 0; // reset for next rep
 
     if (this.onRepComplete) {
-      this.onRepComplete({ repNum: this.repCount, force, score, hasValgus: this._hasValgus });
+      this.onRepComplete({ repNum: this.repCount, score, hasValgus: this._hasValgus });
     }
 
     if (this.repCount >= this.targetReps) {
@@ -191,15 +171,6 @@ class BiomechanicsSimulation {
       angles[key] = Math.round(val * d + (val * 0.08) * (1 - d) + noise());
     }
 
-    // Force: peaks in concentric phase
-    const bodyweightN = this.subjectMassKg * 9.81;
-    let phaseMult = 1.0;
-    if (this.phase === 'concentric')   phaseMult = 1.3 + (1 - this._depth) * 0.4;
-    if (this.phase === 'eccentric')    phaseMult = 0.8 + this._depth * 0.3;
-    if (this.phase === 'bottom')       phaseMult = 1.1;
-    const fatigue  = 1 - (this.repCount) * 0.012;
-    const forceN   = Math.round(bodyweightN * ex.forceMultiplier * phaseMult * fatigue * (0.92 + Math.random() * 0.16));
-
     const depthPct = Math.round(d * 95 + 5);
 
     // Tempo: track approximate eccentric:isometric:concentric ratio
@@ -210,7 +181,6 @@ class BiomechanicsSimulation {
       phase:      this.phase,
       repCount:   this.repCount,
       depthPct,
-      forceN,
       tempo,
       angles,
       hasValgus:  this._hasValgus,
@@ -219,21 +189,17 @@ class BiomechanicsSimulation {
   }
 
   _buildSetSummary() {
-    if (!this.repForces.length) return null;
+    if (!this.repScores.length) return null;
 
-    const avgForce  = Math.round(this.repForces.reduce((a,b) => a+b, 0) / this.repForces.length);
-    const peakForce = Math.max(...this.repForces);
     const avgScore  = Math.round(this.repScores.reduce((a,b) => a+b, 0) / this.repScores.length);
-    const fatigue   = this.repForces.length > 1
-      ? Math.round((1 - this.repForces[this.repForces.length - 1] / this.repForces[0]) * 100)
-      : 0;
+    const fatigue   = scoreDropPct(this.repScores);
 
     const grade = avgScore >= 88 ? 'Excellent — keep it up' :
                   avgScore >= 78 ? 'Good — a few things to refine' :
                   avgScore >= 65 ? 'Fair — let\'s work on some things' :
                                    'Needs work — try lighter weight and slow it down';
 
-    const summaryText = this._buildSummaryText(avgScore, avgForce, peakForce, fatigue);
+    const summaryText = this._buildSummaryText(avgScore);
 
     return {
       exercise:     this.exercise.label,
@@ -241,10 +207,7 @@ class BiomechanicsSimulation {
       targetReps:   this.targetReps,
       completedReps:this.repCount,
       avgScore,
-      avgForce,
-      peakForce,
       fatiguePct:   fatigue,
-      repForces:    [...this.repForces],
       repScores:    [...this.repScores],
       grade,
       summaryText,
@@ -253,7 +216,7 @@ class BiomechanicsSimulation {
     };
   }
 
-  _buildSummaryText(avgScore, avgForce, peakForce, fatigue) {
+  _buildSummaryText(avgScore) {
     const ex   = this.exercise;
     const reps = this.repCount;
     const faultRep = this._faultRep;
@@ -262,22 +225,17 @@ class BiomechanicsSimulation {
                          avgScore >= 78 ? `Movement quality was good through rep ${faultRep - 1}, with notable degradation thereafter.` :
                          `Significant form breakdown occurred beginning at rep ${faultRep}.`;
 
-    const forceContext = fatigue > 12 ? `A ${fatigue}% force reduction across the set indicates moderate fatigue accumulation.` :
-                         fatigue > 5  ? `A ${fatigue}% force reduction is within acceptable range.` :
-                         `Force output was consistent across the set — strong endurance profile.`;
-
-    return `${reps} of ${this.targetReps} reps completed. ${scoreContext} Average estimated peak force was ~${avgForce}N (peak ~${peakForce}N on your first rep). ${forceContext} Check the Tips and Exercises tabs below.`;
+    return `${reps} of ${this.targetReps} reps completed. ${scoreContext} Check the Tips and Exercises tabs below.`;
   }
 }
 
-/* ── Force Estimation (standalone, for display) ─────────────
-   Simplified GRF model: F = m × a × loadFactor
-   where a is estimated from depth change rate.
-   This is for educational demonstration only.
+/* ── Fatigue from movement scores ─────────────────────────
+   Percent drop in Movement Score from the first rep to the last.
+   Used by the exercise prescription to flag fatigue.
    ─────────────────────────────────────────────────────────── */
-function estimateGRF(massKg, phaseMultiplier, exerciseMultiplier) {
-  const g = 9.81;
-  return Math.round(massKg * g * phaseMultiplier * exerciseMultiplier);
+function scoreDropPct(scores) {
+  if (!scores || scores.length < 2 || !scores[0]) return 0;
+  return Math.max(0, Math.round((1 - scores[scores.length - 1] / scores[0]) * 100));
 }
 
 function lerp(a, b, t) { return a + (b - a) * t; }
