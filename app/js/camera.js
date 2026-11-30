@@ -66,6 +66,7 @@ class CameraController {
     this._phase         = 'setup';
     this._repCount      = 0;
     this._repScores     = [];
+    this._repDepths     = [];   // 0–1 depth reached on each rep
     this._depthHistory  = [];   // rolling window for smoothing
     this._phaseHistory  = [];   // for phase transition debouncing
     this._inRep         = false;
@@ -411,6 +412,7 @@ class CameraController {
     const score = Math.max(55, Math.round(depthScore * 0.7 + 30 - valgusDeduct - fatigueDeduct));
 
     this._repScores.push(score);
+    this._repDepths.push(Math.max(0, Math.min(1, depthReached)));
     this._peakDepth = 0;
 
     if (this.onRepComplete) {
@@ -598,6 +600,7 @@ class CameraController {
       avgScore,
       fatiguePct:    fatigue,
       repScores:     [...this._repScores],
+      repDepths:     [...this._repDepths],
       grade,
       summaryText:   `${this._repCount} reps completed on camera. ${fatigue > 10 ? `Your score dropped ${fatigue}% from your first rep to your last.` : 'Your score held steady across the set.'} Check the Tips and Exercises tabs below.`,
       recommendations: ex.recommendations,
@@ -609,6 +612,7 @@ class CameraController {
     this._phase               = 'setup';
     this._repCount            = 0;
     this._repScores           = [];
+    this._repDepths           = [];
     this._depthHistory        = [];
     this._angleBuffer         = {};
     this._peakDepth           = 0;
@@ -713,6 +717,7 @@ function stopCameraAnalysis() {
 
   if (summary) {
     renderSummary(summary);
+    renderCompare(currentExerciseId, summary);
     renderRecommendations(summary.recommendations, true);
     renderHEP(prescribeHEP(currentExerciseId, summary));
     sessionConfig.setNumber++;
