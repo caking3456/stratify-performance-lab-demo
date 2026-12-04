@@ -5,9 +5,9 @@
 const OFFER = {
   contactUrl: '',            // booking page or mailto: link
   prices: {
-    review: '',              // e.g. '$__ one time'
-    coaching: '',            // e.g. '$__ per month'
-    inperson: ''             // e.g. '$__ per session'
+    review: '$99 one time',
+    coaching: '$299 a month · 3-month start',
+    inperson: '$195 per session'
   },
   photo: ''                  // e.g. 'assets/chris.jpg'
 };
