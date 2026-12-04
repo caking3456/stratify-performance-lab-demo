@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0A0D13">
 <title>Stratify Performance Lab</title>
 <meta name="description" content="A 60-second camera movement screen by Dr. Chris King PT, DPT, B.S. Kinesiology. Film a squat or push-up from the side to see your rep count, depth, joint angles and a take-home exercise sheet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -78,20 +79,26 @@
      MOBILE BOTTOM NAV  (visible ≤760px)
      ══════════════════════════════════════════════════ -->
 <nav class="bottom-nav" aria-label="Mobile navigation">
-  <div class="bottom-nav-item active">
+  <a class="bottom-nav-item" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>
+    </svg>
+    <span>Home</span>
+  </a>
+  <div class="bottom-nav-item active" aria-current="page">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
       <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
       <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
     </svg>
     <span>Analysis</span>
   </div>
-  <div class="bottom-nav-item" onclick="openSessionConfig()">
+  <button type="button" class="bottom-nav-item" onclick="openSessionConfig()">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
       <circle cx="12" cy="12" r="3"/>
       <path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
     </svg>
     <span>Settings</span>
-  </div>
+  </button>
 </nav>
 
 <!-- ══════════════════════════════════════════════════
@@ -101,8 +108,9 @@
 
   <!-- TOP BAR -->
   <header class="topbar">
+    <a href="../" class="topbar-home" aria-label="Stratify Performance Lab home"><img src="../assets/logo-mark.svg" alt="" width="32" height="22"></a>
     <div class="topbar-title">Stratify <span>Performance</span> Lab</div>
-    <div class="badge"><div class="dot"></div>Demo Active</div>
+    <div class="badge topbar-demo"><div class="dot"></div>Demo Active</div>
     <div class="badge green" id="simBadge"><div class="dot"></div>Demo Mode</div>
     <div class="topbar-spacer"></div>
     <div class="clinician-tag">
@@ -132,7 +140,7 @@
 
       <button class="btn btn-ghost" id="cameraModeBtn"
         onclick="toggleCameraMode(!cameraMode)"
-        title="Toggle live camera mode (requires rear camera)">
+        title="Use your own camera">
         📷 <span class="btn-label">Use Camera</span>
       </button>
 
@@ -233,15 +241,15 @@
             <div id="cameraPanel" style="display:none;position:relative;width:100%;height:370px;background:#080C12;border:1px solid rgba(255,255,255,0.12);border-radius:8px;overflow:hidden;flex-direction:column;align-items:center;justify-content:center;">
               <video id="cameraVideo" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;" playsinline autoplay muted></video>
               <canvas id="cameraCanvas" width="360" height="480" style="height:100%;width:auto;display:block;margin:0 auto;"></canvas>
-              <div style="position:absolute;bottom:0;left:0;right:0;background:rgba(8,12,18,0.8);border-top:1px solid rgba(255,255,255,0.07);padding:8px 16px;display:flex;gap:20px;align-items:center;font-family:var(--font);font-size:10px;color:#A3AEC2;">
+              <div style="position:absolute;bottom:0;left:0;right:0;background:rgba(8,12,18,0.8);border-top:1px solid rgba(255,255,255,0.07);padding:8px 16px;display:flex;gap:20px;align-items:center;font-family:var(--font);font-size:12px;color:#A3AEC2;">
                 <span>📷 LIVE CAMERA</span>
                 <span>Film from the side</span>
               </div>
               <div id="cameraPrompt" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(8,12,18,0.92);font-family:var(--font);color:#E8EDF5;text-align:center;padding:24px;">
                 <div style="font-size:32px;margin-bottom:12px;">📷</div>
                 <div style="font-size:14px;font-weight:600;margin-bottom:8px;">Camera access required</div>
-                <div style="font-size:12px;color:#A3AEC2;margin-bottom:20px;max-width:240px;">Point your phone at yourself from the side. Make sure your full body is visible.</div>
-                <button onclick="startCameraAnalysis()" style="background:#1E8FE1;color:#fff;border:none;border-radius:4px;font-family:var(--font);font-size:14px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;padding:12px 28px;cursor:pointer;">Allow Camera & Start</button>
+                <div style="font-size:14px;color:#A3AEC2;margin-bottom:20px;max-width:260px;line-height:1.5;">Stand your phone up about eight feet away. Turn side-on so your whole body is in frame.</div>
+                <button onclick="startCameraAnalysis()" style="background:#1E8FE1;color:#fff;border:none;border-radius:4px;font-family:var(--font);font-size:14px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;padding:14px 28px;min-height:48px;cursor:pointer;">Allow Camera & Start</button>
               </div>
             </div>
 
@@ -359,10 +367,9 @@
 <div class="toast" id="toast"></div>
 
 <!-- SCRIPTS — order matters: exercises → simulation → app -->
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
+<!-- Camera tracking: loaded after the page so the demo shows first. Only used when you turn the camera on. -->
+<script defer src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
 <script src="js/hep.js"></script>
 <script src="js/exercises.js"></script>
 <script src="js/simulation.js"></script>

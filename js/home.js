@@ -76,6 +76,10 @@ function applyOffer() {
       img.src = OFFER.photo;
       img.alt = 'Dr. Chris King, PT, DPT';
       img.className = 'photo-img';
+      img.width = 640;
+      img.height = 800;
+      img.loading = 'lazy';
+      img.decoding = 'async';
       box.appendChild(img);
       box.removeAttribute('aria-hidden');
     }
