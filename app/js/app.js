@@ -355,7 +355,7 @@ function renderSkeleton(ex) {
     const t = doc(NS, 'text');
     t.setAttribute('x', a.x); t.setAttribute('y', a.y);
     t.setAttribute('class', a.cls + (a.warn ? ' warn' : ''));
-    t.setAttribute('font-family', 'JetBrains Mono, monospace');
+    t.setAttribute('font-family', 'Schibsted Grotesk, sans-serif');
     t.setAttribute('font-size', a.small ? '9' : '10');
     t.setAttribute('font-weight', '600');
     t.textContent = a.text;
@@ -552,7 +552,7 @@ function renderSparkline(scores) {
     // Rep label
     const t = doc(NS, 'text');
     t.setAttribute('x', x); t.setAttribute('y', H);
-    t.setAttribute('font-family', 'JetBrains Mono, monospace');
+    t.setAttribute('font-family', 'Schibsted Grotesk, sans-serif');
     t.setAttribute('font-size', '8');
     t.setAttribute('fill', '#6B7894');
     t.setAttribute('text-anchor', 'middle');

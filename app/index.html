@@ -6,7 +6,8 @@
 <title>Stratify Performance Lab</title>
 <meta name="description" content="A 60-second camera movement screen by Dr. Chris King PT, DPT, B.S. Kinesiology. Film a squat or push-up from the side to see your rep count, depth, joint angles and a take-home exercise sheet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -16,7 +17,7 @@
      ══════════════════════════════════════════════════ -->
 <div class="modal-overlay" id="onboardModal" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
   <div class="modal gate-modal">
-    <img src="img/logo.png" class="onboard-logo" alt="Stratify Performance Lab">
+    <img src="../assets/logo-mark.svg" class="onboard-logo" alt="Stratify Performance Lab" width="80" height="56">
     <h2 id="gateTitle">Stratify <span>Performance</span> Lab</h2>
     <p class="gate-lede">A 60-second squat or push-up screen, built by Dr. Chris King, PT, DPT. A demo set plays as soon as you enter. Switch to your own camera any time.</p>
     <div class="gate-note">
@@ -53,7 +54,7 @@
      SIDEBAR
      ══════════════════════════════════════════════════ -->
 <nav class="sidebar" role="navigation" aria-label="Main navigation">
-  <img src="img/logo.png" class="logo-mark" alt="Stratify Performance Lab" title="Stratify Performance Lab">
+  <a href="../" class="logo-link" title="Stratify Performance Lab home"><img src="../assets/logo-mark.svg" class="logo-mark" alt="Stratify Performance Lab home"></a>
   <nav class="sidebar-nav">
     <div class="nav-item active" title="Analysis">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -192,7 +193,7 @@
           <div class="skeleton-panel" role="img" aria-label="Animated skeleton showing exercise movement">
             <!-- Exercise label top left -->
             <div style="position:absolute;top:12px;left:16px;z-index:5;">
-              <div style="font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;color:var(--white);text-transform:uppercase;letter-spacing:0.08em;" id="exercisePanelLabel"></div>
+              <div style="font-family:var(--font);font-size:13px;font-weight:700;color:var(--white);text-transform:uppercase;letter-spacing:0.08em;" id="exercisePanelLabel"></div>
               <div style="font-size:10px;color:var(--text-muted);margin-top:2px;" id="exerciseCategory"></div>
             </div>
 
@@ -232,15 +233,15 @@
             <div id="cameraPanel" style="display:none;position:relative;width:100%;height:370px;background:#080C12;border:1px solid rgba(255,255,255,0.12);border-radius:8px;overflow:hidden;flex-direction:column;align-items:center;justify-content:center;">
               <video id="cameraVideo" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;" playsinline autoplay muted></video>
               <canvas id="cameraCanvas" width="360" height="480" style="height:100%;width:auto;display:block;margin:0 auto;"></canvas>
-              <div style="position:absolute;bottom:0;left:0;right:0;background:rgba(8,12,18,0.8);border-top:1px solid rgba(255,255,255,0.07);padding:8px 16px;display:flex;gap:20px;align-items:center;font-family:'JetBrains Mono',monospace;font-size:10px;color:#6B7894;">
+              <div style="position:absolute;bottom:0;left:0;right:0;background:rgba(8,12,18,0.8);border-top:1px solid rgba(255,255,255,0.07);padding:8px 16px;display:flex;gap:20px;align-items:center;font-family:var(--font);font-size:10px;color:#A3AEC2;">
                 <span>📷 LIVE CAMERA</span>
                 <span>Film from the side</span>
               </div>
-              <div id="cameraPrompt" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(8,12,18,0.92);font-family:'Barlow',sans-serif;color:#E8EDF5;text-align:center;padding:24px;">
+              <div id="cameraPrompt" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(8,12,18,0.92);font-family:var(--font);color:#E8EDF5;text-align:center;padding:24px;">
                 <div style="font-size:32px;margin-bottom:12px;">📷</div>
                 <div style="font-size:14px;font-weight:600;margin-bottom:8px;">Camera access required</div>
-                <div style="font-size:12px;color:#6B7894;margin-bottom:20px;max-width:240px;">Point your phone at yourself from the side. Make sure your full body is visible.</div>
-                <button onclick="startCameraAnalysis()" style="background:#1E8FE1;color:#fff;border:none;border-radius:4px;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;padding:12px 28px;cursor:pointer;">Allow Camera & Start</button>
+                <div style="font-size:12px;color:#A3AEC2;margin-bottom:20px;max-width:240px;">Point your phone at yourself from the side. Make sure your full body is visible.</div>
+                <button onclick="startCameraAnalysis()" style="background:#1E8FE1;color:#fff;border:none;border-radius:4px;font-family:var(--font);font-size:14px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;padding:12px 28px;cursor:pointer;">Allow Camera & Start</button>
               </div>
             </div>
 
