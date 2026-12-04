@@ -3,13 +3,13 @@
 // Fill these in to open paid options. Until contactUrl is set, paid buttons
 // stay hidden and the note "Paid options open soon" shows instead.
 const OFFER = {
-  contactUrl: '',            // booking page or mailto: link
+  contactUrl: 'mailto:chris.king@stratify-performance.com',   // swap for a booking page later
   prices: {
     review: '$99 one time',
     coaching: '$299 a month · 3-month start',
     inperson: '$195 per session'
   },
-  photo: ''                  // e.g. 'assets/chris.jpg'
+  photo: 'assets/chris.jpg'
 };
 
 const PATTERNS = {
@@ -55,10 +55,18 @@ function applyOffer() {
     el.textContent = parts.join(' · ');
   });
   document.querySelectorAll('[data-contact]').forEach(a => {
-    if (open) { a.href = OFFER.contactUrl; a.hidden = false; }
+    if (!open) return;
+    let url = OFFER.contactUrl;
+    if (url.startsWith('mailto:') && a.dataset.subject) {
+      url += '?subject=' + encodeURIComponent(a.dataset.subject);
+    }
+    a.href = url;
+    a.hidden = false;
   });
   const note = document.getElementById('offerNote');
   if (note) note.hidden = open;
+  const line = document.getElementById('contactLine');
+  if (line) line.hidden = !open;
 
   if (OFFER.photo) {
     const box = document.getElementById('aboutPhoto');
