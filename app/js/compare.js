@@ -128,6 +128,43 @@ function figureSvg(pose, highlightKeys, tone, label) {
 }
 
 /* ══════════════════════════════════════════
+   DEPTH PER REP
+   One bar per rep, plus a plain headline for the pattern.
+   ══════════════════════════════════════════ */
+const FULL_DEPTH = 0.95;
+
+function depthHeadline(depths) {
+  if (!depths.length) return '';
+  const shortReps = depths.filter(d => d < FULL_DEPTH).length;
+  if (shortReps === 0) return 'Every rep reached full depth.';
+  // The fade: a run of full reps, then most of the rest fall short.
+  const firstShort = depths.findIndex(d => d < FULL_DEPTH);
+  const tail = depths.slice(firstShort);
+  const tailShort = tail.filter(d => d < FULL_DEPTH).length;
+  if (firstShort >= 2 && tailShort / tail.length >= 0.66) {
+    return `Strong start. Depth fades after rep ${firstShort}.`;
+  }
+  if (shortReps === depths.length) return 'No rep reached full depth this set.';
+  return `${shortReps} of ${depths.length} reps stopped short of full depth.`;
+}
+
+function depthBarsHtml(summary) {
+  const depths = (summary.repDepths || []).map(d => Math.max(0, Math.min(1, d)));
+  if (!depths.length) return '';
+  const bars = depths.map((d, i) => {
+    const h = Math.round(30 + d * 70);   // keep short reps visible
+    const warn = d < FULL_DEPTH ? ' warn' : '';
+    return `<i class="depth-bar${warn}" style="height:${h}%" title="Rep ${i + 1}: ${Math.round(d * 100)}% depth"></i>`;
+  }).join('');
+  const label = depths.map((d, i) => `rep ${i + 1} ${Math.round(d * 100)} percent`).join(', ');
+  return `
+    <p class="depth-headline">${depthHeadline(depths)}</p>
+    <div class="compare-sub">Depth per rep</div>
+    <div class="depth-bars" role="img" aria-label="Depth per rep: ${label}">${bars}</div>
+    <div class="depth-axis"><span>Rep 1</span><span>Rep ${depths.length}</span></div>`;
+}
+
+/* ══════════════════════════════════════════
    PICK WHAT TO COMPARE
    Uses the lowest-scoring rep of the set.
    ══════════════════════════════════════════ */
@@ -173,6 +210,7 @@ function compareHtml(exerciseId, summary, opts) {
   }
 
   return `
+    ${depthBarsHtml(summary)}
     <div class="compare-sub">Side view</div>
     <div class="compare-figs">${figs}</div>
     <p class="compare-caption">${caption}</p>

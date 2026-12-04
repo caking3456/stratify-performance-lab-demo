@@ -1,28 +1,29 @@
 /* ═══════════════════════════════════════════════════════════════
    Stratify Performance Lab — Stylesheet
    Dr. Chris King PT, DPT · B.S. Kinesiology
-   Color scheme: #1E8FE1 blue on #0D0F12 dark background
+   Color scheme: blue and amber on #0A0D13. One font: Schibsted Grotesk.
    ═══════════════════════════════════════════════════════════════ */
 
 /* ── Design Tokens ── */
 :root {
   --blue:         #1E8FE1;
-  --blue-light:   #3AABFF;
+  --blue-light:   #4BA3FF;
   --blue-dark:    #0F5A96;
-  --bg:           #0D0F12;
-  --bg-card:      #13161B;
-  --bg-panel:     #181C22;
+  --bg:           #0A0D13;
+  --bg-card:      #111723;
+  --bg-panel:     #161D2B;
   --border:       rgba(30, 143, 225, 0.18);
   --border-soft:  rgba(255, 255, 255, 0.07);
-  --text:         #F0F4FA;
-  --text-muted:   #6B7894;
-  --text-dim:     #3A4155;
+  --text:         #EEF2F8;
+  --text-muted:   #A3AEC2;
+  --text-dim:     #5D6880;
   --success:      #22D4A0;
-  --warn:         #F59E0B;
+  --warn:         #F6A63C;
   --danger:       #EF4444;
   --white:        #FFFFFF;
   --purple:       #8B5CF6;
   --sidebar-w:    72px;
+  --font:         'Schibsted Grotesk', 'Helvetica Neue', Arial, sans-serif;
 }
 
 /* ── Reset ── */
@@ -30,7 +31,7 @@
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: 'Barlow', sans-serif;
+  font-family: var(--font);
   font-weight: 400;
   min-height: 100vh;
   overflow-x: hidden;
@@ -89,7 +90,7 @@ select { font-family: inherit; }
 }
 .nav-item svg { flex-shrink: 0; width: 20px; height: 20px; }
 .nav-label {
-  font-family: 'Barlow Condensed', sans-serif;
+  font-family: var(--font);
   font-size: 13px; font-weight: 600;
   letter-spacing: 0.05em; text-transform: uppercase;
   opacity: 0; transition: opacity 0.18s;
@@ -124,7 +125,7 @@ select { font-family: inherit; }
   position: sticky; top: 0; z-index: 50;
 }
 .topbar-title {
-  font-family: 'Barlow Condensed', sans-serif;
+  font-family: var(--font);
   font-size: 18px; font-weight: 800;
   letter-spacing: 0.08em; text-transform: uppercase;
   color: var(--white);
@@ -200,7 +201,7 @@ select { font-family: inherit; }
   margin-bottom: 14px;
 }
 .card-title {
-  font-family: 'Barlow Condensed', sans-serif;
+  font-family: var(--font);
   font-size: 11px; font-weight: 700;
   letter-spacing: 0.12em; text-transform: uppercase;
   color: var(--text-muted);
@@ -237,7 +238,7 @@ select { font-family: inherit; }
   margin-bottom: 8px;
 }
 .stat-value {
-  font-family: 'Barlow Condensed', sans-serif;
+  font-family: var(--font);
   font-size: 38px; font-weight: 800;
   color: var(--white); line-height: 1;
 }
@@ -282,7 +283,7 @@ select { font-family: inherit; }
 .btn {
   display: inline-flex; align-items: center; gap: 7px;
   padding: 8px 16px; border-radius: 5px;
-  font-family: 'Barlow Condensed', sans-serif;
+  font-family: var(--font);
   font-size: 12px; font-weight: 700;
   letter-spacing: 0.08em; text-transform: uppercase;
   border: none; transition: all 0.18s;
@@ -355,7 +356,7 @@ select { font-family: inherit; }
   color: var(--text-muted);
 }
 .hud-value {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font); font-variant-numeric: tabular-nums;
   font-size: 14px; font-weight: 600;
   color: var(--blue-light);
 }
@@ -390,7 +391,7 @@ select { font-family: inherit; }
 
 /* Angle labels on SVG */
 .angle-label {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font); font-variant-numeric: tabular-nums;
   font-size: 10px; font-weight: 600;
   fill: var(--blue-light);
 }
@@ -405,7 +406,7 @@ select { font-family: inherit; }
    SECTION TITLES
    ══════════════════════════════════════════ */
 .section-title {
-  font-family: 'Barlow Condensed', sans-serif;
+  font-family: var(--font);
   font-size: 10px; font-weight: 800;
   letter-spacing: 0.18em; text-transform: uppercase;
   color: var(--text-dim);
@@ -429,7 +430,7 @@ select { font-family: inherit; }
 .muscle-name { font-size: 12px; font-weight: 500; color: var(--text); width: 118px; flex-shrink: 0; }
 .muscle-bar-bg { flex: 1; height: 7px; background: rgba(255,255,255,0.06); border-radius: 4px; overflow: hidden; }
 .muscle-bar { height: 100%; border-radius: 4px; transition: width 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
-.muscle-pct { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); width: 30px; text-align: right; }
+.muscle-pct { font-family: var(--font); font-variant-numeric: tabular-nums; font-size: 11px; color: var(--text-muted); width: 30px; text-align: right; }
 .muscle-tag {
   font-size: 9px; font-weight: 700;
   padding: 2px 5px; border-radius: 3px;
@@ -455,7 +456,7 @@ select { font-family: inherit; }
   margin-bottom: 5px; font-weight: 600;
 }
 .angle-deg {
-  font-family: 'Barlow Condensed', sans-serif;
+  font-family: var(--font);
   font-size: 26px; font-weight: 800;
   color: var(--white); line-height: 1;
   transition: color 0.3s;
@@ -483,7 +484,7 @@ select { font-family: inherit; }
   transition: height 0.6s ease, background 0.4s;
   min-height: 2px;
 }
-.force-rep-label { font-size: 9px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+.force-rep-label { font-size: 9px; color: var(--text-muted); font-family: var(--font); font-variant-numeric: tabular-nums; }
 .force-stats { display: flex; gap: 14px; font-size: 11px; flex-wrap: wrap; }
 .force-stats span { color: var(--text-muted); }
 .force-stats strong { color: var(--white); }
@@ -514,12 +515,12 @@ select { font-family: inherit; }
   transition: border-color 0.5s;
 }
 .score-num {
-  font-family: 'Barlow Condensed', sans-serif;
+  font-family: var(--font);
   font-size: 22px; font-weight: 800; color: var(--white);
   transition: color 0.4s;
 }
 .score-info h3 {
-  font-family: 'Barlow Condensed', sans-serif;
+  font-family: var(--font);
   font-size: 16px; font-weight: 700;
   color: var(--white); margin-bottom: 3px;
 }
@@ -635,7 +636,7 @@ select { font-family: inherit; }
   animation: fadeUp 0.3s ease;
 }
 .modal h2 {
-  font-family: 'Barlow Condensed', sans-serif;
+  font-family: var(--font);
   font-size: 22px; font-weight: 800;
   color: var(--white); margin-bottom: 6px;
   text-transform: uppercase; letter-spacing: 0.06em;
@@ -725,7 +726,7 @@ select { font-family: inherit; }
 .mode-card.active { border-color: var(--blue); background: rgba(30,143,225,0.08); }
 .mode-icon { font-size: 24px; margin-bottom: 8px; }
 .mode-title {
-  font-family: 'Barlow Condensed', sans-serif;
+  font-family: var(--font);
   font-size: 14px; font-weight: 700; color: var(--white);
   text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px;
 }
@@ -789,7 +790,7 @@ select { font-family: inherit; }
 }
 .bottom-nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
 .bottom-nav-item span {
-  font-family: 'Barlow Condensed', sans-serif;
+  font-family: var(--font);
   font-size: 9px; font-weight: 700;
   letter-spacing: 0.05em; text-transform: uppercase;
 }
@@ -900,7 +901,7 @@ select { font-family: inherit; }
 .btn-print {
   display: inline-flex; align-items: center; gap: 7px;
   padding: 8px 16px; border-radius: 5px;
-  font-family: 'Barlow Condensed', sans-serif;
+  font-family: var(--font);
   font-size: 12px; font-weight: 700;
   letter-spacing: 0.08em; text-transform: uppercase;
   border: none; transition: all 0.18s; white-space: nowrap;
@@ -964,3 +965,13 @@ select { font-family: inherit; }
 }
 .report-cta-text { font-size: 12px; color: var(--text); line-height: 1.5; flex: 1; min-width: 200px; }
 
+
+/* ── Redesign: logo link, depth per rep ── */
+.logo-link { display: block; flex-shrink: 0; }
+.logo-link:focus-visible { outline: 2px solid var(--warn); outline-offset: 4px; border-radius: 6px; }
+.logo-mark { height: 30px; }
+.depth-headline { font-size: 17px !important; font-weight: 800; color: var(--text); margin: 0 0 12px !important; letter-spacing: -0.01em; }
+.depth-bars { display: flex; align-items: flex-end; gap: 6px; height: 72px; border-bottom: 1px solid rgba(255, 255, 255, 0.15); padding-bottom: 2px; }
+.depth-bar { flex: 1; max-width: 28px; background: var(--blue); border-radius: 4px 4px 0 0; }
+.depth-bar.warn { background: var(--warn); }
+.depth-axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin: 4px 0 14px; }

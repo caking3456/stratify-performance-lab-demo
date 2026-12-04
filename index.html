@@ -3,14 +3,203 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Stratify Performance Lab</title>
-<!-- The lab lives at /app/. This page only forwards there, so every link
-     to the site root reaches the single disclaimer screen and nothing older. -->
-<meta http-equiv="refresh" content="0; url=app/">
-<link rel="canonical" href="app/">
-<script>location.replace('app/' + location.search + location.hash);</script>
+<title>Stratify Performance Lab · A physical therapist's eye, in your phone</title>
+<meta name="description" content="Film one set of squats or push-ups from the side. In 60 seconds see how deep each rep goes, where your form slips as you tire, and three drills to fix it. Built in Austin by Dr. Chris King, PT, DPT.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/home.css">
 </head>
-<body style="background:#0D0F12;color:#F0F4FA;font-family:sans-serif;padding:40px;">
-  <p>Opening the lab. If nothing happens, <a href="app/" style="color:#3AABFF;">open Stratify Performance Lab</a>.</p>
+<body>
+
+<header class="nav wrap">
+  <a class="brand" href="./" aria-label="Stratify Performance Lab home">
+    <img src="assets/logo-mark.svg" alt="" width="46" height="32">
+    <span>Stratify <span class="brand-sub">Performance Lab</span></span>
+  </a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="#how">How it works</a>
+    <a href="#learn">Learn</a>
+    <a href="guide.html">Free guide</a>
+    <a href="#work">Work with Chris</a>
+    <a class="btn btn-primary btn-sm" href="app/">Start my free screen</a>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <svg class="contours" viewBox="0 0 1440 640" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M-20 520 C 200 440, 380 560, 620 470 S 1060 380, 1460 470" stroke="#4BA3FF"/>
+    <path d="M-20 560 C 220 480, 400 600, 640 510 S 1080 420, 1460 510" stroke="#4BA3FF"/>
+    <path d="M-20 600 C 240 520, 420 640, 660 550 S 1100 460, 1460 550" stroke="#4BA3FF"/>
+    <path d="M-20 160 C 260 90, 500 200, 760 120 S 1180 60, 1460 130" stroke="#F6A63C"/>
+    <path d="M-20 200 C 280 130, 520 240, 780 160 S 1200 100, 1460 170" stroke="#F6A63C"/>
+  </svg>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow">Movement lab · Austin, Texas</span>
+      <h1>A physical therapist’s eye, in your phone.</h1>
+      <p class="lede">Film one set of squats or push-ups from the side. In 60 seconds you see how deep each rep goes, where your form slips as you tire, and three drills to fix it.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary btn-lg" href="app/">Start my free screen</a>
+        <a class="btn btn-ghost btn-lg" href="guide.html">Get the free movement guide</a>
+      </div>
+      <p class="fine">One short disclaimer, then you’re in. Your video stays on your device.</p>
+    </div>
+
+    <div class="hero-stage">
+      <svg viewBox="40 80 300 320" class="squat" role="img" aria-label="A stick figure squatting, with its depth checked against a parallel line">
+        <line x1="70" y1="300" x2="300" y2="300" stroke="#F6A63C" stroke-width="1.5" stroke-dasharray="5 6"/>
+        <text x="250" y="292" fill="#F6A63C" font-size="12">Parallel</text>
+        <line x1="100" y1="374" x2="260" y2="374" stroke="rgba(255,255,255,0.18)" stroke-width="2"/>
+        <line x1="150" y1="372" x2="184" y2="374" stroke="#EEF2F8" stroke-width="7" stroke-linecap="round"/>
+        <line x1="150" y1="372" x2="154" y2="300" stroke="#EEF2F8" stroke-width="7" stroke-linecap="round"><animate attributeName="x2" values="154;196;196;154" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/><animate attributeName="y2" values="300;304;304;300" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/></line>
+        <line x1="154" y1="300" x2="150" y2="226" stroke="#4BA3FF" stroke-width="8" stroke-linecap="round"><animate attributeName="x1" values="154;196;196;154" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/><animate attributeName="y1" values="300;304;304;300" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/><animate attributeName="x2" values="150;124;124;150" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/><animate attributeName="y2" values="226;300;300;226" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/></line>
+        <line x1="150" y1="226" x2="156" y2="136" stroke="#EEF2F8" stroke-width="8" stroke-linecap="round"><animate attributeName="x1" values="150;124;124;150" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/><animate attributeName="y1" values="226;300;300;226" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/><animate attributeName="x2" values="156;168;168;156" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/><animate attributeName="y2" values="136;214;214;136" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/></line>
+        <line x1="156" y1="136" x2="206" y2="170" stroke="#EEF2F8" stroke-width="6" stroke-linecap="round"><animate attributeName="x1" values="156;168;168;156" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/><animate attributeName="y1" values="136;214;214;136" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/><animate attributeName="x2" values="206;236;236;206" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/><animate attributeName="y2" values="170;232;232;170" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/></line>
+        <circle cx="160" cy="110" r="16" fill="#EEF2F8"><animate attributeName="cx" values="160;180;180;160" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/><animate attributeName="cy" values="110;190;190;110" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/></circle>
+        <circle cx="154" cy="300" r="7" fill="#F6A63C"><animate attributeName="cx" values="154;196;196;154" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/><animate attributeName="cy" values="300;304;304;300" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/></circle>
+        <circle cx="150" cy="226" r="7" fill="#4BA3FF"><animate attributeName="cx" values="150;124;124;150" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/><animate attributeName="cy" values="226;300;300;226" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/></circle>
+      </svg>
+      <div class="chips-tl">
+        <span class="chip">Rep <strong>6</strong> of 8</span>
+        <span class="chip chip-amber">Knee 88°</span>
+      </div>
+      <span class="chip chip-blue chip-br">Depth: past parallel</span>
+      <span class="stage-tag">Demo animation</span>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how" class="wrap section">
+  <h2>Three steps, one minute, one clear next move.</h2>
+  <div class="grid-3">
+    <div class="card step"><span class="step-n">1</span><h3>Prop your phone sideways</h3><p>Full body in frame, about eight feet back. No sensors, no app to download.</p></div>
+    <div class="card step"><span class="step-n">2</span><h3>Do one set</h3><p>Eight squats or push-ups. The lab counts reps and tracks depth and joint angles as you move.</p></div>
+    <div class="card step"><span class="step-n amber">3</span><h3>Get your Movement Read</h3><p>A one-screen result: your score, the pattern that showed up, and three drills to work on this week.</p></div>
+  </div>
+</section>
+
+<!-- MOVEMENT READ -->
+<section class="wrap section-tight">
+  <div class="read">
+    <div class="read-col">
+      <div class="read-head"><span class="read-title">Your Movement Read · Squat</span><span class="pill">Example numbers</span></div>
+      <div class="read-score">
+        <div class="ring">78</div>
+        <div><h3>Strong start. Depth fades after rep 5.</h3><p class="muted">8 of 8 reps · Movement Score out of 100</p></div>
+      </div>
+      <div>
+        <span class="label">Depth per rep</span>
+        <div class="bars" role="img" aria-label="Bar chart of depth per rep: reps 1 to 5 reach full depth, reps 6 to 8 fall short">
+          <i style="height:100%"></i><i style="height:100%"></i><i style="height:98%"></i><i style="height:95%"></i><i style="height:90%"></i><i class="warn" style="height:82%"></i><i class="warn" style="height:68%"></i><i class="warn" style="height:73%"></i>
+        </div>
+        <div class="bars-axis"><span>Rep 1</span><span>Rep 8</span></div>
+      </div>
+    </div>
+    <div class="read-col">
+      <div class="overlay">
+        <svg viewBox="80 160 200 230" width="200" height="230" role="img" aria-label="Your best rep in blue overlaid with your seventh rep in orange, which stops higher">
+          <line x1="100" y1="374" x2="260" y2="374" stroke="rgba(255,255,255,0.18)" stroke-width="2"/>
+          <polyline points="184,374 150,372 196,304 124,300 168,214" fill="none" stroke="#4BA3FF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <polyline points="150,372 186,306 136,280 170,196" fill="none" stroke="#F6A63C" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+          <line x1="90" y1="300" x2="270" y2="300" stroke="#C9D2E1" stroke-width="1" stroke-dasharray="4 6"/>
+        </svg>
+        <div class="legend"><span class="blue">Blue: your rep 1</span><span class="amber">Orange: your rep 7</span><span class="muted">You against your own best rep.</span></div>
+      </div>
+      <div>
+        <span class="label">This week’s three drills</span>
+        <ul class="drills">
+          <li>Tempo squat: 3 seconds down, 5 reps, stop before the fade</li>
+          <li>Ankle dorsiflexion mobilization, 2 sets of 10</li>
+          <li>Single-leg glute bridge, 2 sets of 8 each side</li>
+        </ul>
+      </div>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="app/">Get my own Read</a>
+        <a class="btn btn-ghost" href="#work">Have Chris review my video</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LEARN -->
+<section id="learn" class="wrap section">
+  <div class="section-head">
+    <h2>Learn the three patterns the lab looks for.</h2>
+    <p class="muted big">Each one has a name, a reason it matters, and a first drill. Tap a pattern.</p>
+  </div>
+  <div class="grid-3" role="tablist" aria-label="Movement patterns">
+    <button class="pattern active" role="tab" aria-selected="true" data-pattern="fade"><strong>The fade</strong><span>Depth drops in the last reps of a set.</span></button>
+    <button class="pattern" role="tab" aria-selected="false" data-pattern="cave"><strong>The cave</strong><span>Knees drift inward on a squat.</span></button>
+    <button class="pattern" role="tab" aria-selected="false" data-pattern="short"><strong>The short push-up</strong><span>Elbows stop above 90 degrees.</span></button>
+  </div>
+  <div class="card pattern-detail" role="tabpanel" aria-live="polite">
+    <div><span class="label amber">What it looks like</span><p id="pLooks">Your first reps reach full depth. The last few stop higher.</p></div>
+    <div><span class="label amber">Why it matters</span><p id="pWhy">Tired legs cut range first. Training the end of the set builds strength you can use when you are tired.</p></div>
+    <div><span class="label amber">First drill</span><p id="pDrill">Tempo squat: 3 seconds down, 5 reps, and stop the set before the fade starts.</p></div>
+    <div><span class="label amber">How the camera sees it</span><p id="pCamera">Depth per rep, filmed from the side.</p></div>
+  </div>
+</section>
+
+<!-- FREE GUIDE -->
+<section class="wrap section-tight">
+  <div class="guide-band">
+    <div>
+      <span class="eyebrow">Free guide</span>
+      <h2>The desk-day movement reset</h2>
+      <p class="muted big">Six rules from a physical therapist for people who sit most of the day. One page, about three minutes to read, nothing to sign up for.</p>
+    </div>
+    <a class="btn btn-primary btn-lg" href="guide.html">Read the free guide</a>
+  </div>
+</section>
+
+<!-- HONEST LIMITS -->
+<section class="wrap section">
+  <div class="limits">
+    <h2>What your phone can see, and what it can’t.</h2>
+    <div><span class="label blue">The lab measures</span><p>Reps, depth, knee, hip and elbow angles from the side, knees drifting in on a squat, and how all of that changes across a set.</p></div>
+    <div><span class="label amber">It does not measure</span><p>Force, muscle activation, pain or injury. It does not diagnose. If a movement hurts, see a licensed clinician.</p></div>
+  </div>
+</section>
+
+<!-- WORK WITH CHRIS -->
+<section id="work" class="wrap section">
+  <h2>Start free. Go deeper when you want a plan.</h2>
+  <div class="grid-4">
+    <div class="card tier"><span class="tier-price">Free</span><h3>60-second screen</h3><p>Your Movement Read and three drills, on the spot.</p><a class="btn btn-ghost btn-sm" href="app/">Start my free screen</a></div>
+    <div class="card tier tier-main"><span class="tier-price" data-price="review"></span><h3>Movement Review</h3><p>Chris watches your video and sends you a one-page plan.</p><a class="btn btn-primary btn-sm" data-contact data-subject="Movement Review" href="#" hidden>Ask about a review</a></div>
+    <div class="card tier"><span class="tier-price" data-price="coaching"></span><h3>Executive coaching</h3><p>A training plan built around your calendar, with a new Read every two weeks.</p><a class="btn btn-ghost btn-sm" data-contact data-subject="Executive coaching" href="#" hidden>Ask about coaching</a></div>
+    <div class="card tier tier-local"><span class="tier-price amber" data-price="inperson" data-suffix="Austin only"></span><h3>In-person lab session</h3><p>Sixty minutes with Chris at your gym or office, with a full movement screen.</p><a class="btn btn-ghost btn-sm" data-contact data-subject="In-person lab session" href="#" hidden>Ask about a session</a></div>
+  </div>
+  <p class="muted" id="offerNote">Paid options open soon. Start with the free screen.</p>
+  <p class="muted" id="contactLine" hidden>Questions first? Email <a href="mailto:chris.king@stratify-performance.com">chris.king@stratify-performance.com</a>.</p>
+  <p class="muted fine">Paid options are fitness coaching and education, not physical therapy treatment.</p>
+</section>
+
+<!-- ABOUT -->
+<section class="wrap section-tight">
+  <div class="about card">
+    <div class="photo" id="aboutPhoto" aria-hidden="true">
+      <img src="assets/logo-mark.svg" alt="" width="120" height="84">
+    </div>
+    <div class="about-copy">
+      <span class="eyebrow">Built in Austin</span>
+      <h2>Dr. Chris King, PT, DPT</h2>
+      <p>B.S. in Kinesiology. Austin local and UT alum. Chris treated patients, reviewed physical therapy care, and now builds tools that put a clinician’s eye within reach of anyone with a phone.</p>
+      <a class="btn btn-primary" href="app/">Start my free screen</a>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="wrap footer-row">
+    <span class="footer-brand"><img src="assets/logo-mark.svg" alt="" width="26" height="18">Made in Austin, Texas</span>
+    <span>Educational use only. Not medical advice.</span>
+  </div>
+</footer>
+
+<script src="js/home.js"></script>
 </body>
 </html>

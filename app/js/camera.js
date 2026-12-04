@@ -560,19 +560,19 @@ class CameraController {
       concentric: '#3AABFF',
     };
     ctx.fillStyle = phaseColors[this._phase] || '#6B7894';
-    ctx.font = 'bold 14px "JetBrains Mono", monospace';
+    ctx.font = 'bold 14px "Schibsted Grotesk", sans-serif';
     ctx.fillText(this._phase.toUpperCase(), 16, 28);
 
     // Valgus warning
     if (this._hasValgus) {
       ctx.fillStyle = '#F59E0B';
-      ctx.font = 'bold 13px "JetBrains Mono", monospace';
+      ctx.font = 'bold 13px "Schibsted Grotesk", sans-serif';
       ctx.fillText('⚠ VALGUS', 16, 50);
     }
 
     // Rep counter (top right)
     ctx.fillStyle = '#3AABFF';
-    ctx.font = 'bold 20px "Barlow Condensed", sans-serif';
+    ctx.font = 'bold 20px "Schibsted Grotesk", sans-serif';
     ctx.textAlign = 'right';
     ctx.fillText(`REP ${this._repCount}/${this.targetReps}`, W - 16, 28);
     ctx.textAlign = 'left';
