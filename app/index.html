@@ -12,81 +12,17 @@
 <body>
 
 <!-- ══════════════════════════════════════════════════
-     ONBOARDING MODAL  (3-step guided start)
+     ENTRY GATE  (the only screen before the lab: the disclaimer)
      ══════════════════════════════════════════════════ -->
-<div class="modal-overlay" id="onboardModal">
-  <div class="modal" style="max-width:480px;">
-
-    <!-- Progress dots -->
-    <div class="onboard-steps">
-      <div class="onboard-dot active" id="dot1"></div>
-      <div class="onboard-dot" id="dot2"></div>
-      <div class="onboard-dot" id="dot3"></div>
+<div class="modal-overlay" id="onboardModal" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="modal gate-modal">
+    <img src="img/logo.png" class="onboard-logo" alt="Stratify Performance Lab">
+    <h2 id="gateTitle">Stratify <span>Performance</span> Lab</h2>
+    <p class="gate-lede">A 60-second squat or push-up screen, built by Dr. Chris King, PT, DPT. A demo set plays as soon as you enter. Switch to your own camera any time.</p>
+    <div class="gate-note">
+      <strong>Educational use only.</strong> This tool does not diagnose, treat or replace an evaluation by a licensed clinician. If a movement hurts, stop and get it checked. Video from your camera stays on your device.
     </div>
-
-    <!-- Step 1: Welcome -->
-    <div class="onboard-step" id="onboardStep1">
-      <img src="img/logo.png" class="onboard-logo" alt="Stratify Performance Lab">
-      <h2>Stratify <span>Performance</span> Lab</h2>
-      <p class="onboard-sub">60-second camera movement screen</p>
-      <p style="font-size:13px;color:var(--text-muted);line-height:1.7;margin-bottom:16px;">
-        Built by <strong style="color:var(--white)">Dr. Chris King PT, DPT, B.S. Kinesiology</strong> to make expert-level movement analysis more accessible — for athletes, coaches, and patients alike.
-      </p>
-      <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="onboardNext(1)">
-        Get Started →
-      </button>
-    </div>
-
-    <!-- Step 2: Session Setup -->
-    <div class="onboard-step" id="onboardStep2" style="display:none;">
-      <h2>Your <span>Session</span></h2>
-      <p style="font-size:12px;color:var(--text-muted);margin-bottom:20px;">These details set up your session.</p>
-
-      <div class="onboard-field">
-        <label>Exercise</label>
-        <select id="onboardExercise" class="exercise-select" style="width:100%;"></select>
-      </div>
-
-      <div class="onboard-field">
-        <label>Target reps</label>
-        <input id="onboardReps" type="number" min="1" max="20" value="8">
-      </div>
-
-      <div class="onboard-field">
-        <label>Working weight <span style="color:var(--text-dim);font-weight:400;">(optional)</span></label>
-        <input id="onboardLoad" type="text" placeholder="e.g. 135 lbs, bodyweight">
-      </div>
-
-      <div class="onboard-nav">
-        <button class="btn btn-ghost" onclick="onboardBack(2)">← Back</button>
-        <button class="btn btn-primary" onclick="onboardNext(2)">Continue →</button>
-      </div>
-    </div>
-
-    <!-- Step 3: Choose Mode -->
-    <div class="onboard-step" id="onboardStep3" style="display:none;">
-      <h2>Choose <span>Mode</span></h2>
-      <p style="font-size:12px;color:var(--text-muted);margin-bottom:20px;">How do you want to run your analysis?</p>
-
-      <div class="mode-cards">
-        <div class="mode-card active" id="modeSimCard" onclick="selectOnboardMode('sim')">
-          <div class="mode-icon">🎮</div>
-          <div class="mode-title">Demo Mode</div>
-          <div class="mode-desc">Simulated movement, no camera needed. Try the squat and push-up.</div>
-        </div>
-        <div class="mode-card" id="modeCamCard" onclick="selectOnboardMode('cam')">
-          <div class="mode-icon">📷</div>
-          <div class="mode-title">Live Camera</div>
-          <div class="mode-desc">Film from the side with your full body in frame. Works for the squat and push-up.</div>
-        </div>
-      </div>
-
-      <div class="onboard-nav">
-        <button class="btn btn-ghost" onclick="onboardBack(3)">← Back</button>
-        <button class="btn btn-primary" onclick="onboardFinish()">Start Analysis →</button>
-      </div>
-    </div>
-
+    <button class="btn btn-primary gate-btn" id="startScreenBtn" onclick="onboardFinish()">I understand, enter the lab</button>
   </div>
 </div>
 
@@ -102,7 +38,7 @@
           style="display:block;width:100%;margin-top:4px;background:var(--bg-panel);border:1px solid var(--border-soft);border-radius:4px;padding:8px 12px;color:var(--text);font-size:14px;outline:none;">
       </label>
       <label style="font-size:12px;color:var(--text-muted);">Load / Weight
-        <input id="cfgLoad" type="text" value="185 lbs" placeholder="e.g. 185 lbs, BW, etc."
+        <input id="cfgLoad" type="text" value="Bodyweight" placeholder="e.g. 185 lbs, BW, etc."
           style="display:block;width:100%;margin-top:4px;background:var(--bg-panel);border:1px solid var(--border-soft);border-radius:4px;padding:8px 12px;color:var(--text);font-size:14px;outline:none;">
       </label>
     </div>
@@ -201,12 +137,12 @@
 
       <!-- Hidden inputs synced to session config -->
       <input type="hidden" id="targetRepsInput" value="8">
-      <input type="hidden" id="loadInput" value="185 lbs">
+      <input type="hidden" id="loadInput" value="Bodyweight">
 
       <div class="session-info ctrl-secondary">
         Set: <strong id="sessionSetNum">1</strong>
         &nbsp;|&nbsp; Reps: <strong id="sessionTargetReps">8</strong>
-        &nbsp;|&nbsp; Load: <strong id="sessionLoad">185 lbs</strong>
+        &nbsp;|&nbsp; Load: <strong id="sessionLoad">Bodyweight</strong>
       </div>
     </div>
 
@@ -340,6 +276,14 @@
       </div><!-- /right col -->
     </div><!-- /grid-main -->
 
+    <!-- ── REP COMPARE (stick figures) ─────────────────────── -->
+    <div class="card" id="compareCard" style="display:none;">
+      <div class="card-header">
+        <span class="card-title">Your rep vs a good rep</span>
+      </div>
+      <div id="compareBody" class="compare"></div>
+    </div>
+
     <!-- ── CLINICAL ANALYSIS ─────────────────────────────────── -->
     <div class="card" id="clinicalCard">
       <div class="card-header">
@@ -389,6 +333,7 @@
           <button class="btn btn-print" onclick="printHEP()">🖨 Print Take-Home Sheet</button>
         </div>
         <div id="hepContainer"></div>
+        <div class="report-cta" id="reportCta" style="display:none;"></div>
       </div>
 
     </div><!-- /clinical card -->
@@ -420,6 +365,7 @@
 <script src="js/hep.js"></script>
 <script src="js/exercises.js"></script>
 <script src="js/simulation.js"></script>
+<script src="js/compare.js"></script>
 <script src="js/app.js"></script>
 <script src="js/camera.js"></script>
 

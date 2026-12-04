@@ -25,6 +25,8 @@ class BiomechanicsSimulation {
 
     // Per-rep data
     this.repScores     = [];
+    this.repDepths     = [];   // 0–1 depth reached on each rep (1 = a good bottom)
+    this._repTarget    = 1;    // depth this rep will reach
 
     // Current frame state
     this.phase         = 'setup';   // setup | eccentric | bottom | concentric
@@ -76,6 +78,8 @@ class BiomechanicsSimulation {
   _reset() {
     this.repCount        = 0;
     this.repScores       = [];
+    this.repDepths       = [];
+    this._repTarget      = 1;
     this.phase           = 'setup';
     this._phaseTime      = 0;
     this._depth          = 0;
@@ -105,17 +109,17 @@ class BiomechanicsSimulation {
         break;
 
       case 'eccentric':
-        this._depth = Math.min(this._phaseTime / this._phaseDur.eccentric, 1.0);
+        this._depth = Math.min(this._phaseTime / this._phaseDur.eccentric, 1.0) * this._repTarget;
         if (this._phaseTime >= this._phaseDur.eccentric) this._nextPhase('bottom');
         break;
 
       case 'bottom':
-        this._depth = 1.0;
+        this._depth = this._repTarget;
         if (this._phaseTime >= this._phaseDur.bottom) this._nextPhase('concentric');
         break;
 
       case 'concentric':
-        this._depth = Math.max(1.0 - this._phaseTime / this._phaseDur.concentric, 0.0);
+        this._depth = Math.max(1.0 - this._phaseTime / this._phaseDur.concentric, 0.0) * this._repTarget;
         if (this._phaseTime >= this._phaseDur.concentric) {
           this._depth = 0;
           this._completeRep();
@@ -131,18 +135,27 @@ class BiomechanicsSimulation {
   }
 
   _nextPhase(p) {
+    if (p === 'eccentric') this._repTarget = this._depthForRep(this.repCount + 1);
     this.phase      = p;
     this._phaseTime = 0;
   }
 
+  // Depth fades a little once the fault rep arrives, as it would with fatigue
+  _depthForRep(n) {
+    const faded = Math.max(0, n - this._faultRep + 1);
+    return Math.max(0.7, 1 - faded * (0.04 + Math.random() * 0.03));
+  }
+
   _completeRep() {
     this.repCount++;
+    this.repDepths.push(this._repTarget);
 
     // Quality degrades with fatigue
     const fatiguePenalty = (this.repCount - 1) * (2.5 + Math.random() * 1.5);
     const faultPenalty   = (this.repCount >= this._faultRep) ? (5 + Math.random() * 8) : 0;
     const baseScore      = 90 + Math.random() * 5;
-    const score          = Math.max(60, Math.round(baseScore - fatiguePenalty - faultPenalty));
+    const depthPenalty   = (1 - this._repTarget) * 25;
+    const score          = Math.max(60, Math.round(baseScore - fatiguePenalty - faultPenalty - depthPenalty));
     this._hasValgus      = (this.repCount >= this._faultRep);
 
     this.repScores.push(score);
@@ -209,6 +222,7 @@ class BiomechanicsSimulation {
       avgScore,
       fatiguePct:   fatigue,
       repScores:    [...this.repScores],
+      repDepths:    [...this.repDepths],
       grade,
       summaryText,
       recommendations: this.exercise.recommendations,

@@ -20,7 +20,7 @@
 const sim = new BiomechanicsSimulation();
 
 let currentExerciseId = 'squat';
-let sessionConfig     = { targetReps: 8, setNumber: 1, loadLabel: '185 lbs' };
+let sessionConfig     = { targetReps: 8, setNumber: 1, loadLabel: 'Bodyweight' };
 let lastPrescribedHEP = [];
 
 /* ══════════════════════════════════════════
@@ -49,7 +49,7 @@ document.addEventListener('DOMContentLoaded', () => {
 const SUPPORTED_EXERCISES = ['squat', 'pushup'];
 
 function populateExerciseSelect() {
-  ['exerciseSelect', 'onboardExercise'].forEach(selId => {
+  ['exerciseSelect'].forEach(selId => {
     const sel = document.getElementById(selId);
     if (!sel) return;
     for (const id of SUPPORTED_EXERCISES) {
@@ -64,54 +64,18 @@ function populateExerciseSelect() {
 }
 
 /* ══════════════════════════════════════════
-   ONBOARDING
+   ENTRY GATE
+   The disclaimer is the only screen before the lab. Entering loads the
+   squat and plays a demo set right away. The control bar switches to the
+   push-up or to the camera; Settings still changes reps and load.
    ══════════════════════════════════════════ */
-let onboardSelectedMode = 'sim';
-
-function onboardNext(step) {
-  document.getElementById('onboardStep' + step).style.display = 'none';
-  document.getElementById('onboardStep' + (step + 1)).style.display = 'block';
-  document.querySelectorAll('.onboard-dot').forEach((d, i) => {
-    d.classList.toggle('active', i <= step - 1);
-  });
-}
-
-function onboardBack(step) {
-  document.getElementById('onboardStep' + step).style.display = 'none';
-  document.getElementById('onboardStep' + (step - 1)).style.display = 'block';
-  document.querySelectorAll('.onboard-dot').forEach((d, i) => {
-    d.classList.toggle('active', i <= step - 3);
-  });
-}
-
-function selectOnboardMode(mode) {
-  onboardSelectedMode = mode;
-  document.getElementById('modeSimCard').classList.toggle('active', mode === 'sim');
-  document.getElementById('modeCamCard').classList.toggle('active', mode === 'cam');
-}
-
 function onboardFinish() {
-  const exercise = document.getElementById('onboardExercise').value || 'squat';
-  const reps     = parseInt(document.getElementById('onboardReps').value) || 8;
-  const load     = document.getElementById('onboardLoad').value || 'Bodyweight';
-
-  sessionConfig.targetReps = reps;
-  sessionConfig.loadLabel  = load;
-
-  document.getElementById('targetRepsInput').value = reps;
-  document.getElementById('loadInput').value       = load;
-  setEl('sessionLoad',       load);
-  setEl('sessionTargetReps', reps);
-  setEl('statRepsDenom',     reps);
-
-  document.getElementById('exerciseSelect').value = exercise;
-  loadExercise(exercise);
+  const sel = document.getElementById('exerciseSelect');
+  sel.value = 'squat';
+  sel.dispatchEvent(new Event('change'));   // loads the exercise and its panel label
 
   document.getElementById('onboardModal').style.display = 'none';
-
-  if (onboardSelectedMode === 'cam') {
-    setTimeout(() => toggleCameraMode(true), 300);
-  }
+  startAnalysis();
 }
 
 function onExerciseChange() {
@@ -155,6 +119,8 @@ function loadExercise(id) {
   if (hepHeader) hepHeader.style.display = 'none';
   const hepBadgeEl = document.getElementById('hepBadge');
   if (hepBadgeEl) hepBadgeEl.style.display = 'none';
+  renderReportCta(false);
+  renderCompare(id, null);
   // Reset results card to the score tab
   document.querySelectorAll('#clinicalCard .tab').forEach((t, i) => t.classList.toggle('active', i === 0));
   document.querySelectorAll('#clinicalCard .tab-pane').forEach((p, i) => p.classList.toggle('active', i === 0));
@@ -218,6 +184,7 @@ function stopAnalysis() {
 
   if (summary) {
     renderSummary(summary);
+    renderCompare(currentExerciseId, summary);
     renderRecommendations(summary.recommendations, true);
     renderHEP(prescribeHEP(currentExerciseId, summary));
     sessionConfig.setNumber++;
@@ -631,6 +598,7 @@ function renderHEP(drills) {
   if (!drills || !drills.length) {
     if (badge)  badge.style.display = 'none';
     if (header) header.style.display = 'none';
+    renderReportCta(false);
     return;
   }
 
@@ -650,6 +618,20 @@ function renderHEP(drills) {
       </div>
     </div>
   `).join('') + '</div>';
+  renderReportCta(true);
+}
+
+/* Next step: the paid Movement Report, shown at the end of the exercises */
+function renderReportCta(show) {
+  const el = document.getElementById('reportCta');
+  if (!el) return;
+  // Hidden until FULL_REPORT_URL (compare.js) points somewhere real,
+  // so the live site never shows a button that goes nowhere.
+  if (!show || !fullReportLinkIsSet()) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  el.innerHTML = `
+    <div class="report-cta-text">This screen covers one set. The full Movement Report goes deeper.</div>
+    ${fullReportButtonHtml()}`;
+  el.style.display = 'flex';
 }
 
 /* ══════════════════════════════════════════
@@ -729,6 +711,10 @@ function printHEP() {
     </div>
   `).join('');
 
+  // PLACEHOLDER until FULL_REPORT_URL (compare.js) is set
+  const reportHref     = fullReportLinkIsSet() ? FULL_REPORT_URL : '#';
+  const reportLinkNote = fullReportLinkIsSet() ? `<div style="font-size:11px;color:#888;margin-top:8px;">${FULL_REPORT_URL}</div>` : '';
+
   const html = `<!DOCTYPE html><html lang="en"><head>
     <meta charset="UTF-8">
     <title>Movement Plan &mdash; ${ex.label}</title>
@@ -758,6 +744,12 @@ function printHEP() {
       ${drillsHtml}
       <div style="margin-top:28px;padding:12px 16px;border:1px solid #f0c060;background:#fffbf0;border-radius:4px;font-size:11px;color:#888;line-height:1.6;">
         &#9888; <strong>Educational Use Only.</strong> These exercises are for informational purposes only and do not constitute medical advice, diagnosis, or treatment. Always consult a licensed physical therapist or physician before beginning any exercise program.
+      </div>
+      <div style="margin-top:28px;padding:20px;border:2px solid #1E8FE1;border-radius:6px;text-align:center;page-break-inside:avoid;">
+        <div style="font-size:15px;font-weight:700;color:#1a1a1a;margin-bottom:6px;">Your next step</div>
+        <div style="font-size:13px;color:#444;line-height:1.6;margin-bottom:14px;">This screen covers one set. The full Movement Report goes deeper.</div>
+        <a href="${reportHref}" style="display:inline-block;background:#1E8FE1;color:#fff;text-decoration:none;font-family:Arial,sans-serif;font-size:14px;font-weight:700;padding:12px 24px;border-radius:5px;">Get your full Movement Report</a>
+        ${reportLinkNote}
       </div>
       <div style="margin-top:16px;text-align:center;font-size:10px;color:#ccc;">Stratify Performance Lab &middot; ${date}</div>
     </div>

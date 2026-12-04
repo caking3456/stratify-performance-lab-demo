@@ -917,3 +917,50 @@ select { font-family: inherit; }
   line-height: 1.6;
 }
 .hep-disclaimer strong { color: var(--warn); }
+
+/* ══════════════════════════════════════════
+   ENTRY GATE (disclaimer is the only screen)
+   ══════════════════════════════════════════ */
+.modal-overlay#onboardModal { overflow-y: auto; }
+.gate-modal { max-width: 440px; text-align: center; padding: 32px 28px; }
+.gate-lede { font-size: 14px !important; color: var(--text) !important; line-height: 1.6; margin: 10px 0 16px !important; }
+.gate-note {
+  text-align: left; font-size: 12px; color: var(--text-muted); line-height: 1.6;
+  background: rgba(245,158,11,0.06); border: 1px solid rgba(245,158,11,0.2);
+  border-radius: 7px; padding: 12px 14px; margin-bottom: 20px;
+}
+.gate-note strong { color: var(--warn); }
+.gate-btn { width: 100%; justify-content: center; padding: 14px 16px; font-size: 15px; }
+
+/* ══════════════════════════════════════════
+   STICK-FIGURE COMPARE
+   ══════════════════════════════════════════ */
+.compare-sub {
+  font-size: 10px; font-weight: 600; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.08em; margin: 6px 0 6px;
+}
+.compare-figs { display: flex; gap: 14px; justify-content: flex-start; flex-wrap: wrap; }
+.fig { margin: 0; text-align: center; }
+.fig svg { display: block; max-width: 100%; height: auto; }
+.fig figcaption { font-size: 11px; font-weight: 600; margin-top: 2px; }
+.fig figcaption.good  { color: var(--success); }
+.fig figcaption.yours { color: var(--warn); }
+.compare-caption { font-size: 12px !important; color: var(--text-muted); line-height: 1.6; margin: 6px 0 8px !important; }
+
+/* ══════════════════════════════════════════
+   FULL MOVEMENT REPORT BUTTON
+   ══════════════════════════════════════════ */
+.btn-report {
+  background: var(--blue); color: var(--white); text-decoration: none;
+  justify-content: center; padding: 11px 18px; font-size: 13px; cursor: pointer;
+}
+.btn-report:hover { background: var(--blue-light); }
+.btn-report-block { display: flex; width: 100%; }
+.report-cta {
+  margin-top: 16px; padding: 14px;
+  border: 1px solid var(--border); border-radius: 7px;
+  background: rgba(30,143,225,0.06);
+  align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+}
+.report-cta-text { font-size: 12px; color: var(--text); line-height: 1.5; flex: 1; min-width: 200px; }
+
