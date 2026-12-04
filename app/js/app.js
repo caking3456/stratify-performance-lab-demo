@@ -64,49 +64,18 @@ function populateExerciseSelect() {
 }
 
 /* ══════════════════════════════════════════
-   START SCREEN
-   One screen: pick squat or push-up, pick demo or camera, then Start.
-   Reps and load keep their defaults; Settings can still change them.
+   ENTRY GATE
+   The disclaimer is the only screen before the lab. Entering loads the
+   squat and plays a demo set right away. The control bar switches to the
+   push-up or to the camera; Settings still changes reps and load.
    ══════════════════════════════════════════ */
-let onboardSelectedMode = 'sim';
-let startExercise       = 'squat';
-
-function setChoice(onId, offId) {
-  const on = document.getElementById(onId), off = document.getElementById(offId);
-  if (on)  { on.classList.add('active');     on.setAttribute('aria-checked', 'true'); }
-  if (off) { off.classList.remove('active'); off.setAttribute('aria-checked', 'false'); }
-}
-
-function pickStartExercise(id) {
-  startExercise = id;
-  if (id === 'pushup') setChoice('pickPushup', 'pickSquat');
-  else                 setChoice('pickSquat', 'pickPushup');
-}
-
-function selectOnboardMode(mode) {
-  onboardSelectedMode = mode;
-  if (mode === 'cam') setChoice('pickCam', 'pickSim');
-  else                setChoice('pickSim', 'pickCam');
-  setEl('startHint', mode === 'cam'
-    ? 'Prop your phone to the side with your full body in frame. Your browser will ask to use the camera.'
-    : 'Demo plays a simulated set so you can see the full result.');
-}
-
 function onboardFinish() {
-  const exercise = SUPPORTED_EXERCISES.includes(startExercise) ? startExercise : 'squat';
-
   const sel = document.getElementById('exerciseSelect');
-  sel.value = exercise;
+  sel.value = 'squat';
   sel.dispatchEvent(new Event('change'));   // loads the exercise and its panel label
 
   document.getElementById('onboardModal').style.display = 'none';
-
-  if (onboardSelectedMode === 'cam') {
-    toggleCameraMode(true);
-    startCameraAnalysis();
-  } else {
-    startAnalysis();
-  }
+  startAnalysis();
 }
 
 function onExerciseChange() {
@@ -656,7 +625,9 @@ function renderHEP(drills) {
 function renderReportCta(show) {
   const el = document.getElementById('reportCta');
   if (!el) return;
-  if (!show) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  // Hidden until FULL_REPORT_URL (compare.js) points somewhere real,
+  // so the live site never shows a button that goes nowhere.
+  if (!show || !fullReportLinkIsSet()) { el.style.display = 'none'; el.innerHTML = ''; return; }
   el.innerHTML = `
     <div class="report-cta-text">This screen covers one set. The full Movement Report goes deeper.</div>
     ${fullReportButtonHtml()}`;

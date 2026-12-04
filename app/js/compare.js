@@ -1,13 +1,11 @@
 /**
- * compare.js — Stick-figure compare, sample report and report button
+ * compare.js — Stick-figure compare and report button
  * Stratify Performance Lab
  *
  *  - renderCompare(): side-view stick figure of the user's rep next to a
  *    good rep, with the one joint that matters highlighted
  *      squat:   knee (depth; plus a front view of the knees if they caved)
  *      push-up: elbow (depth, which is what the score measures)
- *  - renderSampleReport(): a finished example report with fictional numbers,
- *    shown on the start screen before anyone films
  *  - Full Movement Report button used in the app and the take-home sheet
  */
 
@@ -193,45 +191,3 @@ function renderCompare(exerciseId, summary) {
   body.innerHTML = compareHtml(exerciseId, summary);
   card.style.display = '';
 }
-
-/* ══════════════════════════════════════════
-   SAMPLE REPORT (start screen)
-   Fictional numbers, clearly labeled.
-   ══════════════════════════════════════════ */
-const SAMPLE_SUMMARY = {
-  exercise: 'Back Squat',
-  completedReps: 8, targetReps: 8,
-  avgScore: 78,
-  grade: 'Good, with a few things to refine',
-  repScores: [91, 88, 86, 82, 79, 74, 64, 66],
-  repDepths: [1, 1, 0.98, 0.95, 0.9, 0.86, 0.72, 0.78],
-  hasValgus: false,
-};
-const SAMPLE_DRILLS = ['Ankle Dorsiflexion Mobilization', 'Single-Leg Glute Bridge', 'Hip 90/90 Mobility Drill'];
-
-function renderSampleReport() {
-  const el = document.getElementById('sampleReport');
-  if (!el) return;
-  const s = SAMPLE_SUMMARY;
-  el.innerHTML = `
-    <div class="sample-head">
-      <span class="sample-title">What you get</span>
-      <span class="badge warn sample-badge">Sample report · example numbers</span>
-    </div>
-    <div class="sample-score">
-      <div class="sample-ring">${s.avgScore}</div>
-      <div>
-        <div class="sample-grade">${s.grade}</div>
-        <div class="sample-meta">${s.exercise} · ${s.completedReps} of ${s.targetReps} reps · Movement Score out of 100</div>
-      </div>
-    </div>
-    <div class="sample-compare">${compareHtml('squat', s, { yourLabel: 'Sample rep 7' })}</div>
-    <div class="sample-sheet">
-      <div class="compare-sub">Take-home exercise sheet</div>
-      <ol>${SAMPLE_DRILLS.map(n => `<li>${n}</li>`).join('')}</ol>
-    </div>
-    ${fullReportButtonHtml('btn-report-block')}
-  `;
-}
-
-document.addEventListener('DOMContentLoaded', renderSampleReport);

@@ -12,35 +12,17 @@
 <body>
 
 <!-- ══════════════════════════════════════════════════
-     START SCREEN  (one screen: pick a movement, then Start)
+     ENTRY GATE  (the only screen before the lab: the disclaimer)
      ══════════════════════════════════════════════════ -->
-<div class="modal-overlay" id="onboardModal">
-  <div class="modal start-modal">
-
-    <div class="start-col">
-      <img src="img/logo.png" class="onboard-logo" alt="Stratify Performance Lab">
-      <h2>Stratify <span>Performance</span> Lab</h2>
-      <p class="onboard-sub">60-second camera movement screen</p>
-      <p class="start-lede">Film one set from the side to get a Movement Score, your rep drawn next to a good rep, and a take-home exercise sheet. Built by Dr. Chris King, PT, DPT, B.S. Kinesiology.</p>
-
-      <div class="start-label">Movement</div>
-      <div class="choice-row" role="radiogroup" aria-label="Movement">
-        <button type="button" class="choice active" id="pickSquat" role="radio" aria-checked="true" onclick="pickStartExercise('squat')">Squat</button>
-        <button type="button" class="choice" id="pickPushup" role="radio" aria-checked="false" onclick="pickStartExercise('pushup')">Push-up</button>
-      </div>
-
-      <div class="start-label">How to run it</div>
-      <div class="choice-row" role="radiogroup" aria-label="Mode">
-        <button type="button" class="choice active" id="pickSim" role="radio" aria-checked="true" onclick="selectOnboardMode('sim')">Demo, no camera</button>
-        <button type="button" class="choice" id="pickCam" role="radio" aria-checked="false" onclick="selectOnboardMode('cam')">My camera</button>
-      </div>
-      <p class="start-hint" id="startHint">Demo plays a simulated set so you can see the full result.</p>
-
-      <button class="btn btn-primary start-btn" id="startScreenBtn" onclick="onboardFinish()">Start</button>
+<div class="modal-overlay" id="onboardModal" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="modal gate-modal">
+    <img src="img/logo.png" class="onboard-logo" alt="Stratify Performance Lab">
+    <h2 id="gateTitle">Stratify <span>Performance</span> Lab</h2>
+    <p class="gate-lede">A 60-second squat or push-up screen, built by Dr. Chris King, PT, DPT. A demo set plays as soon as you enter. Switch to your own camera any time.</p>
+    <div class="gate-note">
+      <strong>Educational use only.</strong> This tool does not diagnose, treat or replace an evaluation by a licensed clinician. If a movement hurts, stop and get it checked. Video from your camera stays on your device.
     </div>
-
-    <div class="start-col sample-col" id="sampleReport" aria-label="Sample report with example numbers"></div>
-
+    <button class="btn btn-primary gate-btn" id="startScreenBtn" onclick="onboardFinish()">I understand, enter the lab</button>
   </div>
 </div>
 
