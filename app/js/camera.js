@@ -200,7 +200,7 @@ class CameraController {
       // Portrait orientation for iPhone propped on side
       width: 720,
       height: 1280,
-      facingMode: 'environment'  // rear camera
+      facingMode: 'user'  // front camera, so you can watch the screen while you film yourself
     });
 
     await this._camera.start();
@@ -651,7 +651,7 @@ function toggleCameraMode(enable) {
     if (simBadge)    simBadge.style.display = 'none';
     if (camBadge)    camBadge.style.display = 'flex';
     if (btn)         btn.textContent = '📷 Camera: ON';
-    showToast('📷 Camera mode active — point your phone at yourself from the side');
+    showToast('Camera on. Stand side-on to your phone with your whole body in frame.');
   } else {
     if (cameraPanel) cameraPanel.style.display = 'none';
     if (simBadge)    simBadge.style.display = 'flex';
@@ -688,6 +688,7 @@ function startCameraAnalysis() {
   camCtrl.onSetComplete  = handleSetComplete;
 
   camCtrl.start().then(() => {
+    keepScreenOn(true);
     // Update button UI only after camera confirms started
     const btn = document.getElementById('startBtn');
     if (btn) {
@@ -699,8 +700,8 @@ function startCameraAnalysis() {
     // Re-show prompt so user can try again
     if (prompt) prompt.style.display = 'flex';
     const msg = err.message.includes('MediaPipe')
-      ? '⚠ Camera tracking could not load. Check your internet connection.'
-      : '⚠ Camera access denied — please allow camera permissions and try again.';
+      ? 'Camera tracking could not load. Check your connection and try again.'
+      : 'Camera access was blocked. Allow the camera for this site and try again.';
     showToast(msg);
     console.error('[Stratify Camera] start error:', err);
     toggleCameraMode(false);
@@ -709,6 +710,7 @@ function startCameraAnalysis() {
 
 function stopCameraAnalysis() {
   const summary = camCtrl.stop();
+  keepScreenOn(false);
   const btn = document.getElementById('startBtn');
   if (btn) {
     btn.classList.remove('recording');
@@ -723,4 +725,18 @@ function stopCameraAnalysis() {
     sessionConfig.setNumber++;
     setEl('sessionSetNum', sessionConfig.setNumber);
   }
+}
+
+/* Keep the phone screen awake while a camera set runs, where supported. */
+let screenWakeLock = null;
+async function keepScreenOn(on) {
+  try {
+    if (on && 'wakeLock' in navigator && !screenWakeLock) {
+      screenWakeLock = await navigator.wakeLock.request('screen');
+      screenWakeLock.addEventListener('release', () => { screenWakeLock = null; });
+    } else if (!on && screenWakeLock) {
+      await screenWakeLock.release();
+      screenWakeLock = null;
+    }
+  } catch (e) { /* not supported or not allowed: the set still runs */ }
 }

@@ -20,6 +20,17 @@
 .nav-links button { font: inherit; cursor: pointer; background: none; }
 .print-only { display: none; }
 
+@media (max-width: 600px) {
+  .guide { padding-top: 12px; gap: 26px; }
+  .nav-links button { display: none; }
+  .rules > li { padding: 20px 18px 20px 62px; border-radius: 18px; }
+  .rules > li::before { left: 18px; top: 18px; font-size: 30px; }
+  .rules h2 { font-size: 19px; }
+  .rules p, .rules li li, .clinician ul { font-size: 16px; }
+  .clinician { padding: 22px 18px; }
+  .guide-cta .btn { width: 100%; }
+}
+
 @media print {
   @page { margin: 14mm; }
   body { background: #fff; color: #111; }

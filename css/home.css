@@ -145,13 +145,50 @@ h2 { font-size: clamp(30px, 4vw, 48px); font-weight: 800; letter-spacing: -0.02e
 .footer-row { padding-top: 28px; padding-bottom: 28px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; font-size: 14px; color: var(--muted); }
 .footer-brand { display: flex; align-items: center; gap: 10px; }
 
+@media (max-width: 760px) {
+  /* Nav: logo and one button, so it stays on one line */
+  .nav { flex-wrap: nowrap; padding-top: 14px; padding-bottom: 14px; }
+  .nav-links a:not(.btn) { display: none; }
+  .nav-links { flex-wrap: nowrap; gap: 10px; }
+}
 @media (max-width: 600px) {
   .wrap { padding-left: 20px; padding-right: 20px; }
-  .read, .about, .guide-band { padding: 24px; }
-  .hero-stage { min-height: 380px; }
+  .read, .about, .guide-band { padding: 22px 18px; border-radius: 22px; }
+  .hero-grid { padding-top: 28px; padding-bottom: 48px; gap: 32px; }
+  .hero-stage { min-height: 340px; border-radius: 22px; }
+  .lede { font-size: 18px; }
+  .big { font-size: 17px; }
+  .section { padding-top: 56px; gap: 22px; }
+  .section-tight { padding-top: 28px; padding-bottom: 32px; }
+  /* Full-width, thumb-sized buttons */
+  .cta-row .btn, .guide-band .btn, .about-copy .btn { width: 100%; }
+  .btn { min-height: 48px; }
+  .tier .btn { width: 100%; }
+  /* Movement Read */
+  .read-score { gap: 14px; }
+  .ring { width: 80px; height: 80px; border-width: 7px; font-size: 28px; }
+  .read-score h3 { font-size: 20px; }
+  .bars { height: 104px; gap: 6px; }
+  .overlay { justify-content: center; }
+  .pattern { min-height: 0; padding: 16px 18px; }
+  .pattern strong { font-size: 19px; }
+  .pattern-detail { padding: 22px 18px; gap: 18px; }
+  .limits { padding-top: 40px; gap: 24px; }
+  .footer-row { flex-direction: column; }
+}
+@media (max-width: 560px) {
+  .brand-sub { display: none; }
+}
+@media (max-width: 420px) {
+  .brand { font-size: 16px; }
+  .nav .btn-sm { padding: 10px 14px; font-size: 14px; }
+  .chips-tl { top: 14px; left: 14px; }
+  .chip-br { bottom: 14px; right: 14px; }
+  .stage-tag { top: 14px; right: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+a, button { -webkit-tap-highlight-color: rgba(75, 163, 255, 0.2); }
 .photo-img { width: 100%; height: 100%; object-fit: cover; object-position: center top; border-radius: 20px; display: block; }
 .photo img[src$=".svg"] { opacity: 0.35; }
