@@ -4,6 +4,7 @@
 *Dr. Chris King PT, DPT · B.S. Kinesiology*
 
 **[Live Demo](https://caking3456.github.io/stratify-performance-lab-demo/app/)**
+**[Set review](https://caking3456.github.io/stratify-performance-lab-demo/app/review/)**: upload or record one set, get reps, tempo, key positions and one cue for the next set.
 
 ---
 
@@ -163,3 +164,23 @@ AI-generated analysis and recommendations are for **educational and informationa
 ---
 
 ### Stratify Performance Lab · Dr. Chris King PT, DPT, B.S. Kinesiology
+
+---
+
+## Set review (`app/review/`)
+
+Upload or record a side-view video of one set. The page tracks the body with MediaPipe Pose Landmarker in the browser (the video is not uploaded), then:
+
+- counts reps and times the lowering and lifting half of each one
+- checks the key positions for the lift from the cue library (squat, RDL, overhead press, lat pulldown)
+- gives one cue for the next set, picked by tier: control first, then range, tempo and consistency
+- gives no cue when tracking is shaky, and a fixed stop line when the lifter marks the set as painful
+- plays the set back with the overlay, a per-rep table and a movement trace
+- puts two sets side by side (before and after) and saves a result card, a comparison card, an overlay video, a CSV and the pose data
+
+Distances are reported as a share of the lifter's own body lengths, because one phone camera has no scale. There are no force, power, bar speed or muscle readouts.
+
+**Tuning.** Every trigger lives in `app/review/js/cue-rules.js`. The page's Tune panel changes them live, saves to the browser, and copies the changes out as JSON.
+
+**Tests.** `node tests/analysis.test.js` runs the rep counting and cue rules on drawn sample sets.
+

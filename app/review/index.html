@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0A0D13">
+<title>Set review · Stratify Performance Lab</title>
+<meta name="description" content="Upload a side-view video of one set. Stratify counts the reps, times each one, checks the key joint positions and gives one cue for the next set.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="css/review.css">
+</head>
+<body>
+
+<!-- Entry note -->
+<div class="modal-overlay" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="modal gate-modal">
+    <img src="../../assets/logo-mark.svg" class="onboard-logo" alt="Stratify Performance Lab" width="80" height="56">
+    <h2 id="gateTitle">Set <span>review</span></h2>
+    <p class="gate-lede">Film one set from the side. Stratify counts the reps, times each one, checks the key positions and gives you one cue for the next set.</p>
+    <div class="gate-note">
+      <strong>Educational use only.</strong> This tool does not diagnose, treat or replace an evaluation by a licensed clinician. If a movement hurts, stop and get it checked. Your video is read on this device and is not uploaded anywhere.
+    </div>
+    <button class="btn btn-primary gate-btn" id="gateBtn">I understand, start</button>
+  </div>
+</div>
+
+<nav class="sidebar" role="navigation" aria-label="Main navigation">
+  <a href="../../" class="logo-link" title="Stratify Performance Lab home"><img src="../../assets/logo-mark.svg" class="logo-mark" alt="Stratify Performance Lab home"></a>
+  <nav class="sidebar-nav">
+    <a class="nav-item" href="../" title="Live screen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+        <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+      </svg>
+      <span class="nav-label">Live</span>
+    </a>
+    <a class="nav-item active" href="./" title="Set review" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/>
+      </svg>
+      <span class="nav-label">Review</span>
+    </a>
+    <button type="button" class="nav-item" title="Tune triggers" id="navTune">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>
+      </svg>
+      <span class="nav-label">Tune</span>
+    </button>
+  </nav>
+  <div class="sidebar-footer">v1.1 · Dr. CK</div>
+</nav>
+
+<nav class="bottom-nav" aria-label="Mobile navigation">
+  <a class="bottom-nav-item" href="../../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>
+    <span>Home</span>
+  </a>
+  <a class="bottom-nav-item" href="../">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    <span>Live</span>
+  </a>
+  <div class="bottom-nav-item active" aria-current="page">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>
+    <span>Review</span>
+  </div>
+  <button type="button" class="bottom-nav-item" id="navTuneMobile">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+    <span>Tune</span>
+  </button>
+</nav>
+
+<main class="main">
+  <header class="topbar">
+    <a href="../../" class="topbar-home" aria-label="Stratify Performance Lab home"><img src="../../assets/logo-mark.svg" alt="" width="32" height="22"></a>
+    <div class="topbar-title">Stratify <span>Set</span> Review</div>
+    <div class="topbar-spacer"></div>
+    <div class="clinician-tag"><strong>Dr. Chris King</strong>&nbsp;·&nbsp;PT, DPT, B.S. Kinesiology</div>
+  </header>
+
+  <div class="content rv-content">
+
+    <!-- ── 1. Pick a set ── -->
+    <section class="card rv-setup" id="setupCard">
+      <div class="card-header"><div class="card-title">1 · Your set</div></div>
+      <div class="rv-row">
+        <label class="rv-field">Lift
+          <select class="exercise-select" id="liftSelect">
+            <option value="squat">Squat (back or goblet)</option>
+            <option value="rdl">Romanian deadlift</option>
+            <option value="ohp">Overhead press</option>
+            <option value="pulldown">Lat pulldown</option>
+          </select>
+        </label>
+        <label class="rv-field" id="variantField" hidden>Style
+          <select class="exercise-select" id="variantSelect"></select>
+        </label>
+      </div>
+      <div class="rv-row rv-actions">
+        <label class="btn btn-primary rv-file">Upload a video<input type="file" id="fileInput" accept="video/*" hidden></label>
+        <button class="btn btn-ghost" id="recordBtn" type="button">Record</button>
+        <button class="btn btn-ghost" id="sampleBtn" type="button">Try a sample set</button>
+      </div>
+      <details class="rv-tips">
+        <summary>How to film it</summary>
+        <ul>
+          <li>Phone on its side or upright, at hip height, about 2 to 3 meters away, square to your side.</li>
+          <li>Whole body in frame for the whole set, feet included.</li>
+          <li>Stand still for 2 seconds before the first rep.</li>
+          <li>Plain background and good light help the tracking.</li>
+          <li>On iPhone, if the video won't open here, set Camera › Formats to Most Compatible or open this page in Safari.</li>
+        </ul>
+      </details>
+      <details class="rv-tips">
+        <summary>What this measures, and what it can't</summary>
+        <ul>
+          <li>Measures: rep count, lowering and lifting time, joint angles seen from the side, and positions as a share of your own body length.</li>
+          <li>Can't measure from one phone camera: bar speed in meters per second, force or power, muscle activity, knee or foot position seen from the front, or anything about pain.</li>
+          <li>Rep score is 100 minus points for each check the rep missed. It is a summary of the checks, not a grade of you.</li>
+        </ul>
+      </details>
+      <div class="rv-more">
+        <label class="rv-field rv-small">Tracking model
+          <select class="exercise-select" id="modelSelect">
+            <option value="full">Standard (faster)</option>
+            <option value="heavy">Detailed (slower)</option>
+          </select>
+        </label>
+        <label class="rv-link">Open saved pose data<input type="file" id="poseInput" accept="application/json,.json" hidden></label>
+      </div>
+      <div class="rv-progress" id="progress" hidden>
+        <div class="rv-progress-bar"><div id="progressFill"></div></div>
+        <div class="rv-progress-text" id="progressText">Reading your video…</div>
+        <button class="card-action" id="cancelBtn" type="button">Stop</button>
+      </div>
+    </section>
+
+    <!-- Camera -->
+    <section class="card rv-camera" id="cameraCard" hidden>
+      <div class="card-header"><div class="card-title">Record a set</div><button class="card-action" id="cameraClose" type="button">Close</button></div>
+      <video id="cameraPreview" playsinline muted autoplay></video>
+      <div class="rv-row rv-actions">
+        <button class="btn btn-primary" id="camStart" type="button">Start recording</button>
+        <button class="btn btn-ghost" id="camStop" type="button" disabled>Stop and review</button>
+        <span class="rv-note" id="camNote">Stand still for 2 seconds, then start your set.</span>
+      </div>
+    </section>
+
+    <!-- ── 2. Review ── -->
+    <section class="rv-review" id="reviewArea" hidden>
+      <div class="rv-grid">
+        <div class="card rv-player">
+          <div class="card-header">
+            <div class="card-title" id="playerTitle">2 · Review</div>
+            <div class="rv-chips" id="repChips"></div>
+          </div>
+          <div class="rv-stage" id="stage">
+            <video id="video" playsinline muted preload="auto"></video>
+            <canvas id="overlay"></canvas>
+          </div>
+          <div class="rv-controls">
+            <button class="btn btn-ghost rv-icon" id="playBtn" type="button" aria-label="Play">Play</button>
+            <button class="btn btn-ghost rv-icon" id="stepBack" type="button" aria-label="Back one frame">‹</button>
+            <button class="btn btn-ghost rv-icon" id="stepFwd" type="button" aria-label="Forward one frame">›</button>
+            <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Position in the set">
+            <select class="exercise-select rv-speed" id="speedSelect" aria-label="Speed">
+              <option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option>
+            </select>
+          </div>
+          <div class="rv-live" id="livePanel"></div>
+          <canvas class="rv-chart" id="chart" aria-label="Movement over the set, one bump per rep"></canvas>
+        </div>
+
+        <div class="rv-side">
+          <div class="card rv-cue" id="cueCard"></div>
+          <label class="rv-hurt"><input type="checkbox" id="hurtToggle"> This set hurt</label>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Reps</div><div class="rv-score" id="setScore"></div></div>
+            <div class="rv-table-wrap"><table class="rv-table" id="repTable"></table></div>
+            <div class="rv-checks" id="repChecks"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Save and share</div></div>
+            <div class="rv-row rv-actions">
+              <button class="btn btn-primary" id="cardBtn" type="button">Result card</button>
+              <button class="btn btn-ghost" id="clipBtn" type="button">Video with overlay</button>
+            </div>
+            <div class="rv-row rv-actions">
+              <button class="btn btn-ghost" id="csvBtn" type="button">Rep table (CSV)</button>
+              <button class="btn btn-ghost" id="jsonBtn" type="button">Pose data</button>
+            </div>
+            <div class="rv-row rv-actions">
+              <button class="btn btn-ghost" id="toBeforeBtn" type="button">Use as Before</button>
+              <button class="btn btn-ghost" id="toAfterBtn" type="button">Use as After</button>
+            </div>
+            <div class="rv-note" id="shareNote"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 3. Before and after ── -->
+    <section class="card rv-compare" id="compareCard" hidden>
+      <div class="card-header">
+        <div class="card-title">3 · Before and after</div>
+        <div class="rv-row">
+          <button class="card-action" id="cmpPlay" type="button">Play both</button>
+          <button class="card-action" id="cmpSync" type="button">Line up rep 1</button>
+          <button class="card-action" id="cmpCardBtn" type="button">Comparison card</button>
+        </div>
+      </div>
+      <div class="rv-cmp-grid">
+        <div class="rv-cmp-side" id="cmpA"></div>
+        <div class="rv-cmp-side" id="cmpB"></div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<!-- Tune drawer -->
+<aside class="rv-drawer" id="tuneDrawer" aria-label="Tune triggers" hidden>
+  <div class="rv-drawer-head">
+    <div class="card-title">Tune triggers · <span id="tuneLift"></span></div>
+    <button class="card-action" id="tuneClose" type="button">Close</button>
+  </div>
+  <p class="rv-note">Changes apply to the set on screen right away and are saved in this browser. Copy them out to update <code>cue-rules.js</code> for everyone.</p>
+  <div id="tuneList"></div>
+  <div class="rv-row rv-actions">
+    <button class="btn btn-ghost" id="tuneCopy" type="button">Copy changes</button>
+    <button class="btn btn-ghost" id="tuneReset" type="button">Reset this lift</button>
+  </div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/cue-rules.js"></script>
+<script src="js/analysis.js"></script>
+<script src="js/sample.js"></script>
+<script src="js/render.js"></script>
+<script type="module" src="js/review.js"></script>
+</body>
+</html>

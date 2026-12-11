@@ -1,0 +1,335 @@
+/**
+ * cue-rules.js — the Stratify cue library as data.
+ *
+ * Source: "Stratify cue library (draft)", Dec 11, 2026.
+ * Every trigger is a starting value. Tune them on your own filmed sets,
+ * either here or in the app's "Tune triggers" panel (which saves to this
+ * browser and can copy the changed values back out as JSON).
+ *
+ * How to read a rule
+ *   id       stable key, used for saved tuning
+ *   fault    short name shown in the rep checks
+ *   tier     1 control, 2 range of motion, 3 tempo, 4 consistency (1 wins)
+ *   metric   which measurement the engine computes (see analysis.js METRICS)
+ *   op       'gt' = fault when the value is above the trigger
+ *            'lt' = fault when the value is below the trigger
+ *   trigger  the starting value
+ *   unit     's' seconds, 'deg' degrees, 'pct' percent of a body length,
+ *            'x' times the set's fastest rep
+ *   scope    'rep' checked on every rep, 'set' checked once per set
+ *   cue      what the client hears, 12 words or fewer
+ *   next     what the next set should look like
+ *   why      one number from this set. Fills {count} {n} {worst} {trigger}
+ *   fine     when this is not a fault (shown in the tune panel)
+ *   variants only for these variants of the lift
+ *   coachReview  flag sends the set to coach review and gives no cue
+ *   draft    wording not yet in Chris's library; confirm before use
+ *
+ * Angles are the inside angle at the joint, 180 = straight.
+ * Distances are a share of a body length (foot, thigh, arm, standing
+ * height) because one phone camera has no scale.
+ */
+(function (root) {
+  'use strict';
+
+  const RULES = {
+    version: '2026-12-11',
+
+    tracking: {
+      minVisibility: 0.6,   // pose model's visibility score per key point
+      maxShakyShare: 0.2,   // more than this share of shaky frames: no cue
+    },
+
+    flagging: {
+      minReps: 2,           // a fault must show in at least 2 reps...
+      minShare: 1 / 3,      // ...or a third of the set, whichever is more
+    },
+
+    scoring: {
+      // Rep score = 100 minus these points for each check the rep missed.
+      // A borderline check costs half.
+      penalty: { 1: 20, 2: 15, 3: 10, 4: 5 },
+      // Borderline = within this distance of the trigger, per unit.
+      nearBand: { s: 0.25, deg: 3, pct: 1.5, x: 0.1 },
+    },
+
+    timing: {
+      // A rep starts when the joint has moved this share of the way from
+      // rest, and reaches the far end within this share of its peak.
+      startLevel: 0.05,
+      farLevel: 0.03,
+    },
+
+    loadDrop: {
+      tiers: [1, 2],
+      overShare: 0.5,       // tier 1 or 2 fault on more than half the reps
+      text: 'Take about 10% off the bar next set.',
+    },
+
+    messages: {
+      clean: 'Clean set. Keep this weight and tempo next set.',
+      cleanWhy: 'Every check passed on {n} of {n} reps.',
+      cleanNext: 'Same weight, same tempo.',
+      sameCue: 'Same cue as last set, because that fault is still there.',
+      coachReview: 'Your back shape on this set needs a coach to look at it, so the app gives no cue.',
+      shaky: 'Tracking was shaky on {share}% of frames, so the app gives no cue for this set.',
+      shakyNext: 'Film again from the side, phone at hip height, about 2 to 3 m away, whole body and the bar in frame.',
+      tooFew: 'The app found {n} full rep(s). It needs at least 2 to give a cue.',
+      tooFewNext: 'Film the whole set, with a 2-second still start.',
+      // Fixed line when the client says the set hurt. Chris to word this.
+      pain: 'Stop this exercise for today and check with your coach or a clinician.',
+    },
+
+    lifts: {
+      squat: {
+        label: 'Squat',
+        sub: 'Back or goblet squat, side view',
+        rules: [
+          {
+            id: 'squat.heels', fault: 'Heels lift', tier: 1,
+            metric: 'heelRise', op: 'gt', trigger: 2, unit: 'pct', scope: 'rep',
+            cue: 'Push the floor away through your whole foot.',
+            next: 'Heels stay down on every rep.',
+            why: 'Your heels came up on {count} of {n} reps, as much as {worst} of your height.',
+            fine: 'Lifting shoes raise the heel the whole time; only a heel that rises during the rep counts.',
+          },
+          {
+            id: 'squat.hipsFirst', fault: 'Hips rise first', tier: 1,
+            metric: 'hipsRiseFirst', op: 'gt', trigger: 10, unit: 'deg', scope: 'rep',
+            cue: 'Drive your back into the bar as you stand.',
+            next: 'Chest angle holds within 5 degrees from the bottom to knee height.',
+            why: 'Your chest tipped forward {worst} on the way up on {count} of {n} reps.',
+            fine: 'Low-bar squats lean more the whole way, so the rule looks only at the change in lean.',
+          },
+          {
+            id: 'squat.barForward', fault: 'Bar drifts forward', tier: 1,
+            metric: 'shoulderAheadBottom', op: 'gt', trigger: 33, unit: 'pct', scope: 'rep',
+            cue: 'Keep the bar over the middle of your foot.',
+            next: 'Bar stays over midfoot from top to bottom.',
+            why: 'At the bottom your shoulders sat {worst} of a foot length ahead of midfoot on {count} of {n} reps.',
+            fine: 'None.',
+          },
+          {
+            id: 'squat.depth', fault: 'Not deep enough', tier: 2,
+            metric: 'hipAboveKnee', op: 'gt', trigger: 0, unit: 'pct', scope: 'rep',
+            cue: 'Sit down until your hips are level with your knees.',
+            next: 'Every rep reaches hip-to-knee depth; take 10% off if it can’t.',
+            why: 'Your hips stopped above your knees on {count} of {n} reps, by up to {worst} of a thigh length.',
+            fine: 'Box or pin squats to a set height, or a client whose depth target you set.',
+          },
+          {
+            id: 'squat.fastDown', fault: 'Drops too fast', tier: 3,
+            metric: 'eccTime', op: 'lt', trigger: 1.0, unit: 's', scope: 'rep',
+            cue: 'Take two seconds on the way down.',
+            next: 'Every rep lowers for 2 seconds or more.',
+            why: '{count} of {n} reps took under {trigger} on the way down, the quickest in {worst}.',
+            fine: 'Speed or jump work done on purpose.',
+          },
+          {
+            id: 'squat.uneven', fault: 'Uneven depth', tier: 4,
+            metric: 'bottomKneeSpread', op: 'gt', trigger: 10, unit: 'deg', scope: 'set',
+            cue: 'Touch the same depth on every rep.',
+            next: 'All reps within 10 degrees of each other at the bottom.',
+            why: 'Your bottom knee angle varied by {worst} across the set.',
+            fine: 'None.',
+          },
+          {
+            id: 'squat.slowdown', fault: 'Big slowdown', tier: 4,
+            metric: 'concRatio', op: 'gt', trigger: 1.4, unit: 'x', scope: 'rep',
+            cue: 'Stop one rep sooner next set.',
+            next: 'Same weight, ending the set before the lift slows that much.',
+            why: 'Your slowest rep took {worst} as long to stand up as your fastest.',
+            fine: 'Sets taken to failure on purpose.',
+          },
+        ],
+      },
+
+      rdl: {
+        label: 'RDL',
+        sub: 'Romanian deadlift, side view',
+        rules: [
+          {
+            id: 'rdl.rounding', fault: 'Back rounding (experimental)', tier: 1,
+            metric: 'torsoShrink', op: 'gt', trigger: 8, unit: 'pct', scope: 'rep',
+            coachReview: true,
+            cue: '', next: 'Send this video to your coach before your next set.',
+            why: 'Shoulder-to-hip distance shrank {worst} from setup on {count} of {n} reps.',
+            fine: 'Experimental. The pose model has no points on the spine, so this only sends the set to coach review.',
+          },
+          {
+            id: 'rdl.barAway', fault: 'Bar drifts away', tier: 1,
+            metric: 'wristAheadBelowKnee', op: 'gt', trigger: 33, unit: 'pct', scope: 'rep',
+            cue: 'Drag the bar up your legs.',
+            next: 'Bar stays close enough to touch your legs on every rep.',
+            why: 'Below the knee your hands drifted {worst} of a foot length ahead of midfoot on {count} of {n} reps.',
+            fine: 'Trap bar lifts, where the handles sit beside the body.',
+          },
+          {
+            id: 'rdl.leanBack', fault: 'Leans back at the top', tier: 1,
+            metric: 'leanBackTop', op: 'gt', trigger: 10, unit: 'deg', scope: 'rep',
+            cue: 'Finish tall, like your back is against a wall.',
+            next: 'Torso within 5 degrees of vertical at the top.',
+            why: 'You leaned back {worst} at the top on {count} of {n} reps.',
+            fine: 'None.',
+          },
+          {
+            id: 'rdl.squatting', fault: 'Squatting the RDL', tier: 2,
+            metric: 'kneeBendIncrease', op: 'gt', trigger: 30, unit: 'deg', scope: 'rep',
+            cue: 'Push your hips back to the wall behind you.',
+            next: 'Knee angle changes less than 15 degrees during the rep.',
+            why: 'Your knees bent {worst} more on the way down on {count} of {n} reps.',
+            fine: 'Deadlifts from the floor need more knee bend; this rule is for RDLs only.',
+          },
+          {
+            id: 'rdl.short', fault: 'Short hinge', tier: 2,
+            metric: 'wristAboveMidThigh', op: 'gt', trigger: 0, unit: 'pct', scope: 'rep',
+            cue: 'Keep pushing your hips back until the bar passes your knees.',
+            next: 'Bar reaches the knees or lower on every rep.',
+            why: 'The bar stopped above mid-thigh on {count} of {n} reps.',
+            fine: 'A shorter range you set for the client.',
+          },
+          {
+            id: 'rdl.fastDown', fault: 'Drops too fast', tier: 3,
+            metric: 'eccTime', op: 'lt', trigger: 1.5, unit: 's', scope: 'rep',
+            cue: 'Take three seconds down.',
+            next: 'Every rep lowers for 3 seconds.',
+            why: '{count} of {n} reps took under {trigger} on the way down, the quickest in {worst}.',
+            fine: 'Deadlift lowering can be quicker; this rule is for RDLs only.',
+          },
+          {
+            id: 'rdl.slowdown', fault: 'Big slowdown', tier: 4,
+            metric: 'concRatio', op: 'gt', trigger: 1.4, unit: 'x', scope: 'rep',
+            cue: 'Stop one rep sooner next set.',
+            next: 'Same weight, ending the set before the lift slows that much.',
+            why: 'Your slowest rep took {worst} as long to stand up as your fastest.',
+            fine: 'Sets taken to failure on purpose.',
+          },
+        ],
+      },
+
+      ohp: {
+        label: 'Overhead press',
+        sub: 'Standing press, side view',
+        variants: { strict: 'Strict press', push: 'Push press' },
+        rules: [
+          {
+            id: 'ohp.leanBack', fault: 'Leans back', tier: 1,
+            metric: 'leanBackPress', op: 'gt', trigger: 10, unit: 'deg', scope: 'rep',
+            cue: 'Squeeze your glutes and stand like your back is on a wall.',
+            next: 'Lean of 10 degrees or less; take 5 to 10% off if needed.',
+            why: 'You leaned back {worst} while pressing on {count} of {n} reps.',
+            fine: 'A lean of 5 to 10 degrees to clear the face is normal.',
+          },
+          {
+            id: 'ohp.barForward', fault: 'Bar drifts forward', tier: 1,
+            metric: 'wristAheadTop', op: 'gt', trigger: 25, unit: 'pct', scope: 'rep',
+            cue: 'Push your head through once the bar passes your forehead.',
+            next: 'Bar finishes over the middle of your foot.',
+            why: 'At the top the bar finished {worst} of a foot length ahead of midfoot on {count} of {n} reps.',
+            fine: 'None.',
+          },
+          {
+            id: 'ohp.pushDip', fault: 'Dip tips forward', tier: 1,
+            metric: 'dipTorsoTilt', op: 'gt', trigger: 5, unit: 'deg', scope: 'rep',
+            variants: ['push'], draft: true,
+            cue: 'Dip straight down with your chest tall.',
+            next: 'Torso within 5 degrees of vertical in the dip.',
+            why: 'Your torso tipped {worst} in the dip on {count} of {n} reps.',
+            fine: 'Push press only. Cue wording is a draft, not yet in the library.',
+          },
+          {
+            id: 'ohp.lockout', fault: 'Not locked out', tier: 2,
+            metric: 'elbowTop', op: 'lt', trigger: 165, unit: 'deg', scope: 'rep',
+            cue: 'Punch the ceiling at the top.',
+            next: 'Elbows straight at the top on every rep.',
+            why: 'Your elbows stopped at {worst} at the top on {count} of {n} reps.',
+            fine: 'Elbows that can’t fully straighten; you set that client’s top angle.',
+          },
+          {
+            id: 'ohp.shortBottom', fault: 'Short bottom', tier: 2,
+            metric: 'wristAboveChinBottom', op: 'gt', trigger: 0, unit: 'pct', scope: 'rep',
+            cue: 'Bring the bar all the way down to your collarbones.',
+            next: 'Bar reaches the collarbones on every rep.',
+            why: 'The bar turned around above your chin on {count} of {n} reps.',
+            fine: 'Pin presses or partial reps on purpose.',
+          },
+          {
+            id: 'ohp.legDrive', fault: 'Leg drive on a strict press', tier: 3,
+            metric: 'kneeDipBeforePress', op: 'gt', trigger: 10, unit: 'deg', scope: 'rep',
+            variants: ['strict'],
+            cue: 'Lock your knees and let your arms do the work.',
+            next: 'Knees stay straight the whole set.',
+            why: 'Your knees bent {worst} before the press on {count} of {n} reps.',
+            fine: 'Switch the lift to push press and the app checks the dip instead.',
+          },
+          {
+            id: 'ohp.fastDown', fault: 'Drops too fast', tier: 3,
+            metric: 'eccTime', op: 'lt', trigger: 1.0, unit: 's', scope: 'rep',
+            cue: 'Lower it for a two count.',
+            next: 'Every rep lowers for 2 seconds.',
+            why: '{count} of {n} reps came down in under {trigger}, the quickest in {worst}.',
+            fine: 'None.',
+          },
+          {
+            id: 'ohp.slowdown', fault: 'Big slowdown', tier: 4,
+            metric: 'concRatio', op: 'gt', trigger: 1.4, unit: 'x', scope: 'rep',
+            cue: 'Stop one rep sooner next set.',
+            next: 'Same weight, ending the set before the lift slows that much.',
+            why: 'Your slowest press took {worst} as long as your fastest.',
+            fine: 'Sets taken to failure on purpose.',
+          },
+        ],
+      },
+
+      pulldown: {
+        label: 'Lat pulldown',
+        sub: 'Seated pulldown, side view',
+        rules: [
+          {
+            id: 'pulldown.swing', fault: 'Torso swing', tier: 1,
+            metric: 'torsoSwing', op: 'gt', trigger: 15, unit: 'deg', scope: 'rep',
+            cue: 'Lock your chest in place and pull the bar to it.',
+            next: 'Torso angle stays within 10 degrees through the rep.',
+            why: 'Your torso swung {worst} during the rep on {count} of {n} reps.',
+            fine: 'A steady lean back of 10 to 20 degrees is fine, so the rule looks only at the change in lean.',
+          },
+          {
+            id: 'pulldown.short', fault: 'Short pull', tier: 2,
+            metric: 'wristAboveChinFar', op: 'gt', trigger: 0, unit: 'pct', scope: 'rep',
+            cue: 'Pull the bar to your upper chest.',
+            next: 'Full pull on every rep.',
+            why: 'The bar stopped above your chin on {count} of {n} reps.',
+            fine: 'Programs that pull only to the chin.',
+          },
+          {
+            id: 'pulldown.armsLong', fault: 'Arms not long at the top', tier: 2,
+            metric: 'elbowStart', op: 'lt', trigger: 160, unit: 'deg', scope: 'rep',
+            cue: 'Let your arms get all the way long at the top.',
+            next: 'Arms straight at the top on every rep.',
+            why: 'Your elbows stayed at {worst} at the top on {count} of {n} reps.',
+            fine: 'Long-length partial reps on purpose.',
+          },
+          {
+            id: 'pulldown.fastReturn', fault: 'Drops the return', tier: 3,
+            metric: 'eccTime', op: 'lt', trigger: 1.0, unit: 's', scope: 'rep',
+            cue: 'Let the bar back up for a two count.',
+            next: 'Every return takes 2 seconds.',
+            why: '{count} of {n} reps went back up in under {trigger}, the quickest in {worst}.',
+            fine: 'None.',
+          },
+          {
+            id: 'pulldown.slowdown', fault: 'Big slowdown', tier: 4,
+            metric: 'concRatio', op: 'gt', trigger: 1.4, unit: 'x', scope: 'rep',
+            cue: 'Stop one rep sooner next set.',
+            next: 'Same weight, ending the set before the lift slows that much.',
+            why: 'Your slowest pull took {worst} as long as your fastest.',
+            fine: 'Sets taken to failure on purpose.',
+          },
+        ],
+      },
+    },
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = RULES;
+  else root.STRATIFY_CUE_RULES = RULES;
+})(typeof window !== 'undefined' ? window : globalThis);
