@@ -152,7 +152,7 @@
             id: 'rdl.rounding', fault: 'Back rounding (experimental)', tier: 1,
             metric: 'torsoShrink', op: 'gt', trigger: 8, unit: 'pct', scope: 'rep',
             coachReview: true,
-            cue: '', next: 'Chris decides.',
+            cue: '', next: 'Send this video to your coach before your next set.',
             why: 'Shoulder-to-hip distance shrank {worst} from setup on {count} of {n} reps.',
             fine: 'Experimental. The pose model has no points on the spine, so this only sends the set to coach review.',
           },

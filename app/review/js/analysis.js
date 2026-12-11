@@ -365,6 +365,14 @@
     return v < rule.trigger ? 'fault' : (v < rule.trigger + band ? 'near' : 'ok');
   }
 
+  // Plain text for a check value. Signed "above" metrics read as above/below.
+  function checkText(rule, v) {
+    if (v == null || !Number.isFinite(v)) return '—';
+    if (/Above/.test(rule.metric)) return fmt(Math.abs(v), rule.unit) + (Math.round(v) >= 0 ? ' above' : ' below');
+    if (/ahead|Ahead/.test(rule.metric)) return fmt(Math.abs(v), rule.unit) + (Math.round(v) >= 0 ? ' ahead' : ' behind');
+    return fmt(v, rule.unit);
+  }
+
   function fill(tpl, vars) { return String(tpl || '').replace(/\{(\w+)\}/g, (m, k) => (vars[k] != null ? vars[k] : m)); }
 
   /** Copy the base rules and apply saved tuning: { ruleId: { trigger } , tracking: {...} } */
@@ -420,7 +428,7 @@
         const fn = METRICS[rule.metric];
         const v = fn ? fn(x, r) : null;
         const st = r.shakyRep ? 'na' : statusOf(v, rule, margin);
-        r.checks.push({ id: rule.id, fault: rule.fault, tier: rule.tier, value: v, text: fmt(v, rule.unit), status: st, coachReview: !!rule.coachReview });
+        r.checks.push({ id: rule.id, fault: rule.fault, tier: rule.tier, value: v, text: checkText(rule, v), status: st, coachReview: !!rule.coachReview });
         if (!rule.coachReview) {
           if (st === 'fault') score -= penalty[rule.tier] || 0;
           else if (st === 'near') score -= (penalty[rule.tier] || 0) / 2;
