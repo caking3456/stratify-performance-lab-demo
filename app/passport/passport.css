@@ -19,3 +19,10 @@
 .passport-trend-column time{color:var(--text-muted);font-size:10px;white-space:nowrap}
 .passport-entry-quality{margin-bottom:10px}
 @media(max-width:760px){.passport-trends{padding:16px}.passport-filters{grid-template-columns:1fr}.passport-trend-kpis{grid-template-columns:1fr 1fr}.passport-entry-head{flex-wrap:wrap}.passport-badge{white-space:normal}.passport-trend-column{min-width:70px}}
+.passport-main [hidden]{display:none!important}
+.passport-privacy a.btn{margin-top:10px}
+#authForm{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:18px 0 12px}
+#authForm label{display:grid;gap:6px;font-size:13px;flex:1;min-width:min(200px,100%)}
+#authForm input{background:var(--bg);color:var(--text);padding:10px;border:1px solid var(--border);border-radius:6px;min-width:0;font:inherit;font-size:16px}
+.passport-privacy [id=accountPanel]{margin-top:12px;overflow-wrap:anywhere}
+.passport-trend-chart:focus-visible{outline:2px solid var(--blue-light)}

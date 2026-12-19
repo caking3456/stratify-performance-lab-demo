@@ -16,6 +16,7 @@ async function requireUser(client) {
   return data.user;
 }
 export async function saveCloudAssessment(record) {
+  if (record?.demo) throw new Error('Sample assessments cannot be saved.');
   const client = await getPassportClient();
   await requireUser(client);
   if (record.sourceMode !== 'video_analysis' || !record.repMetrics.length || !record.summary.usableRepCount) {

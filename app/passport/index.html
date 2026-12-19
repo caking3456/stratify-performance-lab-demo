@@ -38,9 +38,15 @@
       <h1>Movement Passport</h1>
       <p>A private record of your movement assessments, built over time. Save a set review, return later, and compare your metrics as your training progresses.</p>
     </section>
-    <section class="passport-privacy">
+    <section id="demoNotice" class="passport-privacy" hidden>
+      <strong>Sample Passport · fictional data</strong>
+      <p>Explore six weeks of squat and deadlift assessments. This preview stays separate from your account.</p>
+      <a href="./" class="btn btn-ghost">Exit sample</a>
+    </section>
+    <section class="passport-privacy" id="authSection">
       <strong>Development account · use test data only</strong>
       <p>Sign in to save movement metrics to your account. Your videos and raw pose frames are not uploaded. Sign out when using a shared device.</p>
+      <a class="btn btn-ghost" href="?demo=1">Explore a sample Passport</a>
       <form id="authForm">
         <label>Email <input id="authEmail" type="email" autocomplete="email" required></label>
         <label>Password <input id="authPassword" type="password" autocomplete="current-password" required minlength="8"></label>
@@ -74,7 +80,7 @@
           <article class="passport-stat"><span>Comparable sets</span><strong id="trendCount">—</strong></article>
         </div>
         <p id="trendSingle" class="passport-trend-meta" hidden>Save another comparable assessment to measure change.</p>
-        <div id="trendChart" class="passport-trend-chart" aria-label="Recent comparable assessment values"></div>
+        <div id="trendChart" role="group" tabindex="0" class="passport-trend-chart" aria-label="Recent comparable assessment values"></div>
         <p id="trendChartNote" class="passport-trend-meta"></p>
         <p class="passport-trend-meta">Estimates only. Change in either direction does not establish improvement, injury risk or clinical significance.</p>
       </div>
