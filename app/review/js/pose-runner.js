@@ -23,7 +23,7 @@ async function loadVision() {
     visionPromise = import(`${CDN}/vision_bundle.mjs`).then(async (mod) => {
       const fileset = await mod.FilesetResolver.forVisionTasks(`${CDN}/wasm`);
       return { mod, fileset };
-    });
+    }).catch(error => { visionPromise = null; throw error; });
   }
   return visionPromise;
 }
@@ -45,23 +45,47 @@ export async function getLandmarker(model = 'full') {
   return lmk;
 }
 
-function seek(video, t) {
+// Bound each asynchronous step, including the first frame and model download.
+export function bounded(task, signal, ms, reason) {
   return new Promise((resolve, reject) => {
-    const done = () => { video.removeEventListener('seeked', done); video.removeEventListener('error', fail); resolve(); };
-    const fail = () => { video.removeEventListener('seeked', done); video.removeEventListener('error', fail); reject(new Error('This video could not be read.')); };
-    video.addEventListener('seeked', done);
-    video.addEventListener('error', fail);
-    video.currentTime = t;
+    const stop = () => finish(reject, new Error('Stopped.'));
+    const timer = setTimeout(() => finish(reject, new Error(reason)), ms);
+    function finish(callback, value) {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', stop);
+      callback(value);
+    }
+    task.then(value => finish(resolve, value), error => finish(reject, error));
+    if (signal?.aborted) stop();
+    else signal?.addEventListener('abort', stop, { once: true });
   });
+}
+
+async function seek(video, t, signal) {
+  if (!video.seeking && video.currentTime === t && video.readyState >= 2) return;
+  let done, fail;
+  try {
+    await bounded(new Promise((resolve, reject) => {
+      done = () => resolve();
+      fail = () => reject(new Error('decode'));
+      video.addEventListener('seeked', done);
+      video.addEventListener('error', fail);
+      video.currentTime = t;
+    }), signal, 12000, 'decode');
+  } finally {
+    video.removeEventListener('seeked', done);
+    video.removeEventListener('error', fail);
+  }
 }
 
 export async function extractPose(video, opts = {}) {
   const fps = opts.fps || 30;
-  const lmk = await getLandmarker(opts.model || 'full');
-  if (!video.duration || !Number.isFinite(video.duration)) {
-    await new Promise((r) => video.addEventListener('loadedmetadata', r, { once: true }));
-  }
+  // Some MediaRecorder clips expose Infinity until the first seek to the end.
+  if (video.duration === Infinity) await seek(video, 1e9, opts.signal);
   const duration = video.duration;
+  if (!Number.isFinite(duration) || duration <= 0) throw new Error('duration');
+  opts.onReady?.(duration);
+  const lmk = await bounded(getLandmarker(opts.model || 'full'), opts.signal, 60000, 'model');
   const N = Math.max(1, Math.floor(duration * fps));
   const frames = [];
   video.pause();
@@ -69,7 +93,7 @@ export async function extractPose(video, opts = {}) {
   for (let i = 0; i < N; i++) {
     if (opts.signal && opts.signal.aborted) throw new Error('Stopped.');
     const t = Math.min(duration - 0.001, i / fps);
-    await seek(video, t);
+    await seek(video, t, opts.signal);
     const ts = base + Math.round(t * 1000) + i; // strictly increasing
     let lm = null;
     try {
@@ -81,6 +105,6 @@ export async function extractPose(video, opts = {}) {
     frames.push({ t, lm });
     if (opts.onProgress && (i % 5 === 0 || i === N - 1)) opts.onProgress((i + 1) / N);
   }
-  await seek(video, 0);
+
   return { source: 'video', fps, width: video.videoWidth, height: video.videoHeight, duration, frames };
 }

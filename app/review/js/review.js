@@ -3,7 +3,7 @@
  * Upload or record one set → pose tracking → reps, checks, one cue →
  * overlay playback, before/after compare, result card and exports.
  */
-import { extractPose } from './pose-runner.js';
+import { bounded, extractPose } from './pose-runner.js';
 import { createPassportRecord } from './passport-store.mjs';
 import { saveCloudAssessment } from './passport-cloud.mjs';
 const assessmentIds = new WeakMap();
@@ -143,12 +143,6 @@ const main = new Player($('stage'), $('video'), $('overlay'), onMainFrame);
 /* ══════════════════════════════════════════
    GETTING A SET IN
    ══════════════════════════════════════════ */
-function showProgress(on, text, frac) {
-  $('progress').hidden = !on;
-  if (text) $('progressText').textContent = text;
-  if (frac != null) $('progressFill').style.width = Math.round(frac * 100) + '%';
-}
-
 function loadVideoElement(url) {
   return new Promise((resolve, reject) => {
     const v = document.createElement('video');
@@ -171,33 +165,86 @@ function syncRestoredSelection() {
 window.addEventListener('pageshow', () => {
   if (!state.set) { syncRestoredSelection(); renderTune(); }
 });
+let retryClip = null;
+function clipStatus(phase, title, hint, percent) {
+  const panel = $('progress');
+  panel.hidden = false;
+  panel.dataset.phase = phase;
+  $('progressText').textContent = title;
+  $('clipHint').textContent = hint;
+  const bar = $('clipProgress');
+  bar.hidden = phase === 'error' || phase === 'stopped';
+  if (percent == null) bar.removeAttribute('value');
+  else bar.value = percent;
+  $('cancelBtn').hidden = bar.hidden;
+  $('retryBtn').hidden = !bar.hidden;
+}
+
+function lockSetup(busy) {
+  $('pickActions').hidden = busy;
+  for (const id of ['liftSelect','variantSelect','modelSelect','poseInput','fileInput']) $(id).disabled = busy;
+}
+
+$('chooseBtn').addEventListener('click', () => $('fileInput').click());
+$('retryBtn').addEventListener('click', () => {
+  if (retryClip) analyzeVideo(retryClip.blob, retryClip.label);
+});
+
 async function analyzeVideo(blob, label) {
   if (state.abort) return;
   syncRestoredSelection();
-  const url = URL.createObjectURL(blob);
-  let v;
-  try { v = await loadVideoElement(url); }
-  catch (e) {
-    toast('This browser could not open that video. On iPhone, set Camera › Formats to Most Compatible, or open this page in Safari.');
-    return;
-  }
-  state.abort = new AbortController();
-  showProgress(true, 'Loading the tracking model…', 0);
+  const controller = state.abort = new AbortController();
+  const signal = controller.signal;
+  retryClip = { blob, label };
+  main.pause();
+  $('reviewArea').hidden = true;
+  state.set = null;
+  lockSetup(true);
+  $('clipName').textContent = blob.name || label;
+  clipStatus('opening', 'Opening video…', 'Checking that your browser can play this clip.');
+  $('progress').focus({preventScroll:true});
+  $('progress').scrollIntoView({block:'nearest'});
+  let url, v, accepted = false;
   try {
+    if (!blob.size) throw new Error('empty');
+    url = URL.createObjectURL(blob);
+    v = await bounded(loadVideoElement(url), signal, 18000, 'decode');
+    if (!v.videoWidth || !v.videoHeight) throw new Error('decode');
     const pose = await extractPose(v, {
-      fps: 30, model: $('modelSelect').value, signal: state.abort.signal,
-      onProgress: (f) => showProgress(true, `Tracking your set… ${Math.round(f * 100)}%`, f),
+      fps: 30, model: $('modelSelect').value, signal,
+      onReady: duration => {
+        $('clipName').textContent += ' · ' + Math.ceil(duration) + ' sec';
+        clipStatus('model', 'Preparing movement tracking…', 'The first analysis needs an internet connection to load the tracker. Your clip stays here.');
+      },
+      onProgress: f => {
+        const pct = Math.min(99, Math.floor(f * 100));
+        clipStatus('tracking', 'Analyzing your set · ' + pct + '%', 'Keep this tab open. Longer videos can take a few minutes.', pct);
+      },
     });
+    if (!pose.frames.some(frame => frame.lm)) throw new Error('body');
     pose.label = label;
-    showProgress(false);
-    makeSet(pose, url, label);
-  } catch (e) {
-    showProgress(false);
-    toast(e.message === 'Stopped.' ? 'Stopped.' : 'Tracking did not finish on this video. Try a shorter clip, or the Standard model.');
-    console.error(e);
-  } finally { state.abort = null; }
+    if (!makeSet(pose, url, label)) throw new Error('body');
+    accepted = true;
+  } catch (error) {
+    if (signal.aborted) {
+      clipStatus('stopped', 'Analysis stopped', 'Try the same clip again or choose another video.');
+    } else if (error.message === 'empty') {
+      clipStatus('error', 'This file is empty', 'Download the full video to your device, then choose it again.');
+    } else if (['decode','duration'].includes(error.message)) {
+      clipStatus('error', 'Couldn’t read this video', 'Try a locally saved MP4 with H.264 video. For an iPhone clip, try Safari or export a compatible copy.');
+    } else if (error.message === 'body') {
+      clipStatus('error', 'Couldn’t track your movement', 'Choose a well-lit side view with your whole body visible, including your feet.');
+    } else if ($('progress').dataset.phase === 'model') {
+      clipStatus('error', 'Couldn’t load the tracker', 'Check your connection and try again. If this continues, reload the page.');
+    } else {
+      clipStatus('error', 'Analysis didn’t finish', 'Try a shorter clip showing one set, or choose Standard in Advanced options.');
+    }
+  } finally {
+    if (!accepted && url) URL.revokeObjectURL(url);
+    lockSetup(false);
+    state.abort = null;
+  }
 }
-
 function makeSet(pose, videoUrl, label, opts) {
   opts = opts || {};
   const lift = opts.lift || state.lift, variant = opts.variant !== undefined ? opts.variant : state.variant;
@@ -227,6 +274,8 @@ function refreshSet(set, keepLift) {
    SHOWING A SET
    ══════════════════════════════════════════ */
 function showSet(set) {
+  $('progress').hidden = true;
+  retryClip = null;
   state.set = set; state.selRep = -1;
   $('reviewArea').hidden = false;
   $('playerTitle').textContent = `2 · ${liftName(set.lift, set.variant)} · ${set.label}`;

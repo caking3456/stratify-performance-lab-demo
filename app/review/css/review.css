@@ -19,11 +19,21 @@ a.nav-item, button.nav-item { text-decoration: none; background: none; border-to
 .rv-tips summary { cursor: pointer; color: var(--text); font-weight: 600; }
 .rv-tips ul { margin: 8px 0 0 18px; display: flex; flex-direction: column; gap: 4px; line-height: 1.5; }
 
-.rv-progress { margin-top: 14px; display: flex; align-items: center; gap: 12px; }
-.rv-progress-bar { flex: 1; height: 6px; background: var(--bg-panel); border-radius: 3px; overflow: hidden; }
-.rv-progress-bar > div { height: 100%; width: 0; background: var(--blue); transition: width 0.2s; }
-.rv-progress-text { font-size: 12px; color: var(--text-muted); min-width: 180px; }
 
+.rv-guide { color: var(--text-muted); font-size: 14px; line-height: 1.55; margin: 16px 0 0; }
+.rv-upload { display:grid; gap:10px; margin-top:16px; padding:16px; background:var(--bg-panel); border:1px solid var(--blue); border-radius:12px; scroll-margin:80px; }
+.rv-upload strong { font-size:18px; }
+.rv-upload progress { width:100%; height:10px; accent-color:var(--blue); }
+.rv-upload[data-phase="error"] { border-color:#ecab68; }
+.rv-upload .rv-note { overflow-wrap:anywhere; font-size:14px; }
+.rv-setup .btn { min-height:44px; }
+.rv-setup .rv-field { min-width:0; max-width:100%; }
+.rv-setup select { max-width:100%; }
+@media (max-width:600px) {
+  .rv-setup .rv-field, .rv-setup select, #chooseBtn { width:100%; }
+  .rv-setup select { font-size:16px; min-height:44px; }
+  #pickActions button { flex:auto; }
+}
 .rv-camera video { width: 100%; max-height: 60vh; background: #000; border-radius: 6px; }
 
 /* Review layout */
