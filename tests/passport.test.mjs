@@ -41,3 +41,13 @@ assert.equal(listPassportRecords(storage).length,0);
 assert.equal(storage.getItem(PASSPORT_STORAGE_KEY),'[]');
 assert.throws(()=>createPassportRecord({...fixture,pose:{source:'sample'}}),/demonstrations/);
 console.log('Movement Passport tests passed.');
+import {matchesSavedAssessment} from '../app/review/js/passport-cloud.mjs';
+const readback={id:record.assessmentId,exercise_id:'squat',exercise_variant:null,
+  assessment_engine_version:record.assessmentEngineVersion,kpi_methodology_version:record.kpiMethodologyVersion,
+  summary:record.summary,rep_metrics:[{rep_number:2},{rep_number:1}]};
+assert.ok(matchesSavedAssessment(record,readback));
+for(const bad of [null,{...readback,exercise_id:'rdl'},{...readback,exercise_variant:'goblet'},
+  {...readback,rep_metrics:[]},{...readback,summary:{...record.summary,repCount:1}}]) {
+  assert.equal(matchesSavedAssessment(record,bad),false);
+}
+console.log('Cloud readback checks passed.');

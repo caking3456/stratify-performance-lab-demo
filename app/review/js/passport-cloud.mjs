@@ -18,7 +18,7 @@ async function requireUser(client) {
 export async function saveCloudAssessment(record) {
   if (record?.demo) throw new Error('Sample assessments cannot be saved.');
   const client = await getPassportClient();
-  await requireUser(client);
+  const owner = await requireUser(client);
   if (record.sourceMode !== 'video_analysis' || !record.repMetrics.length || !record.summary.usableRepCount) {
     throw new Error('Only video reviews with usable repetitions can be saved to the cloud.');
   }
@@ -30,7 +30,30 @@ export async function saveCloudAssessment(record) {
     p_methodology: record.kpiMethodologyVersion, p_summary: record.summary, p_reps: record.repMetrics
   });
   if (error || data !== record.assessmentId) throw new Error('Cloud save could not be confirmed. Please retry.');
+  const readback = await client.from('assessments')
+    .select('id, exercise_id, exercise_variant, assessment_engine_version, kpi_methodology_version, summary, rep_metrics(rep_number)')
+    .eq('id',record.assessmentId).eq('user_id',owner.id).single();
+  if (readback.error || !matchesSavedAssessment(record, readback.data)) {
+    throw new Error('Could not verify this exact assessment. Check Passport history before retrying. A previously saved review cannot be overwritten.');
+  }
   return data;
+}
+
+// A retried RPC can return an existing ID, including after changing the lift.
+// Confirm the saved measurement and rep count before presenting success.
+function equalJson(a,b) {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a)!==Array.isArray(b)) return false;
+  return Object.keys(a).length===Object.keys(b).length && Object.keys(a).every(k=>Object.hasOwn(b,k) && equalJson(a[k],b[k]));
+}
+export function matchesSavedAssessment(record, row) {
+  return row?.id === record.assessmentId && row.exercise_id === record.exercise.id
+    && row.exercise_variant === record.exercise.variant
+    && row.assessment_engine_version === record.assessmentEngineVersion
+    && row.kpi_methodology_version === record.kpiMethodologyVersion
+    && row.rep_metrics?.length === record.repMetrics.length
+    && record.repMetrics.every(r=>row.rep_metrics.some(m=>m.rep_number===r.repNumber))
+    && equalJson(row.summary,record.summary);
 }
 export async function listCloudAssessments() {
   const client = await getPassportClient();

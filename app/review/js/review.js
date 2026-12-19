@@ -17,7 +17,7 @@ const TUNE_KEY = 'stratify.review.tuning.v1';
 const GATE_KEY = 'stratify.review.gate.v1';
 
 const state = {
-  lift: 'squat',
+  lift: $('liftSelect').value,
   variant: null,
   tuning: loadTuning(),
   set: null,             // the set on screen
@@ -159,7 +159,21 @@ function loadVideoElement(url) {
   });
 }
 
+function syncRestoredSelection() {
+  // Browsers may restore select values after module initialization.
+  const lift = $('liftSelect').value;
+  if (!Object.hasOwn(BASE.lifts, lift)) return;
+  const variant = $('variantSelect').value;
+  state.variant = lift === state.lift && Object.hasOwn(BASE.lifts[lift].variants || {}, variant) ? variant : null;
+  state.lift = lift;
+  syncVariant();
+}
+window.addEventListener('pageshow', () => {
+  if (!state.set) { syncRestoredSelection(); renderTune(); }
+});
 async function analyzeVideo(blob, label) {
+  if (state.abort) return;
+  syncRestoredSelection();
   const url = URL.createObjectURL(blob);
   let v;
   try { v = await loadVideoElement(url); }
@@ -219,6 +233,7 @@ function showSet(set) {
   main.load(set);
   renderCue(); renderReps(); renderChips(); renderTune();
   $('shareNote').textContent = '';
+  $('viewSaved').hidden = true;
   $('reviewArea').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -441,9 +456,12 @@ $('passportSaveBtn').addEventListener('click', async () => {
     if (!assessmentIds.has(set.pose)) assessmentIds.set(set.pose, {id: crypto.randomUUID(), now: new Date()});
     const record = createPassportRecord(set, assessmentIds.get(set.pose));
     await saveCloudAssessment(record);
-    $('shareNote').textContent = 'Assessment saved to your development account. Video and raw pose frames were not saved.';
+    if (state.set !== set) return;
+    $('shareNote').textContent = 'Saved and verified in your test account. Video and pose frames stayed on this device.';
+    $('viewSaved').hidden = false;
     toast('Saved to your Movement Passport.');
   } catch (err) {
+    if (state.set !== set) return;
     $('shareNote').textContent = err.message || 'This set could not be saved.';
     toast($('shareNote').textContent);
   } finally { button.disabled = false; }
