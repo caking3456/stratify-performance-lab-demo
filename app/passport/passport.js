@@ -1,4 +1,4 @@
-import { listPassportRecords, deletePassportRecord, PASSPORT_STORAGE_KEY } from '../review/js/passport-store.js';
+import { listPassportRecords, deletePassportRecord, PASSPORT_STORAGE_KEY } from '../review/js/passport-store.mjs';
 const $ = (id) => document.getElementById(id);
 const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dateText = (value) => { const d = new Date(value); return Number.isNaN(d.getTime()) ? 'Date unavailable' : d.toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}); };
