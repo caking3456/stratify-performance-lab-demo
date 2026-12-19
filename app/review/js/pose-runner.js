@@ -125,3 +125,21 @@ export async function extractPose(video, opts = {}) {
 
   return { source: 'video', fps, width: video.videoWidth, height: video.videoHeight, duration, frames };
 }
+
+// Share the preview and analysis model, but keep timestamps increasing between sets.
+export function previewSampler() {
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('2d', {alpha:false});
+  let model;
+  return async (video, active) => {
+    model ||= await bounded(getLandmarker('full'), null, 20000, 'model');
+    if (!active() || !video.videoWidth || !video.videoHeight || video.readyState < 2) return null;
+    const scale = Math.min(1,480/Math.max(video.videoWidth,video.videoHeight));
+    const w = Math.round(video.videoWidth*scale), h = Math.round(video.videoHeight*scale);
+    if (canvas.width !== w || canvas.height !== h) {canvas.width=w; canvas.height=h;}
+    context.drawImage(video,0,0,w,h);
+    clock += 300;
+    const result = model.detectForVideo(canvas,clock);
+    return result.landmarks?.[0]?.map(p=>[p.x,p.y,p.z,p.visibility]);
+  };
+}

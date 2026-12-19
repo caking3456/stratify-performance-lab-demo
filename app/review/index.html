@@ -221,6 +221,11 @@
         <strong id="countNumber" hidden></strong>
         <strong id="startCue" hidden></strong>
       </div>
+      <div id="framePanel" hidden>
+        <div id="frameTip" role="status"></div>
+        <button class="btn btn-ghost" type="button" id="frameArm">Start when in frame</button>
+        <div class="rv-note" id="armNote">Optional · After a steady view, a 5-second countdown starts. Face sideways.</div>
+      </div>
       <label class="rv-hurt" id="delayLabel" hidden><input type="checkbox" id="delayStart"> Give me 5 seconds to get into frame</label>
       <button class="btn btn-ghost" type="button" id="cancelDelay" hidden>Cancel countdown</button>
       <div class="rv-row rv-actions">
@@ -239,6 +244,7 @@
       <div class="card rv-passport" id="savePanel" hidden>
         <span class="walk-step" id="reviewStep">Step 3 of 3 · Check your reps</span>
         <strong id="saveHeading"></strong>
+        <div class="rv-note" id="openingView"></div>
         <div class="rv-note" role="status" id="saveStatus"></div>
         <label class="rv-hurt"><input type="checkbox" id="sideOnly"> The whole set was filmed from the side</label>
         <div class="rv-row">

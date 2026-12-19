@@ -1,10 +1,70 @@
+import { watchFraming } from './framing.mjs';
 import { createVoice } from './voice.mjs';
 // Each preview has an owner. Close, flip and navigation invalidate pending callbacks.
-export function setupCamera($, lock, analyze) {
+export function setupCamera($, lock, analyze, makeSampler) {
   const voice = createVoice($, window);
   const preview = $('cameraPreview');
   const note = $('camNote');
   let generation = 0, stream, recorder, timer, facing = 'environment';
+  let stopWatch, armed = false, ready = false, autoCounting = false, lastSpoken = -Infinity;
+  function arm(value) {
+    armed = value;
+    $('frameArm').setAttribute('aria-pressed', String(value));
+    $('frameArm').textContent = value ? 'Cancel hands-free start' : 'Start when in frame';
+    $('armNote').textContent = value
+      ? 'Waiting for a steady view. Recording will start after a 5-second countdown.'
+      : 'Optional · After a steady view, a 5-second countdown starts. Face sideways.';
+  }
+  function endCheck() {
+    stopWatch?.();
+    stopWatch = null;
+    autoCounting = false;
+    ready = false;
+    armed = false;
+    $('framePanel').hidden = true;
+  }
+  function beginCheck() {
+    endCheck();
+    if (!makeSampler) return;
+    arm(false);
+    lastSpoken = -Infinity;
+    const panel = $('framePanel');
+    panel.hidden = false;
+    panel.dataset.frame = 'checking';
+    $('frameTip').textContent = 'Checking framing… You can also start manually.';
+    $('frameArm').hidden = $('armNote').hidden = false;
+    function update(code, message) {
+      ready = code === 'ready';
+      panel.dataset.frame = code;
+      $('frameTip').textContent = message;
+      if (autoCounting && !ready) {
+        clearCues();
+        autoCounting = false;
+        arm(false);
+        $('frameArm').hidden = $('armNote').hidden = false;
+        controls('ready','Countdown canceled. Check your position and try again.');
+        voice.say('Countdown canceled.');
+      }
+      if (code === 'offline') {
+        arm(false);
+        $('frameArm').hidden = $('armNote').hidden = true;
+      }
+      if (ready && armed) return countdown(true);
+      if (code !== 'checking' && (ready || Date.now() - lastSpoken > 4500)) {
+        lastSpoken = Date.now();
+        voice.say(message);
+      }
+    }
+    try { stopWatch = watchFraming(preview, $('liftSelect').value, makeSampler(), update); }
+    catch { update('offline','Framing check unavailable. Start manually.'); }
+  }
+  $('frameArm').onclick = () => {
+    if (!stream || recorder || !stopWatch) return;
+    if (armed) { arm(false); voice.stop(); return; }
+    arm(true);
+    if (ready) countdown(true);
+    else voice.say('Step into frame and stand sideways.');
+  };
   function clearCues() {
     clearTimeout(timer);
     voice.stop();
@@ -12,6 +72,7 @@ export function setupCamera($, lock, analyze) {
   }
   function reset() {
     generation++;
+    endCheck();
     $('countNumber').hidden = $('cancelDelay').hidden = true;
     clearCues();
     const old = recorder;
@@ -88,7 +149,8 @@ export function setupCamera($, lock, analyze) {
       if (id !== generation) return;
       clearTimeout(timer);
       const name = settings.facingMode === 'user' ? 'Front camera' : settings.facingMode === 'environment' ? 'Rear camera' : 'Camera';
-      controls('ready', name + ' ready. Frame your whole body, then tap Start recording.');
+      controls('ready', name + ' ready. Choose hands-free or manual start.');
+      beginCheck();
       $('cameraCard').scrollIntoView({block:'start'});
     } catch (e) {
       if (id !== generation) return;
@@ -104,21 +166,37 @@ export function setupCamera($, lock, analyze) {
   $('cancelDelay').onclick = () => {
     clearCues();
     controls('ready','Countdown canceled. Tap Start recording when ready.');
+    beginCheck();
   };
-  $('camStart').onclick = () => {
-    if (!$('delayStart').checked) return startRecording();
+  $('camStart').onclick = () => countdown($('delayStart').checked);
+  function countdown(delay) {
+    if (!stream || recorder) return;
+    if (armed && ready && delay) {
+      autoCounting = true;
+      armed = false;
+      $('frameArm').hidden = $('armNote').hidden = true;
+    } else endCheck();
+    voice.stop();
+    if (!delay) return startRecording();
     const id = generation;
     let left = 5;
     controls('counting','Get into position. Recording starts after the countdown.');
     function tick() {
       if (id !== generation) return;
-      if (!left) return startRecording();
+      if (!left) {
+        endCheck();
+        return startRecording();
+      }
       voice.say(String(left));
       $('countNumber').textContent = left--;
       timer = setTimeout(tick,1000);
     }
-    tick();
-  };
+    if (autoCounting) {
+      $('countNumber').textContent = 'Ready';
+      voice.say('Framing looks good.');
+      timer = setTimeout(tick,1500);
+    } else tick();
+  }
   function startRecording() {
     if (!stream || recorder) return;
     const id = generation;
@@ -176,6 +254,9 @@ export function setupCamera($, lock, analyze) {
     e.target.value = '';
     if (file) analyze(file, 'Recorded set');
   };
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => {
+    if (document.hidden && !recorder && !$('cameraCard').hidden) close();
+  });
   window.addEventListener('pagehide', () => {
     voice.stop();
     if (!$('cameraCard').hidden) close();

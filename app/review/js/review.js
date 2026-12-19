@@ -1,10 +1,11 @@
+import { framingSummary } from './framing.mjs';
 import { setupCamera } from './camera.mjs';
 /**
  * review.js — the set review screen.
  * Upload or record one set → pose tracking → reps, checks, one cue →
  * overlay playback, before/after compare, result card and exports.
  */
-import { bounded, extractPose } from './pose-runner.js';
+import { bounded, extractPose, previewSampler } from './pose-runner.js';
 import { createPassportRecord } from './passport-store.mjs';
 import { saveCloudAssessment } from './passport-cloud.mjs';
 const assessmentIds = new WeakMap();
@@ -524,7 +525,7 @@ $('sampleBtn').addEventListener('click', () => {
   toast('Sample sets loaded. These are drawn figures, not a real lifter.');
 });
 
-const guideVoice = setupCamera($, lockSetup, analyzeVideo);
+const guideVoice = setupCamera($, lockSetup, analyzeVideo, previewSampler);
 
 $('hurtToggle').addEventListener('change', renderCue);
 
@@ -554,6 +555,7 @@ function cueParts(set) {
 function resetSavePanel(set) {
   $('viewSaved').hidden = true;
   $('savePanel').hidden = !set.videoUrl;
+  $('openingView').textContent = set.videoUrl ? framingSummary(set.pose, set.lift) : '';
   $('reviewStep').textContent = 'Step 3 of 3 · Check your reps';
   $('anotherClip').textContent = 'Try another clip';
   $('saveHeading').textContent = set.result.reps.length + ' reps detected · Not saved';
