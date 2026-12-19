@@ -40,3 +40,5 @@ try {
   assert.deepEqual(spoken,[1,2,3,4,5]);
 } finally { globalThis.setTimeout=schedule; }
 console.log('Five squat cycles, live announcements, partial reps, tracking loss and front-view isolation passed.');
+assert.equal(createPassportRecord(frontRecordInput(pose,'blob:local','goblet')).exercise.variant,'goblet');
+assert.throws(()=>frontRecordInput(pose,'blob:local','back'),/Unsupported/);

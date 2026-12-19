@@ -79,9 +79,10 @@ export function liveSquats(video, makeSampler, front, onCount, unavailable) {
   return ()=>{stopped=true;clearTimeout(timer);};
 }
 
-export function frontRecordInput(pose,videoUrl) {
+export function frontRecordInput(pose,videoUrl,variant='bodyweight') {
+  if (!['bodyweight','goblet'].includes(variant)) throw new Error('Unsupported front-view variation');
   const reps=frontReps(pose).map(r=>({n:r.n,ecc:r.down,conc:r.up,key:r.down+r.up}));
-  return {pose, videoUrl, lift:'squat',variant:'bodyweight',result:{
+  return {pose, videoUrl, lift:'squat',variant,result:{
     type:'front_beta', reps, keyCol:{metric:'cycleTime',label:'Mean rep time',unit:'s'}
   }};
 }

@@ -209,9 +209,9 @@ function clipStatus(phase, title, hint, percent) {
 }
 
 const frontReview = setupFront($, () => guideStep(true,true));
-const isFront = () => state.lift === 'squat' && state.variant === 'bodyweight' && $('angleSelect').value === 'front';
+const isFront = () => state.lift === 'squat' && ['bodyweight','goblet'].includes(state.variant) && $('angleSelect').value === 'front';
 function syncView() {
-  $('viewField').hidden = state.lift !== 'squat' || state.variant !== 'bodyweight';
+  $('viewField').hidden = state.lift !== 'squat' || !['bodyweight','goblet'].includes(state.variant);
   if ($('viewField').hidden) $('angleSelect').value='side';
 }
 $('angleSelect').onchange=()=>{
@@ -222,7 +222,7 @@ $('angleSelect').onchange=()=>{
   guideStep(false);
 };
 const guidance = {
-  squat: ['Stand tall and stay still for 2 seconds.', 'Aim for 5 squats. Finish standing, then stop recording.'],
+  squat: ['Stand tall and stay still for 2 seconds.', 'Aim for 5 squats. Stand still for 2 seconds after your last rep before you stop or turn.'],
   rdl: ['Start upright with the weights visible. Hold still for 2 seconds.', 'Film one set of deadlifts. Finish upright before stopping.'],
   ohp: ['Leave room above your hands. Hold the weights at shoulder height for 2 seconds.', 'Film one set of presses. Return the weights to shoulder height before stopping.'],
   pulldown: ['Frame the full reach of your arms. Pause at the starting position for 2 seconds.', 'Film one set of pulldowns. Include the final return to the start.']
@@ -335,7 +335,7 @@ async function analyzeVideo(blob, label, light = false) {
     if (!pose.frames.some(frame => frame.lm)) throw new Error('body');
     pose.label = label;
     if (isFront()) {
-      frontReview.show(pose,url);
+      frontReview.show(pose,url,state.variant);
       retryClip=null;
     } else if (!makeSet(pose, url, label)) throw new Error('body');
     accepted = true;

@@ -42,11 +42,11 @@ export function setupFront($, retry) {
       $('frontMessage').textContent=error.message || 'Save not confirmed. Check your Passport.';
     }
   };
-  function show(pose,url) {
+  function show(pose,url,variant) {
     clear();
-    current=frontRecordInput(pose,url);
+    current=frontRecordInput(pose,url,variant);
     const rows=current.result.reps;
-    $('frontTitle').textContent='Bodyweight squat · '+rows.length+' estimated reps';
+    $('frontTitle').textContent=(variant==='goblet'?'Goblet':'Bodyweight')+' squat · '+rows.length+' estimated reps';
     $('frontTable').innerHTML=rows.length ? '<tr><th>Rep</th><th>Down</th><th>Up</th></tr>'+
       rows.map(r=>'<tr><td>'+r.n+'</td><td>'+r.ecc.toFixed(1)+' s</td><td>'+r.conc.toFixed(1)+' s</td></tr>').join('') : '';
     $('frontVideo').src=url;
