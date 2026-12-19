@@ -37,6 +37,12 @@
       </svg>
       <span class="nav-label">Live</span>
     </a>
+    <a class="nav-item" href="../passport/" title="Movement Passport">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h8"/>
+      </svg>
+      <span class="nav-label">Passport</span>
+    </a>
     <a class="nav-item active" href="./" title="Set review" aria-current="page">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/>
@@ -61,6 +67,10 @@
   <a class="bottom-nav-item" href="../">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
     <span>Live</span>
+  </a>
+  <a class="bottom-nav-item" href="../passport/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    <span>Passport</span>
   </a>
   <div class="bottom-nav-item active" aria-current="page">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>
@@ -184,6 +194,7 @@
           <div class="card">
             <div class="card-header"><div class="card-title">Save and share</div></div>
             <div class="rv-row rv-actions">
+              <button class="btn btn-primary" id="passportSaveBtn" type="button">Save to Passport</button>
               <button class="btn btn-primary" id="cardBtn" type="button">Result card</button>
               <button class="btn btn-ghost" id="clipBtn" type="button">Video with overlay</button>
             </div>
@@ -196,6 +207,7 @@
               <button class="btn btn-ghost" id="toAfterBtn" type="button">Use as After</button>
             </div>
             <div class="rv-note" id="shareNote"></div>
+            <div class="rv-note">Saving adds assessment metrics to this browser's Movement Passport. Raw video and frame-by-frame pose data stay out of the Passport.</div>
           </div>
         </div>
       </div>

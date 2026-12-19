@@ -4,6 +4,7 @@
  * overlay playback, before/after compare, result card and exports.
  */
 import { extractPose } from './pose-runner.js';
+import { createPassportRecord, savePassportRecord } from './passport-store.js';
 
 const A = window.StratifyAnalysis;
 const S = window.StratifySample;
@@ -422,6 +423,23 @@ function cueParts(set) {
   const lbl = { cue: 'One cue for your next set', clean: 'Every check passed', shaky: 'Tracking unsure', tooFew: 'Not enough reps', coach: 'Coach review' }[r.type];
   return { cueLabel: lbl, cue: r.type === 'cue' || r.type === 'clean' ? r.cue : 'No cue for this set.', why: r.why, next: r.next };
 }
+
+$('passportSaveBtn').addEventListener('click', () => {
+  const set = state.set;
+  if (!set) return;
+  if ($('hurtToggle').checked) {
+    toast('This set was marked painful and was not saved to your Movement Passport.');
+    return;
+  }
+  try {
+    const record = createPassportRecord(set);
+    savePassportRecord(record);
+    $('shareNote').textContent = 'Assessment saved on this device only. Your video and raw pose frames were not saved.';
+    toast('Saved to your Movement Passport.');
+  } catch (err) {
+    toast(err.message || 'This set could not be saved.');
+  }
+});
 
 $('cardBtn').addEventListener('click', async () => {
   const set = state.set; if (!set) return;

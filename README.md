@@ -184,3 +184,16 @@ Distances are reported as a share of the lifter's own body lengths, because one 
 
 **Tests.** `node tests/analysis.test.js` runs the rep counting and cue rules on drawn sample sets.
 
+
+
+## Movement Passport foundation
+
+The first Passport milestone adds an explicit **Save to Passport** action to Set Review and a local assessment-history page at `/app/passport/`.
+
+- Only user-initiated saves are recorded; sample/demo sets are excluded.
+- The browser stores assessment summaries and rep-level metrics only. Video URLs and raw pose frames are never persisted in Passport records.
+- The first version is local to the current browser/device. It is not yet account-synced or backed up.
+- Export the Passport as JSON from its history page.
+- Run the core tests with `node tests/analysis.test.js` and `node tests/passport.test.mjs`.
+
+A Supabase migration is included at `supabase/migrations/202612190001_movement_passport.sql` for the authenticated, user-owned cloud data model. It is not active until a Supabase project is configured and the migration is applied.
