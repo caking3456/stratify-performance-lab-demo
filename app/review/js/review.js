@@ -213,6 +213,7 @@ const guidance = {
   pulldown: ['Frame the full reach of your arms. Pause at the starting position for 2 seconds.', 'Film one set of pulldowns. Include the final return to the start.']
 };
 function guideStep(filming, move = false) {
+  guideVoice.stop();
   $('walk').hidden = $('pickActions').hidden = !filming;
   $('walkNext').hidden = filming;
   $('sampleBtn').hidden = filming;
@@ -254,12 +255,14 @@ $('anotherClip').onclick = () => {
 function lockSetup(busy) {
   $('pickActions').hidden = busy || $('walk').hidden;
   $('editLift').disabled = busy;
+  $('voiceEnabled').disabled = $('hearGuide').disabled = busy;
+  if (busy) guideVoice.stop();
   $('guideNext').disabled = busy;
   $('anotherClip').disabled = busy;
   for (const id of ['liftSelect','variantSelect','modelSelect','processingSelect','poseInput','fileInput']) $(id).disabled = busy;
 }
 
-$('chooseBtn').addEventListener('click', () => $('fileInput').click());
+$('chooseBtn').addEventListener('click', () => { guideVoice.stop(); $('fileInput').click(); });
 $('retryBtn').addEventListener('click', () => {
   if (retryClip) analyzeVideo(retryClip.blob, retryClip.label, retryClip.light);
 });
@@ -521,7 +524,7 @@ $('sampleBtn').addEventListener('click', () => {
   toast('Sample sets loaded. These are drawn figures, not a real lifter.');
 });
 
-setupCamera($, lockSetup, analyzeVideo);
+const guideVoice = setupCamera($, lockSetup, analyzeVideo);
 
 $('hurtToggle').addEventListener('change', renderCue);
 

@@ -72,3 +72,62 @@ assert.match($('camNote').textContent,/permission/);
 $('nativeBtn').onclick();
 assert.ok($('nativeInput').clicked && !locked);
 console.log('Simulated camera flip, recorder fallback, stop, discard, stale permission and denial passed.');
+
+// Run the same camera controller with simulated speech output and a manual clock.
+assert.equal($('voiceOptions').hidden,true);
+mediaDevices.getUserMedia=original;
+const lines=[];
+window.SpeechSynthesisUtterance=class {constructor(text){this.text=text;}};
+window.speechSynthesis={speak(line){lines.push(line);},cancel(){lines.at(-1)?.onerror();}};
+setupCamera($,value=>locked=value,blob=>analyzed.push(blob));
+assert.equal($('voiceOptions').hidden,false);
+$('cameraGuide').textContent='Aim for 5 squats.';
+$('hearGuide').onclick();
+assert.match(lines.at(-1).text,/5 squats/);
+assert.equal($('voiceEnabled').checked,false);
+$('voiceEnabled').checked=true;
+$('voiceEnabled').onchange();
+assert.equal($('delayStart').checked,true);
+await $('recordBtn').onclick();
+const oldClear=globalThis.clearTimeout;
+const pendingTicks=new Map();
+let serial=0;
+globalThis.setTimeout=(fn,ms)=>{pendingTicks.set(++serial,{fn,ms});return serial;};
+globalThis.clearTimeout=id=>pendingTicks.delete(id);
+function advance(ms) {
+  assert.equal(pendingTicks.size,1);
+  const [id,item]=pendingTicks.entries().next().value;
+  assert.equal(item.ms,ms);
+  pendingTicks.delete(id);
+  item.fn();
+}
+try {
+  $('camStart').onclick();
+  $('cancelDelay').onclick();
+  assert.equal(pendingTicks.size,0);
+  $('camStart').onclick();
+  for(let n=0;n<5;n++) advance(1000);
+  assert.deepEqual(lines.slice(-6).map(l=>l.text),['5','4','3','2','1','Hold still.']);
+  assert.equal($('startCue').textContent,'Hold still');
+  advance(2000);
+  assert.equal(lines.at(-1).text,'Begin.');
+  assert.equal($('startCue').textContent,'Begin');
+  advance(1200);
+  assert.ok($('startCue').hidden);
+  $('cameraClose').onclick();
+  await $('recordBtn').onclick();
+  $('delayStart').checked=false;
+  $('camStart').onclick();
+  $('camStop').onclick();
+  await Promise.resolve();
+  assert.equal(pendingTicks.size,0);
+  assert.equal(lines.at(-1).text,'Hold still.');
+  $('hearGuide').onclick();
+  lines.at(-1).onerror();
+  assert.equal($('voiceEnabled').checked,false);
+  assert.match($('voiceHint').textContent,/unavailable/);
+} finally {
+  globalThis.setTimeout=schedule;
+  globalThis.clearTimeout=oldClear;
+}
+console.log('Voice preview, countdown, hold, start, cancel, early stop and speech failure passed.');

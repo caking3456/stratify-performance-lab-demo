@@ -1,12 +1,19 @@
+import { createVoice } from './voice.mjs';
 // Each preview has an owner. Close, flip and navigation invalidate pending callbacks.
 export function setupCamera($, lock, analyze) {
+  const voice = createVoice($, window);
   const preview = $('cameraPreview');
   const note = $('camNote');
   let generation = 0, stream, recorder, timer, facing = 'environment';
+  function clearCues() {
+    clearTimeout(timer);
+    voice.stop();
+    $('startCue').hidden = true;
+  }
   function reset() {
     generation++;
     $('countNumber').hidden = $('cancelDelay').hidden = true;
-    clearTimeout(timer);
+    clearCues();
     const old = recorder;
     recorder = null;
     if (old && old.state !== 'inactive') { try { old.stop(); } catch {} }
@@ -95,7 +102,7 @@ export function setupCamera($, lock, analyze) {
     }
   }
   $('cancelDelay').onclick = () => {
-    clearTimeout(timer);
+    clearCues();
     controls('ready','Countdown canceled. Tap Start recording when ready.');
   };
   $('camStart').onclick = () => {
@@ -106,6 +113,7 @@ export function setupCamera($, lock, analyze) {
     function tick() {
       if (id !== generation) return;
       if (!left) return startRecording();
+      voice.say(String(left));
       $('countNumber').textContent = left--;
       timer = setTimeout(tick,1000);
     }
@@ -130,7 +138,18 @@ export function setupCamera($, lock, analyze) {
         };
         r.start();
         recorder = r;
-        controls('recording','Recording without audio. Tap Stop and review when finished.');
+        controls('recording','Recording · Hold still for 2 seconds.');
+        const cue = $('startCue');
+        cue.hidden = false;
+        cue.textContent = 'Hold still';
+        voice.say('Hold still.');
+        timer = setTimeout(() => {
+          if (id !== generation || recorder !== r || r.state !== 'recording') return;
+          cue.textContent = 'Begin';
+          note.textContent = 'Recording · Tap Stop and review when finished.';
+          voice.say('Begin.');
+          timer = setTimeout(() => { cue.hidden = true; }, 1200);
+        }, 2000);
         return;
       } catch { /* Try the next format, then the browser default. */ }
     }
@@ -138,6 +157,7 @@ export function setupCamera($, lock, analyze) {
   };
   $('camStop').onclick = () => {
     if (!recorder || recorder.state !== 'recording') return;
+    clearCues();
     controls('finishing','Finishing recording…');
     timer = setTimeout(() => fail('Recording stalled. Use your device camera instead.'), 15000);
     try { recorder.stop(); } catch { fail('Couldn’t finish recording. Try your device camera.'); }
@@ -156,5 +176,9 @@ export function setupCamera($, lock, analyze) {
     e.target.value = '';
     if (file) analyze(file, 'Recorded set');
   };
-  window.addEventListener('pagehide', () => { if (!$('cameraCard').hidden) close(); });
+  window.addEventListener('pagehide', () => {
+    voice.stop();
+    if (!$('cameraCard').hidden) close();
+  });
+  return voice;
 }

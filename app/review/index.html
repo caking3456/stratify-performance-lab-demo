@@ -144,6 +144,13 @@
             <li id="guideFinish"></li>
           </ol>
         </div>
+        <div class="voice-options" id="voiceOptions" hidden>
+          <div class="rv-row">
+            <label><input type="checkbox" id="voiceEnabled"> Voice cues</label>
+            <button type="button" class="btn btn-ghost" id="hearGuide">Hear instructions</button>
+          </div>
+          <div class="rv-note" role="status" id="voiceHint">Optional for in-app recording. No microphone needed.</div>
+        </div>
         <p class="rv-guide">Already filmed? Choose one side-view clip. Trim off any front-view reps first. Analysis starts automatically on this device.</p>
       </div>
       <div class="rv-row rv-actions" id="pickActions" hidden>
@@ -208,9 +215,11 @@
       <div class="card-header"><div class="card-title">Record a set</div><button class="card-action" id="cameraClose" type="button">Close</button></div>
       <div class="rv-note" id="camNote" role="status"></div>
       <p class="rv-note" id="cameraGuide"></p>
+      <div id="voiceStatus" class="rv-note" role="status"></div>
       <div class="walk-preview">
         <video id="cameraPreview" playsinline muted autoplay hidden></video>
         <strong id="countNumber" hidden></strong>
+        <strong id="startCue" hidden></strong>
       </div>
       <label class="rv-hurt" id="delayLabel" hidden><input type="checkbox" id="delayStart"> Give me 5 seconds to get into frame</label>
       <button class="btn btn-ghost" type="button" id="cancelDelay" hidden>Cancel countdown</button>
