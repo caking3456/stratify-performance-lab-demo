@@ -1,3 +1,4 @@
+import {setupFront} from './front-review.mjs';
 import { framingSummary } from './framing.mjs';
 import { setupCamera } from './camera.mjs';
 /**
@@ -207,6 +208,19 @@ function clipStatus(phase, title, hint, percent) {
   $('lightBtn').hidden = !bar.hidden || !retryClip || retryClip.light;
 }
 
+const frontReview = setupFront($, () => guideStep(true,true));
+const isFront = () => state.lift === 'squat' && state.variant === 'bodyweight' && $('angleSelect').value === 'front';
+function syncView() {
+  $('viewField').hidden = state.lift !== 'squat' || state.variant !== 'bodyweight';
+  if ($('viewField').hidden) $('angleSelect').value='side';
+}
+$('angleSelect').onchange=()=>{
+  main.pause();
+  $('reviewArea').hidden=true;
+  state.set=null;
+  frontReview.clear();
+  guideStep(false);
+};
 const guidance = {
   squat: ['Stand tall and stay still for 2 seconds.', 'Aim for 5 squats. Finish standing, then stop recording.'],
   rdl: ['Start upright with the weights visible. Hold still for 2 seconds.', 'Film one set of deadlifts. Finish upright before stopping.'],
@@ -215,12 +229,23 @@ const guidance = {
 };
 function guideStep(filming, move = false) {
   guideVoice.stop();
+  if (!filming) {
+    retryClip=null;
+    $('progress').hidden=true;
+  }
   $('walk').hidden = $('pickActions').hidden = !filming;
   $('walkNext').hidden = filming;
   $('sampleBtn').hidden = filming;
   $('guideHint').textContent = '';
   if (filming) {
-    $('guideTitle').textContent = liftName(state.lift, state.variant) + ' · Side view';
+    const front=isFront();
+    $('guideTitle').textContent = liftName(state.lift,state.variant) + (front ? ' · Front view' : ' · Side view');
+    $('viewTip').textContent=front ? 'Face the camera directly. Keep both hips, knees and feet visible.' : 'Place the phone directly to your side. Keep your head and feet visible.';
+    $('liveHint').hidden=state.lift!=='squat';
+    const diagram=document.querySelector('.walk-layout svg');
+    diagram.style.display=front?'none':'';
+    $('frontDiagram').hidden=!front;
+
     const [start, finish] = guidance[state.lift];
     $('guideStart').textContent = start;
     $('guideFinish').textContent = finish;
@@ -260,7 +285,7 @@ function lockSetup(busy) {
   if (busy) guideVoice.stop();
   $('guideNext').disabled = busy;
   $('anotherClip').disabled = busy;
-  for (const id of ['liftSelect','variantSelect','modelSelect','processingSelect','poseInput','fileInput']) $(id).disabled = busy;
+  for (const id of ['liftSelect','variantSelect','angleSelect','modelSelect','processingSelect','poseInput','fileInput']) $(id).disabled = busy;
 }
 
 $('chooseBtn').addEventListener('click', () => { guideVoice.stop(); $('fileInput').click(); });
@@ -274,6 +299,7 @@ $('lightBtn').onclick = () => {
 async function analyzeVideo(blob, label, light = false) {
   if (state.abort) return;
   syncRestoredSelection();
+  frontReview.clear();
   const controller = state.abort = new AbortController();
   const signal = controller.signal;
   light = light || $('processingSelect').value === 'light';
@@ -308,7 +334,10 @@ async function analyzeVideo(blob, label, light = false) {
     });
     if (!pose.frames.some(frame => frame.lm)) throw new Error('body');
     pose.label = label;
-    if (!makeSet(pose, url, label)) throw new Error('body');
+    if (isFront()) {
+      frontReview.show(pose,url);
+      retryClip=null;
+    } else if (!makeSet(pose, url, label)) throw new Error('body');
     accepted = true;
   } catch (error) {
     if (signal.aborted) {
@@ -320,7 +349,7 @@ async function analyzeVideo(blob, label, light = false) {
     } else if (['decode','duration'].includes(error.message)) {
       clipStatus('error', 'Couldn’t read this video', 'Try a locally saved MP4 with H.264 video. For an iPhone clip, try Safari or export a compatible copy.');
     } else if (error.message === 'body') {
-      clipStatus('error', 'Couldn’t track your movement', 'Choose a well-lit side view with your whole body visible, including your feet.');
+      clipStatus('error', 'Couldn’t track your movement', 'Choose a well-lit clip with your whole body visible, including your feet.');
     } else if ($('progress').dataset.phase === 'model') {
       clipStatus('error', 'Couldn’t load the tracker', 'Check your connection and try again. If this continues, reload the page.');
     } else {
@@ -365,6 +394,7 @@ function refreshSet(set, keepLift) {
    SHOWING A SET
    ══════════════════════════════════════════ */
 function showSet(set) {
+  frontReview.clear();
   $('progress').hidden = true;
   retryClip = null;
   state.set = set; state.selRep = -1;
@@ -493,14 +523,15 @@ function syncVariant() {
     sel.innerHTML = Object.entries(l.variants).map(([k, v]) => `<option value="${k}"${k === keep ? ' selected' : ''}>${esc(v)}</option>`).join('');
     state.variant = keep;
   } else { $('variantField').hidden = true; state.variant = null; }
+  syncView();
 }
 $('liftSelect').addEventListener('change', (e) => {
-  state.lift = e.target.value; syncVariant(); guideStep(false);
+  frontReview.clear(); state.lift = e.target.value; syncVariant(); guideStep(false);
   if (state.set) { const s = refreshSet(state.set, false); if (s) { state.lastFault[s.lift] = s.result.type === 'cue' ? s.result.faultId : null; showSet(s); } }
   renderTune();
 });
 $('variantSelect').addEventListener('change', (e) => {
-  state.variant = e.target.value; guideStep(false);
+  frontReview.clear(); state.variant = e.target.value; syncView(); guideStep(false);
   if (state.set && state.set.lift === state.lift) { const s = refreshSet(state.set, false); if (s) showSet(s); }
 });
 $('fileInput').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) analyzeVideo(f, f.name.replace(/\.[^.]+$/, '')); });

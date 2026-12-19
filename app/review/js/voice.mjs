@@ -51,7 +51,7 @@ export function createVoice($, host) {
   };
   $('hearGuide').onclick = () => {
     if (current && $('hearGuide').textContent === 'Stop instructions') return stop();
-    say('Place your phone at hip height, facing your side. Keep your head and feet in view. ' + $('cameraGuide').textContent, true);
+    say('Place your phone at hip height. ' + $('viewTip').textContent + ' ' + $('cameraGuide').textContent, true);
   };
   return {say, stop};
 }

@@ -19,7 +19,7 @@
   <div class="modal gate-modal">
     <img src="../../assets/logo-mark.svg" class="onboard-logo" alt="Stratify Performance Lab" width="80" height="56">
     <h2 id="gateTitle">Set <span>review</span></h2>
-    <p class="gate-lede">Film one set from the side. Stratify counts the reps, times each one, checks the key positions and gives you one cue for the next set.</p>
+    <p class="gate-lede">Film one set from one angle. Side view includes movement feedback. Front view is available for bodyweight squat counts and timing.</p>
     <div class="gate-note">
       <strong>Educational use only.</strong> This tool does not diagnose, treat or replace an evaluation by a licensed clinician. If a movement hurts, stop and get it checked. Your video is read on this device and is not uploaded anywhere.
     </div>
@@ -107,6 +107,12 @@
         <label class="rv-field" id="variantField" hidden>Variation
           <select class="exercise-select" id="variantSelect"></select>
         </label>
+        <label class="rv-field" id="viewField" hidden>Camera angle
+          <select class="exercise-select" id="angleSelect">
+            <option value="side">Side · Full review</option>
+            <option value="front">Front · Reps and timing (beta)</option>
+          </select>
+        </label>
       </div>
       <div class="walk-top" id="walkNext">
         <button type="button" class="btn btn-primary" id="guideNext">Next · Set up video</button>
@@ -138,12 +144,22 @@
               <text x="111" y="97">2–3 m away</text>
             </g>
           </svg>
+          <div id="frontDiagram" hidden>
+            <svg viewBox="0 0 256 148" role="img" aria-label="Face the camera with both feet and your head inside the frame.">
+              <path d="M76 24V10H96M160 10H180V24M76 124V138H96M160 138H180V124" fill="none" stroke="#60abff" stroke-width="3"/>
+              <path d="M128 9V139M80 73H176" stroke="#4380a1" stroke-dasharray="4 4"/>
+              <circle cx="128" cy="26" r="9" fill="#d4e7fa"/>
+              <path d="M128 40V73M109 43H147M109 43L102 76M147 43L154 76M115 73H141M115 73L110 99L107 126H99M141 73L146 99L149 126H157" stroke="#d4e7fa" stroke-linecap="round" stroke-linejoin="round" stroke-width="7" fill="none"/>
+              <g fill="#55d5b2"><circle cx="115" cy="73" r="4"/><circle cx="141" cy="73" r="4"/><circle cx="110" cy="99" r="4"/><circle cx="146" cy="99" r="4"/></g>
+            </svg>
+          </div>
           <ol>
-            <li>Place the phone directly to your side. Keep your head and feet visible.</li>
+            <li id="viewTip">Place the phone directly to your side. Keep your head and feet visible.</li>
             <li id="guideStart"></li>
             <li id="guideFinish"></li>
           </ol>
         </div>
+        <p id="liveHint" class="rv-note" hidden>In-app recordings show an estimated live count. Turn on voice cues to hear each rep. Check the final count after recording.</p>
         <div class="voice-options" id="voiceOptions" hidden>
           <div class="rv-row">
             <label><input type="checkbox" id="voiceEnabled"> Voice cues</label>
@@ -151,7 +167,7 @@
           </div>
           <div class="rv-note" role="status" id="voiceHint">Optional for in-app recording. No microphone needed.</div>
         </div>
-        <p class="rv-guide">Already filmed? Choose one side-view clip. Trim off any front-view reps first. Analysis starts automatically on this device.</p>
+        <p class="rv-guide">Already filmed? Choose one clip from the selected angle. Trim off any other views first. Analysis starts automatically on this device.</p>
       </div>
       <div class="rv-row rv-actions" id="pickActions" hidden>
         <button class="btn btn-primary" id="chooseBtn" type="button">Choose video</button>
@@ -175,7 +191,7 @@
       <details class="rv-tips">
         <summary>How to film it</summary>
         <ul>
-          <li>Phone on its side or upright, at hip height, about 2 to 3 meters away, square to your side.</li>
+          <li>Phone on its side or upright, at hip height, about 2 to 3 meters away, square to your chosen view.</li>
           <li>Whole body in frame for the whole set, feet included.</li>
           <li>Stand still for 2 seconds in the exercise starting position before the first rep. For overhead press, bring the weights to the rack first.</li>
           <li>Plain background and good light help the tracking.</li>
@@ -219,6 +235,7 @@
       <div class="walk-preview">
         <video id="cameraPreview" playsinline muted autoplay hidden></video>
         <strong id="countNumber" hidden></strong>
+        <strong id="liveCount" hidden></strong>
         <strong id="startCue" hidden></strong>
       </div>
       <div id="framePanel" hidden>
@@ -240,6 +257,21 @@
     </section>
 
     <!-- ── 2. Review ── -->
+    <section id="frontReview" class="card rv-passport rv-review" hidden>
+      <span class="walk-step">Step 3 of 3 · Front view · Beta</span>
+      <h2 id="frontTitle"></h2>
+      <p class="rv-note">Review each estimated rep against the clip. This beta measures timing only. Side-view form scores, joint angles and trends stay separate.</p>
+      <video id="frontVideo" playsinline muted controls></video>
+      <table class="rv-table" id="frontTable"></table>
+      <label class="rv-hurt"><input type="checkbox" id="frontConfirm"> I faced the camera throughout and the rep count matches.</label>
+      <label class="rv-hurt"><input type="checkbox" id="frontPain"> This set hurt</label>
+      <div id="frontMessage" class="rv-note" role="status"></div>
+      <div class="rv-row">
+        <button id="frontSave" class="btn btn-primary" disabled>Save to Passport</button>
+        <a id="frontHistory" class="btn btn-primary" href="../passport/" hidden>View saved assessments</a>
+        <button id="frontRetry" class="btn btn-ghost">Try another clip</button>
+      </div>
+    </section>
     <section class="rv-review" id="reviewArea" hidden>
       <div class="card rv-passport" id="savePanel" hidden>
         <span class="walk-step" id="reviewStep">Step 3 of 3 · Check your reps</span>

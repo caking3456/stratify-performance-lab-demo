@@ -31,6 +31,7 @@ export function createPassportRecord(set, options = {}) {
     throw new Error('Sample sets are demonstrations and cannot be saved as real assessments.');
   }
   const result = set.result;
+  const front = result.type === 'front_beta';
   const reps = Array.isArray(result.reps) ? result.reps : [];
   const usable = reps.filter((rep) => !rep.shakyRep && Number.isFinite(rep.ecc) && Number.isFinite(rep.conc));
   const keyValues = usable.map((rep) => rep.key).filter(Number.isFinite);
@@ -43,11 +44,12 @@ export function createPassportRecord(set, options = {}) {
     assessmentId: options.id || id(),
     assessedAt: (options.now ? new Date(options.now) : new Date()).toISOString(),
     sourceMode,
-    assessmentEngineVersion: ENGINE_VERSION,
-    kpiMethodologyVersion: methodologyVersion(set.cfg) +
+    assessmentEngineVersion: front ? 'front-squat-beta-v1' : ENGINE_VERSION,
+    kpiMethodologyVersion: front ? 'front-timing-v1-'+set.pose.fps : methodologyVersion(set.cfg) +
       (set.videoUrl && [10,15].includes(set.pose.fps) ? ':compact-' + set.pose.fps : ''),
     exercise: { id: set.lift, name: ({ squat: 'Squat', rdl: 'Romanian deadlift', ohp: 'Overhead press', pulldown: 'Lat pulldown' })[set.lift] || set.lift, variant: set.variant || null },
     summary: {
+      ...(front ? {cameraView:'front'} : {}),
       repCount: reps.length,
       usableRepCount: usable.length,
       setScore: Number.isFinite(result.setScore) ? result.setScore : null,

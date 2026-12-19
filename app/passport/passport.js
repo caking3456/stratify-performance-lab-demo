@@ -66,7 +66,7 @@ function render() {
     const s = r.summary || {};
     const key = s.keyMetric || {};
     return `<article class="passport-entry">
-      <div class="passport-entry-head"><div><h3>${escapeHtml(r.exercise?.name || 'Movement assessment')}${r.exercise?.variant ? ' · ' + escapeHtml(variantName(r.exercise.variant)) : ''}</h3><div class="passport-date">${escapeHtml(dateText(r.assessedAt))}</div></div><span class="passport-badge">${escapeHtml(demo ? 'Sample' : r.status === 'review_required' ? 'Needs review · unverified' : 'Unverified assessment')}</span></div>
+      <div class="passport-entry-head"><div><h3>${escapeHtml(r.exercise?.name || 'Movement assessment')}${r.exercise?.variant ? ' · ' + escapeHtml(variantName(r.exercise.variant)) : ''}${s.cameraView==='front'?' · Front view (beta)':s.cameraView==='side'?' · Side view':''}</h3><div class="passport-date">${escapeHtml(dateText(r.assessedAt))}</div></div><span class="passport-badge">${escapeHtml(demo ? 'Sample' : r.status === 'review_required' ? 'Needs review · unverified' : 'Unverified assessment')}</span></div>
       <div class="passport-metrics">
         <div class="passport-metric"><span>Reps</span><strong>${valueText(s.repCount)}</strong></div>
         <div class="passport-metric"><span>Experimental score</span><strong>${valueText(s.setScore, s.setScore == null ? '' : '/100')}</strong></div>

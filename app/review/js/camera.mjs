@@ -1,3 +1,4 @@
+import {liveSquats} from './squats.mjs';
 import { watchFraming } from './framing.mjs';
 import { createVoice } from './voice.mjs';
 // Each preview has an owner. Close, flip and navigation invalidate pending callbacks.
@@ -6,6 +7,21 @@ export function setupCamera($, lock, analyze, makeSampler) {
   const preview = $('cameraPreview');
   const note = $('camNote');
   let generation = 0, stream, recorder, timer, facing = 'environment';
+  let stopLive;
+  const front = () => $('liftSelect').value === 'squat' && $('angleSelect').value === 'front';
+  function startLive() {
+    if (!makeSampler || $('liftSelect').value !== 'squat') return;
+    const badge = $('liveCount');
+    badge.hidden = false;
+    badge.textContent = 'Live estimate · 0';
+    const unavailable = () => { badge.textContent = 'Count after recording'; };
+    try {
+      stopLive = liveSquats(preview, makeSampler, front(), n => {
+        badge.textContent = 'Live estimate · ' + n;
+        voice.say(String(n));
+      }, unavailable);
+    } catch { unavailable(); }
+  }
   let stopWatch, armed = false, ready = false, autoCounting = false, lastSpoken = -Infinity;
   function arm(value) {
     armed = value;
@@ -13,7 +29,7 @@ export function setupCamera($, lock, analyze, makeSampler) {
     $('frameArm').textContent = value ? 'Cancel hands-free start' : 'Start when in frame';
     $('armNote').textContent = value
       ? 'Waiting for a steady view. Recording will start after a 5-second countdown.'
-      : 'Optional · After a steady view, a 5-second countdown starts. Face sideways.';
+      : 'Optional · After a steady view, a 5-second countdown starts. Keep the selected angle.';
   }
   function endCheck() {
     stopWatch?.();
@@ -35,6 +51,7 @@ export function setupCamera($, lock, analyze, makeSampler) {
     $('frameArm').hidden = $('armNote').hidden = false;
     function update(code, message) {
       ready = code === 'ready';
+      if (ready && front()) message = 'Framing looks good. Face the camera.';
       panel.dataset.frame = code;
       $('frameTip').textContent = message;
       if (autoCounting && !ready) {
@@ -63,10 +80,13 @@ export function setupCamera($, lock, analyze, makeSampler) {
     if (armed) { arm(false); voice.stop(); return; }
     arm(true);
     if (ready) countdown(true);
-    else voice.say('Step into frame and stand sideways.');
+    else voice.say(front() ? 'Step into frame and face the camera.' : 'Step into frame and stand sideways.');
   };
   function clearCues() {
     clearTimeout(timer);
+    stopLive?.();
+    stopLive = null;
+    $('liveCount').hidden = true;
     voice.stop();
     $('startCue').hidden = true;
   }
@@ -221,6 +241,7 @@ export function setupCamera($, lock, analyze, makeSampler) {
         cue.hidden = false;
         cue.textContent = 'Hold still';
         voice.say('Hold still.');
+        startLive();
         timer = setTimeout(() => {
           if (id !== generation || recorder !== r || r.state !== 'recording') return;
           cue.textContent = 'Begin';

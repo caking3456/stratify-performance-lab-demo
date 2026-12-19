@@ -4,7 +4,7 @@
  * experimental score or a direction of change into a health/performance claim.
  */
 const finite = v => typeof v === 'number' && Number.isFinite(v);
-const usable = r => r?.status === 'complete' && r?.sourceMode === 'video_analysis'
+const usable = r => r?.status === 'complete' && r.summary?.cameraView !== 'front' && r?.sourceMode === 'video_analysis'
   && r.exercise?.id && !(['squat','rdl','ohp'].includes(r.exercise.id) && (!r.exercise.variant || r.exercise.variant === 'unspecified')) && r.assessmentEngineVersion && r.kpiMethodologyVersion
   && Number.isFinite(Date.parse(r.assessedAt))
   && finite(r.summary?.repCount) && r.summary.repCount >= 2
