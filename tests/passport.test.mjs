@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createPassportRecord, savePassportRecord, listPassportRecords, deletePassportRecord, PASSPORT_STORAGE_KEY } from '../app/review/js/passport-store.js';
+import { createPassportRecord, savePassportRecord, listPassportRecords, deletePassportRecord, PASSPORT_STORAGE_KEY } from '../app/review/js/passport-store.mjs';
 class MemoryStorage {
   constructor(){this.data=new Map();}
   getItem(k){return this.data.has(k)?this.data.get(k):null;}
