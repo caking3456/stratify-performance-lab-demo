@@ -40,8 +40,17 @@
       <p>A private record of your movement assessments, built over time. Save a set review, return later, and compare your metrics as your training progresses.</p>
     </section>
     <section class="passport-privacy">
-      <strong><span aria-hidden="true">●</span> Stored on this device</strong>
-      <p>This first version saves assessment summaries in this browser only. Your videos and raw pose frames are not saved. Cloud sync and account access will be added after the Supabase connection is configured.</p>
+      <strong>Development account · use test data only</strong>
+      <p>Sign in to save movement metrics to your account. Your videos and raw pose frames are not uploaded. Sign out when using a shared device.</p>
+      <form id="authForm">
+        <label>Email <input id="authEmail" type="email" autocomplete="email" required></label>
+        <label>Password <input id="authPassword" type="password" autocomplete="current-password" required minlength="8"></label>
+        <button class="btn btn-primary" type="submit">Sign in</button>
+        <button class="btn btn-ghost" id="signUp" type="button">Create test account</button>
+      </form>
+      <div id="accountPanel" hidden><span id="accountEmail"></span> <button class="btn btn-ghost" id="signOut" type="button">Sign out</button></div>
+      <p id="authStatus" role="status" aria-live="polite">Connecting…</p>
+      <button class="btn btn-ghost" id="exportLegacy" type="button" hidden>Export older browser-only records</button>
     </section>
     <section class="passport-summary" aria-label="Passport summary">
       <article class="passport-stat"><span>Assessments</span><strong id="totalAssessments">0</strong></article>
@@ -51,12 +60,12 @@
     <section class="passport-history">
       <div class="passport-section-head">
         <div><div class="passport-eyebrow">ASSESSMENT HISTORY</div><h2>Your progress record</h2></div>
-        <button class="btn btn-ghost" id="exportPassport" type="button">Export data</button>
+        <button class="btn btn-ghost" id="exportPassport" type="button" disabled>Export data</button>
       </div>
-      <div id="emptyState" class="passport-empty">
+      <div id="emptyState" class="passport-empty" hidden>
         <div class="passport-empty-mark">SP</div>
         <h3>Your Passport starts with one set.</h3>
-        <p>Complete a video-based set review, then choose <strong>Save to Passport</strong>. Your sample sets are kept separate from real assessment history.</p>
+        <p>Complete a video-based set review, then choose <strong>Save to Passport</strong>. Sample sets and imported pose files cannot be saved to cloud history.</p>
         <a class="btn btn-primary" href="../review/">Start your first assessment</a>
       </div>
       <div id="assessmentList" class="passport-list" aria-live="polite"></div>
