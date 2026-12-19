@@ -186,14 +186,14 @@ Distances are reported as a share of the lifter's own body lengths, because one 
 
 
 
-## Movement Passport foundation
+## Movement Passport development backend
 
-The first Passport milestone adds an explicit **Save to Passport** action to Set Review and a local assessment-history page at `/app/passport/`.
+The Passport at `/app/passport/` now uses the isolated Supabase development project. Sign in before opening Set Review in the same browser tab. Use non-sensitive test data only; the production demo is unchanged until this draft branch is merged and deployed.
 
-- Only user-initiated saves are recorded; sample/demo sets are excluded.
-- The browser stores assessment summaries and rep-level metrics only. Video URLs and raw pose frames are never persisted in Passport records.
-- The first version is local to the current browser/device. It is not yet account-synced or backed up.
-- Export the Passport as JSON from its history page.
-- Run the core tests with `node tests/analysis.test.js` and `node tests/passport.test.mjs`.
+- Explicit Save to Passport saves eligible video-review summaries and repetition metrics to the authenticated user's account. Raw video and frame landmarks are excluded.
+- Sample sets, imported pose data, painful sets, and sets without usable reps cannot be saved through the cloud UI.
+- All client-generated records are unverified; row-level security restricts each user to their own data.
+- Export or delete cloud history from the Passport. Older local-only history is exportable separately, not automatically uploaded.
+- Run `node tests/analysis.test.js` and `node tests/passport.test.mjs`.
 
-A Supabase migration is included at `supabase/migrations/202612190001_movement_passport.sql` for the authenticated, user-owned cloud data model. It is not active until a Supabase project is configured and the migration is applied.
+See [development setup and verification](docs/movement-passport-dev.md). The hosted migration is tracked at `supabase/migrations/20261219174332_movement_passport.sql`.
