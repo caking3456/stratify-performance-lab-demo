@@ -136,3 +136,9 @@ a.nav-item, button.nav-item { text-decoration: none; background: none; border-to
 #cameraPreview { max-height:45svh; object-fit:contain; }
 #camStop { background:#ae313b; color:white; }
 #analysisPreview { width:100%; height:clamp(110px,23svh,200px); background:#080c12; object-fit:contain; border-radius:8px; }
+.rv-review { scroll-margin-top:72px; }
+.rv-passport { display:grid; gap:12px; margin-bottom:12px; }
+.rv-passport .rv-note { font-size:14px; }
+.rv-passport .btn { min-height:44px; }
+.rv-passport .btn:disabled { opacity:.55; }
+.rv-review > .rv-hurt { margin-bottom:16px; }

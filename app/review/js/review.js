@@ -321,7 +321,7 @@ function showSet(set) {
   main.load(set);
   renderCue(); renderReps(); renderChips(); renderTune();
   $('shareNote').textContent = '';
-  $('viewSaved').hidden = true;
+  resetSavePanel(set);
   $('reviewArea').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -500,29 +500,54 @@ function cueParts(set) {
   return { cueLabel: lbl, cue: r.type === 'cue' || r.type === 'clean' ? r.cue : 'No cue for this set.', why: r.why, next: r.next };
 }
 
+function resetSavePanel(set) {
+  $('viewSaved').hidden = true;
+  $('savePanel').hidden = !set.videoUrl;
+  $('saveHeading').textContent = set.result.reps.length + ' reps detected · Not saved';
+  $('sideOnly').checked = $('sideOnly').disabled = false;
+  $('passportSaveBtn').hidden = false;
+  saveState();
+}
+function saveState() {
+  const set = state.set;
+  if (!set?.videoUrl) return;
+  const blocked = $('hurtToggle').checked ? 'You marked this set as painful. Saving is off.'
+    : set.variant === 'unspecified' ? 'Select a variation above to save this set.'
+    : !set.result.reps.some(r => !r.shakyRep && Number.isFinite(r.ecc) && Number.isFinite(r.conc))
+      ? 'No usable reps to save. Try a full side view with your feet in frame.'
+    : !$('sideOnly').checked ? 'Confirm the camera angle to save. Front or mixed views can give misleading results.'
+    : '';
+  $('saveStatus').textContent = blocked || 'Only the assessment metrics will be saved. Video stays on this device.';
+  $('passportSaveBtn').disabled = !!blocked;
+}
+$('sideOnly').addEventListener('change', saveState);
+$('hurtToggle').addEventListener('change', () => {
+  if (!$('sideOnly').disabled) saveState();
+});
 $('passportSaveBtn').addEventListener('click', async () => {
   const set = state.set;
-  if (!set) return;
-  if (set.variant === 'unspecified') { toast('Choose the exercise style or equipment before saving.'); return; }
-  if ($('hurtToggle').checked) {
-    toast('This set was marked painful and was not saved to your Movement Passport.');
-    return;
-  }
+  if (!set?.videoUrl || !$('sideOnly').checked || $('hurtToggle').checked || set.variant === 'unspecified') return;
   const button = $('passportSaveBtn');
-  button.disabled = true;
+  button.disabled = $('sideOnly').disabled = true;
+  $('saveHeading').textContent = 'Saving to Passport…';
+  $('saveStatus').textContent = 'Checking the saved set and rep count.';
   try {
     if (!assessmentIds.has(set.pose)) assessmentIds.set(set.pose, {id: crypto.randomUUID(), now: new Date()});
     const record = createPassportRecord(set, assessmentIds.get(set.pose));
+    record.summary.cameraView = 'side';
     await saveCloudAssessment(record);
     if (state.set !== set) return;
-    $('shareNote').textContent = 'Saved and verified in your test account. Video and pose frames stayed on this device.';
+    $('saveHeading').textContent = 'Saved to Passport · ' + record.summary.repCount + ' reps';
+    $('saveStatus').textContent = 'Verified in your account. Your video stayed on this device.';
     $('viewSaved').hidden = false;
-    toast('Saved to your Movement Passport.');
+    button.hidden = true;
   } catch (err) {
     if (state.set !== set) return;
-    $('shareNote').textContent = err.message || 'This set could not be saved.';
-    toast($('shareNote').textContent);
-  } finally { button.disabled = false; }
+    $('saveHeading').textContent = 'Save not confirmed';
+    $('sideOnly').disabled = false;
+    saveState();
+    $('saveStatus').textContent = err.message || 'Try saving again.';
+  }
 });
 
 $('cardBtn').addEventListener('click', async () => {
@@ -710,7 +735,7 @@ function applyTuning() {
   if (state.set) {
     const keepRep = state.selRep;
     const s = refreshSet(state.set, true);
-    if (s) { state.set = s; state.selRep = keepRep; main.set = s; main.draw(); renderCue(); renderReps(); renderChips(); }
+    if (s) { state.set = s; state.selRep = keepRep; main.set = s; resetSavePanel(s); main.draw(); renderCue(); renderReps(); renderChips(); }
   }
   if (state.before) state.before = refreshSet(state.before, true) || state.before;
   if (state.after) state.after = refreshSet(state.after, true) || state.after;

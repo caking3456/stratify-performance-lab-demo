@@ -108,7 +108,7 @@
           <select class="exercise-select" id="variantSelect"></select>
         </label>
       </div>
-      <p class="rv-guide">Choose one side-view clip with your whole body in frame. Analysis starts automatically and your video stays on this device.</p>
+      <p class="rv-guide"><strong>Side view only.</strong> Keep your whole body in frame for one set. Use a separate clip for each angle. Analysis starts automatically and your video stays on this device.</p>
       <div class="rv-row rv-actions" id="pickActions">
         <button class="btn btn-primary" id="chooseBtn" type="button">Choose video</button>
         <input type="file" id="fileInput" accept="video/*,.mov,.mp4,.webm" hidden>
@@ -183,6 +183,16 @@
 
     <!-- ── 2. Review ── -->
     <section class="rv-review" id="reviewArea" hidden>
+      <div class="card rv-passport" id="savePanel" hidden>
+        <strong id="saveHeading"></strong>
+        <div class="rv-note" role="status" id="saveStatus"></div>
+        <label class="rv-hurt"><input type="checkbox" id="sideOnly"> This whole set was filmed from the side</label>
+        <div class="rv-row">
+          <button class="btn btn-primary" id="passportSaveBtn" type="button" disabled>Save to Passport</button>
+          <a class="btn btn-ghost" id="viewSaved" href="../passport/" hidden>View saved assessments</a>
+        </div>
+      </div>
+      <label class="rv-hurt"><input type="checkbox" id="hurtToggle"> This set hurt</label>
       <div class="rv-grid">
         <div class="card rv-player">
           <div class="card-header">
@@ -208,16 +218,14 @@
 
         <div class="rv-side">
           <div class="card rv-cue" id="cueCard"></div>
-          <label class="rv-hurt"><input type="checkbox" id="hurtToggle"> This set hurt</label>
           <div class="card">
             <div class="card-header"><div class="card-title">Reps</div><div class="rv-score" id="setScore"></div></div>
             <div class="rv-table-wrap"><table class="rv-table" id="repTable"></table></div>
             <div class="rv-checks" id="repChecks"></div>
           </div>
           <div class="card">
-            <div class="card-header"><div class="card-title">Save and share</div></div>
+            <div class="card-header"><div class="card-title">Export and compare</div></div>
             <div class="rv-row rv-actions">
-              <button class="btn btn-primary" id="passportSaveBtn" type="button">Save to Passport</button>
               <button class="btn btn-primary" id="cardBtn" type="button">Result card</button>
               <button class="btn btn-ghost" id="clipBtn" type="button">Video with overlay</button>
             </div>
@@ -230,8 +238,6 @@
               <button class="btn btn-ghost" id="toAfterBtn" type="button">Use as After</button>
             </div>
             <div class="rv-note" id="shareNote" role="status"></div>
-            <div id="viewSaved" hidden><a class="btn btn-ghost" href="../passport/">View saved assessments</a></div>
-            <div class="rv-note">Development only: <a href="../passport/">sign in to your Passport before starting a review</a>. Saving transfers assessment metrics to your account; raw video and pose frames remain on this device.</div>
           </div>
         </div>
       </div>
