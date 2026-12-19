@@ -4,7 +4,9 @@
  * overlay playback, before/after compare, result card and exports.
  */
 import { extractPose } from './pose-runner.js';
-import { createPassportRecord, savePassportRecord } from './passport-store.mjs';
+import { createPassportRecord } from './passport-store.mjs';
+import { saveCloudAssessment } from './passport-cloud.mjs';
+const assessmentIds = new WeakMap();
 
 const A = window.StratifyAnalysis;
 const S = window.StratifySample;
@@ -424,21 +426,25 @@ function cueParts(set) {
   return { cueLabel: lbl, cue: r.type === 'cue' || r.type === 'clean' ? r.cue : 'No cue for this set.', why: r.why, next: r.next };
 }
 
-$('passportSaveBtn').addEventListener('click', () => {
+$('passportSaveBtn').addEventListener('click', async () => {
   const set = state.set;
   if (!set) return;
   if ($('hurtToggle').checked) {
     toast('This set was marked painful and was not saved to your Movement Passport.');
     return;
   }
+  const button = $('passportSaveBtn');
+  button.disabled = true;
   try {
-    const record = createPassportRecord(set);
-    savePassportRecord(record);
-    $('shareNote').textContent = 'Assessment saved on this device only. Your video and raw pose frames were not saved.';
+    if (!assessmentIds.has(set.pose)) assessmentIds.set(set.pose, {id: crypto.randomUUID(), now: new Date()});
+    const record = createPassportRecord(set, assessmentIds.get(set.pose));
+    await saveCloudAssessment(record);
+    $('shareNote').textContent = 'Assessment saved to your development account. Video and raw pose frames were not saved.';
     toast('Saved to your Movement Passport.');
   } catch (err) {
-    toast(err.message || 'This set could not be saved.');
-  }
+    $('shareNote').textContent = err.message || 'This set could not be saved.';
+    toast($('shareNote').textContent);
+  } finally { button.disabled = false; }
 });
 
 $('cardBtn').addEventListener('click', async () => {
