@@ -181,3 +181,12 @@ a.nav-item, button.nav-item { text-decoration: none; background: none; border-to
 #frontReview .btn { min-height:44px; }
 #liveHint { margin:12px 0; font-size:14px; }
 #frontConfirm, #frontPain { width:18px; height:18px; flex:none; }
+
+.next-set { display:flex; flex-wrap:wrap; gap:10px; }
+.next-set .btn, #editLift, #resumeFront { min-height:46px; touch-action:manipulation; }
+#filmSide { border-color:#5aaaff; background:#16375a; color:#e4f2ff; }
+#resumeFront { margin:12px 0 0; }
+@media(max-width:600px) {
+  .next-set .btn, #resumeFront { width:100%; }
+  #frontReview .rv-row > * { flex:1 0 100%; }
+}

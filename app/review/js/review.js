@@ -208,7 +208,16 @@ function clipStatus(phase, title, hint, percent) {
   $('lightBtn').hidden = !bar.hidden || !retryClip || retryClip.light;
 }
 
-const frontReview = setupFront($, () => guideStep(true,true));
+const frontReview = setupFront($, (angle, variant) => {
+  main.pause();
+  state.lift = $('liftSelect').value = 'squat';
+  state.variant = variant;
+  syncVariant();
+  $('angleSelect').value = angle;
+  $('progress').hidden = true;
+  retryClip = null;
+  guideStep(true, true);
+});
 const isFront = () => state.lift === 'squat' && ['bodyweight','goblet'].includes(state.variant) && $('angleSelect').value === 'front';
 function syncView() {
   $('viewField').hidden = state.lift !== 'squat' || !['bodyweight','goblet'].includes(state.variant);
@@ -218,7 +227,7 @@ $('angleSelect').onchange=()=>{
   main.pause();
   $('reviewArea').hidden=true;
   state.set=null;
-  frontReview.clear();
+  frontReview.park();
   guideStep(false);
 };
 const guidance = {
@@ -252,7 +261,7 @@ function guideStep(filming, move = false) {
     $('cameraGuide').textContent = start + ' ' + finish;
   }
   if (move) {
-    const target = filming ? $('guideTitle') : $('liftSelect');
+    const target = filming ? $('guideTitle') : $('setupCard');
     target.focus({preventScroll:true});
     $(filming ? 'walk' : 'setupCard').scrollIntoView({block:'start'});
   }
@@ -266,7 +275,13 @@ $('guideNext').onclick = () => {
   }
   guideStep(true, true);
 };
-$('editLift').onclick = () => guideStep(false, true);
+function changeExercise() {
+  main.pause();
+  frontReview.park();
+  guideStep(false, true);
+  $('guideHint').textContent = 'Choose your exercise, variation and available camera angle above.';
+}
+$('editLift').onclick = $('frontEdit').onclick = changeExercise;
 $('anotherClip').onclick = () => {
   main.pause();
   if (!$('viewSaved').hidden) {
@@ -280,7 +295,7 @@ $('anotherClip').onclick = () => {
 
 function lockSetup(busy) {
   $('pickActions').hidden = busy || $('walk').hidden;
-  $('editLift').disabled = busy;
+  for (const id of ['editLift','frontEdit','frontRetry','filmSide','resumeFront']) $(id).disabled = busy;
   $('voiceEnabled').disabled = $('hearGuide').disabled = busy;
   if (busy) guideVoice.stop();
   $('guideNext').disabled = busy;
@@ -299,7 +314,7 @@ $('lightBtn').onclick = () => {
 async function analyzeVideo(blob, label, light = false) {
   if (state.abort) return;
   syncRestoredSelection();
-  frontReview.clear();
+  frontReview.park();
   const controller = state.abort = new AbortController();
   const signal = controller.signal;
   light = light || $('processingSelect').value === 'light';
@@ -394,7 +409,7 @@ function refreshSet(set, keepLift) {
    SHOWING A SET
    ══════════════════════════════════════════ */
 function showSet(set) {
-  frontReview.clear();
+  frontReview.park();
   $('progress').hidden = true;
   retryClip = null;
   state.set = set; state.selRep = -1;
@@ -526,12 +541,12 @@ function syncVariant() {
   syncView();
 }
 $('liftSelect').addEventListener('change', (e) => {
-  frontReview.clear(); state.lift = e.target.value; syncVariant(); guideStep(false);
+  frontReview.park(); state.lift = e.target.value; syncVariant(); guideStep(false);
   if (state.set) { const s = refreshSet(state.set, false); if (s) { state.lastFault[s.lift] = s.result.type === 'cue' ? s.result.faultId : null; showSet(s); } }
   renderTune();
 });
 $('variantSelect').addEventListener('change', (e) => {
-  frontReview.clear(); state.variant = e.target.value; syncView(); guideStep(false);
+  frontReview.park(); state.variant = e.target.value; syncView(); guideStep(false);
   if (state.set && state.set.lift === state.lift) { const s = refreshSet(state.set, false); if (s) showSet(s); }
 });
 $('fileInput').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) analyzeVideo(f, f.name.replace(/\.[^.]+$/, '')); });

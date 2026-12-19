@@ -2,7 +2,7 @@ import {frontRecordInput} from './squats.mjs';
 import {createPassportRecord} from './passport-store.mjs';
 import {saveCloudAssessment} from './passport-cloud.mjs';
 
-export function setupFront($, retry) {
+export function setupFront($, next) {
   let current;
   function clear() {
     if (!current) return;
@@ -22,7 +22,27 @@ export function setupFront($, retry) {
     $('frontSave').disabled=!current?.result.reps.length || !$('frontConfirm').checked || $('frontPain').checked;
   }
   $('frontConfirm').onchange=$('frontPain').onchange=check;
-  $('frontRetry').onclick=()=>{ $('frontVideo').pause(); retry(); };
+  function park() {
+    if (!current) return;
+    $('frontVideo').pause();
+    $('frontReview').hidden=true;
+    $('resumeFront').hidden=false;
+  }
+  $('resumeFront').onclick=()=>{
+    if (!current) return;
+    $('video').pause();
+    $('frontReview').hidden=false;
+    $('resumeFront').hidden=true;
+    $('frontTitle').focus({preventScroll:true});
+    $('frontReview').scrollIntoView({block:'start'});
+  };
+  function move(angle) {
+    if (!current) return;
+    park();
+    next(angle,current.variant);
+  }
+  $('filmSide').onclick=()=>move('side');
+  $('frontRetry').onclick=()=>move('front');
   $('frontSave').onclick=async()=>{
     const set=current;
     if (!set || $('frontSave').disabled) return;
@@ -34,6 +54,8 @@ export function setupFront($, retry) {
       if (set!==current) return;
       $('frontMessage').textContent='Saved to Passport as a front-view beta assessment. Excluded from trends.';
       $('frontHistory').hidden=false;
+      $('frontRetention').hidden=true;
+      $('resumeFront').textContent='Review front set · Saved';
       $('frontSave').hidden=true;
     } catch (error) {
       if (set!==current) return;
@@ -53,11 +75,14 @@ export function setupFront($, retry) {
     $('frontConfirm').checked=$('frontPain').checked=false;
     $('frontConfirm').disabled=$('frontPain').disabled=false;
     $('frontHistory').hidden=true;
+    $('resumeFront').hidden=true;
+    $('resumeFront').textContent='Review front set · Not saved';
+    $('frontRetention').hidden=false;
     $('frontSave').hidden=false;
     check();
     $('progress').hidden=true;
     $('frontReview').hidden=false;
     $('frontReview').scrollIntoView({block:'start'});
   }
-  return {show,clear};
+  return {show,park};
 }

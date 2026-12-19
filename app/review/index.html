@@ -93,7 +93,7 @@
   <div class="content rv-content">
 
     <!-- ── 1. Pick a set ── -->
-    <section class="card rv-setup" id="setupCard">
+    <section class="card rv-setup" id="setupCard" tabindex="-1">
       <div class="card-header"><div class="card-title">Step 1 of 3 · Choose your exercise</div></div>
       <div class="rv-row">
         <label class="rv-field">Exercise
@@ -118,10 +118,11 @@
         <button type="button" class="btn btn-primary" id="guideNext">Next · Set up video</button>
         <span class="rv-note" role="status" id="guideHint"></span>
       </div>
+      <button id="resumeFront" type="button" class="btn btn-ghost" hidden>Review front set</button>
       <div class="walk" id="walk" hidden>
         <div class="walk-top">
           <span class="walk-step">Step 2 of 3</span>
-          <button type="button" class="card-action" id="editLift">Change exercise</button>
+          <button type="button" class="btn btn-ghost" id="editLift">Edit setup</button>
         </div>
         <h2 id="guideTitle" tabindex="-1"></h2>
         <div class="walk-layout">
@@ -259,7 +260,7 @@
     <!-- ── 2. Review ── -->
     <section id="frontReview" class="card rv-passport rv-review" hidden>
       <span class="walk-step">Step 3 of 3 · Front view · Beta</span>
-      <h2 id="frontTitle"></h2>
+      <h2 id="frontTitle" tabindex="-1"></h2>
       <p class="rv-note">Review each estimated rep against the clip. This beta measures timing only. Side-view form scores, joint angles and trends stay separate.</p>
       <video id="frontVideo" playsinline muted controls></video>
       <table class="rv-table" id="frontTable"></table>
@@ -269,7 +270,12 @@
       <div class="rv-row">
         <button id="frontSave" class="btn btn-primary" disabled>Save to Passport</button>
         <a id="frontHistory" class="btn btn-primary" href="../passport/" hidden>View saved assessments</a>
-        <button id="frontRetry" class="btn btn-ghost">Try another clip</button>
+      </div>
+      <div class="rv-note" id="frontRetention">This front review stays in this tab while you film the side. Save it before reloading or replacing it.</div>
+      <div class="next-set">
+        <button type="button" class="btn btn-ghost" id="filmSide">Film side view</button>
+        <button type="button" class="btn btn-ghost" id="frontEdit">Change exercise</button>
+        <button type="button" class="btn btn-ghost" id="frontRetry">Retry front view</button>
       </div>
     </section>
     <section class="rv-review" id="reviewArea" hidden>
