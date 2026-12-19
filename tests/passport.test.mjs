@@ -22,6 +22,9 @@ const fixture = {
 };
 const record=createPassportRecord(fixture,{id:'test-assessment',now:'2026-12-19T12:00:00.000Z'});
 assert.equal(record.assessmentId,'test-assessment');
+assert.equal(record.assessmentEngineVersion,'set-review-v2');
+assert.equal(record.kpiMethodologyVersion,'passport-kpis-v2');
+assert.notEqual(createPassportRecord({...fixture,cfg:{timing:{startLevel:.1}}}).kpiMethodologyVersion,record.kpiMethodologyVersion);
 assert.equal(record.summary.repCount,2);
 assert.equal(record.summary.usableRepCount,2);
 assert.equal(record.summary.setScore,86);

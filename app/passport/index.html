@@ -19,7 +19,7 @@
     <a class="nav-item" href="../review/"><span class="nav-label">Review</span></a>
     <a class="nav-item active" href="./" aria-current="page"><span class="nav-label">Passport</span></a>
   </nav>
-  <div class="sidebar-footer">v1.2 · Dr. CK</div>
+  <div class="sidebar-footer">v1.3 · Dr. CK</div>
 </nav>
 <nav class="bottom-nav" aria-label="Mobile navigation">
   <a class="bottom-nav-item" href="../../"><span>Home</span></a>
@@ -35,7 +35,6 @@
   </header>
   <div class="content passport-content">
     <section class="passport-intro">
-      <div class="passport-eyebrow">YOUR LONGITUDINAL MOVEMENT PROFILE</div>
       <h1>Movement Passport</h1>
       <p>A private record of your movement assessments, built over time. Save a set review, return later, and compare your metrics as your training progresses.</p>
     </section>
@@ -57,13 +56,36 @@
       <article class="passport-stat"><span>Exercises tracked</span><strong id="exerciseCount">0</strong></article>
       <article class="passport-stat"><span>Latest assessment</span><strong id="latestAssessment">—</strong></article>
     </section>
+    <section class="passport-trends" id="trendSection" hidden aria-labelledby="trendTitle">
+      <div class="passport-section-head">
+        <div><h2 id="trendTitle">Movement trends</h2><p>Compare the same movement, variant and measurement version over time.</p></div>
+      </div>
+      <div class="passport-trend-empty" id="trendEmpty" hidden>Complete a video assessment with at least two usable reps and available tracking visibility to begin tracking trends. Assessments marked for review remain in your history.</div>
+      <div id="trendPanel" hidden>
+        <div class="passport-filters">
+          <label>Movement<select id="trendExercise"></select></label>
+          <label>Metric<select id="trendMetric"></select></label>
+        </div>
+        <p class="passport-trend-meta" id="trendMeta"></p>
+        <div class="passport-trend-kpis">
+          <article class="passport-stat"><span>Baseline</span><strong id="trendBaseline">—</strong></article>
+          <article class="passport-stat"><span>Latest</span><strong id="trendLatest">—</strong></article>
+          <article class="passport-stat"><span>Change</span><strong id="trendChange">—</strong></article>
+          <article class="passport-stat"><span>Comparable sets</span><strong id="trendCount">—</strong></article>
+        </div>
+        <p id="trendSingle" class="passport-trend-meta" hidden>Save another comparable assessment to measure change.</p>
+        <div id="trendChart" class="passport-trend-chart" aria-label="Recent comparable assessment values"></div>
+        <p id="trendChartNote" class="passport-trend-meta"></p>
+        <p class="passport-trend-meta">Estimates only. Change in either direction does not establish improvement, injury risk or clinical significance.</p>
+      </div>
+    </section>
     <section class="passport-history">
       <div class="passport-section-head">
         <div><div class="passport-eyebrow">ASSESSMENT HISTORY</div><h2>Your progress record</h2></div>
         <button class="btn btn-ghost" id="exportPassport" type="button" disabled>Export data</button>
       </div>
       <div id="emptyState" class="passport-empty" hidden>
-        <div class="passport-empty-mark">SP</div>
+        
         <h3>Your Passport starts with one set.</h3>
         <p>Complete a video-based set review, then choose <strong>Save to Passport</strong>. Sample sets and imported pose files cannot be saved to cloud history.</p>
         <a class="btn btn-primary" href="../review/">Start your first assessment</a>

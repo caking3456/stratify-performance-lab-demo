@@ -45,9 +45,19 @@ test('depth (range) outranks tempo', () => {
 });
 
 test('heel rise (control) outranks depth', () => {
-  const { result } = A.analyze(S.squat({ reps: five(slowSquat({ heelLift: 40 })) }), 'squat', RULES);
+  const { result } = A.analyze(S.squat({ reps: five(slowSquat({ heelLift: 40 })) }), 'squat', RULES, {variant:'back'});
   assert.strictEqual(result.faultId, 'squat.heels');
   assert.ok(result.loadNote, 'load note on a control fault in most reps');
+});
+
+test('Squat: bodyweight and goblet omit back-squat-only shoulder proxy', () => {
+  const pose=S.squat({reps:five(slowSquat({heelLift:40}))});
+  const body=A.analyze(pose,'squat',RULES,{variant:'bodyweight'}).result;
+  const goblet=A.analyze(pose,'squat',RULES,{variant:'goblet'}).result;
+  assert.ok(!body.reps[0].checks.some(c=>c.id==='squat.barForward'));
+  assert.ok(!goblet.reps[0].checks.some(c=>c.id==='squat.barForward'));
+  assert.equal(body.loadNote,null);
+  assert.ok(goblet.loadNote && !/bar\b/.test(goblet.loadNote));
 });
 
 test('works the same when the lifter faces left', () => {
@@ -117,6 +127,50 @@ test('Press: clean set passes, lean-back gets the lean cue', () => {
   assert.strictEqual(lean.faultId, 'ohp.leanBack');
 });
 
+// Simulated press footage with dumbbells hanging before and after the set.
+// The fixture contains only synthetic joints, never a person's pose data.
+function pressWithSetup(reps) {
+  const pose = S.ohp({reps, noise: 0});
+  const rack = pose.frames[0].lm;
+  function setupFrame(u) {
+    const lm = rack.map(p => p.slice());
+    for (const [sh,el,wr] of [[11,13,15],[12,14,16]]) {
+      const downEl = [lm[sh][0], lm[sh][1] + 160/pose.height];
+      const downWr = [lm[sh][0], lm[sh][1] + 320/pose.height];
+      for (const [i, down] of [[el,downEl],[wr,downWr]]) {
+        lm[i][0] += (down[0] - lm[i][0]) * u;
+        lm[i][1] += (down[1] - lm[i][1]) * u;
+      }
+    }
+    return {lm};
+  }
+  const prep = Array.from({length:90},(_,i)=>setupFrame(i<60?1:(89-i)/29));
+  const after = Array.from({length:90},(_,i)=>setupFrame(Math.min(1,i/29)));
+  return {...pose, frames:[...prep,...pose.frames,...after].map((f,i)=>({...f,t:i/pose.fps}))};
+}
+test('Press: rack window excludes arms-down setup and cooldown, counts five fast reps', () => {
+  const pose = pressWithSetup(five({toFar:0.6,hold:0.12,fromFar:0.6,rest:0.05}));
+  const {ctx,result} = A.analyze(pose,'ohp',RULES,{variant:'strict'});
+  assert.strictEqual(result.n,5);
+  assert.ok(ctx.activeWindow.first > 60);
+  assert.ok(ctx.activeWindow.last < pose.frames.length-60);
+  assert.strictEqual(ctx.phase[0],'Outside set');
+  assert.strictEqual(ctx.phase.at(-1),'Outside set');
+  for (const rep of result.reps) {
+    assert.ok(rep.conc < 1 && rep.ecc < 1 && rep.hold < 0.5);
+  }
+});
+test('Press: setup and lowering without pressing do not produce a rep', () => {
+  const {result} = A.analyze(pressWithSetup([]),'ohp',RULES,{variant:'strict'});
+  assert.strictEqual(result.n,0);
+  assert.strictEqual(result.setScore,null);
+});
+test('Press: a cutoff at the top is excluded rather than counted as a full rep', () => {
+  const pose = S.ohp({reps:five({toFar:1,hold:0.3,fromFar:1,rest:0.2})});
+  pose.frames = pose.frames.slice(0, Math.round((2+4*2.5+1.12)*pose.fps));
+  const {result} = A.analyze(pose,'ohp',RULES);
+  assert.strictEqual(result.n,4);
+});
 test('Pulldown: clean set passes, swing gets the swing cue', () => {
   assert.strictEqual(A.analyze(S.pulldown({ reps: five({ toFar: 1, hold: 0.3, fromFar: 2 }) }), 'pulldown', RULES).result.type, 'clean');
   const sw = A.analyze(S.pulldown({ reps: five({ toFar: 1, hold: 0.3, fromFar: 2, swing: 25 }) }), 'pulldown', RULES).result;

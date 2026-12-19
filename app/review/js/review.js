@@ -44,7 +44,7 @@ function download(name, blob) {
 }
 function liftName(lift, variant) {
   const l = BASE.lifts[lift];
-  if (lift === 'ohp' && variant && l.variants) return l.variants[variant];
+  if (variant && variant !== 'unspecified' && l.variants) return lift === 'rdl' ? 'Romanian deadlift · '+l.variants[variant] : l.variants[variant];
   return { squat: 'Squat', rdl: 'Romanian deadlift', ohp: 'Overhead press', pulldown: 'Lat pulldown' }[lift];
 }
 function avg(a) { const v = a.filter(Number.isFinite); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; }
@@ -237,6 +237,7 @@ function renderCue() {
   if (r.why) html += `<h3>Why</h3><p>${esc(r.why)}</p>`;
   if (r.next) html += `<h3>Next set</h3><p>${esc(r.next)}</p>`;
   const extra = [];
+  if (set.variant==='unspecified') extra.push('Choose the exercise style or equipment before saving.');
   if (r.keptNote) extra.push(esc(r.keptNote));
   if (r.loadNote) extra.push(esc(r.loadNote));
   if (r.type === 'cue' && r.others && r.others.length) extra.push('Also seen, for later: ' + esc(r.others.join(', ')) + '.');
@@ -249,7 +250,7 @@ function renderCue() {
 function renderReps() {
   const set = state.set, r = set.result;
   const ecc = set.ctx.lift.farIs === 'eccentric';
-  $('setScore').innerHTML = r.setScore != null ? `Set score <b>${r.setScore}</b>` : '';
+  $('setScore').innerHTML = r.setScore != null ? `Experimental set score <b>${r.setScore}</b>` : '';
   const head = `<tr><th>Rep</th><th>${ecc ? 'Down' : 'Up'}</th><th>${ecc ? 'Up' : 'Down'}</th><th>Hold</th><th>${esc(r.keyCol.label)}</th><th>Score</th></tr>`;
   const rows = r.reps.map((rep, k) => {
     const first = ecc ? rep.ecc : rep.conc, second = ecc ? rep.conc : rep.ecc;
@@ -362,7 +363,7 @@ $('poseInput').addEventListener('change', async (e) => {
   } catch (err) { toast('That file is not Stratify pose data.'); }
 });
 $('sampleBtn').addEventListener('click', () => {
-  state.lift = 'squat'; $('liftSelect').value = 'squat'; syncVariant(); renderTune();
+  state.lift = 'squat'; $('liftSelect').value = 'squat'; state.variant='back'; syncVariant(); renderTune();
   const a = makeSet(S.PRESETS.squatFault(), null, 'Sample: fast lowering', { prevFaultId: null });
   const b = makeSet(S.PRESETS.squatFixed(), null, 'Sample: 2-second lowering', { prevFaultId: a.result.faultId, noShow: true });
   state.before = a; state.after = b; renderCompare();
@@ -429,6 +430,7 @@ function cueParts(set) {
 $('passportSaveBtn').addEventListener('click', async () => {
   const set = state.set;
   if (!set) return;
+  if (set.variant === 'unspecified') { toast('Choose the exercise style or equipment before saving.'); return; }
   if ($('hurtToggle').checked) {
     toast('This set was marked painful and was not saved to your Movement Passport.');
     return;

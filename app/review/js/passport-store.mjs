@@ -3,8 +3,16 @@
  * Stores assessment summaries and rep metrics only — never video or raw pose frames.
  */
 export const PASSPORT_STORAGE_KEY = 'stratify.movement-passport.v1';
-const ENGINE_VERSION = 'set-review-v1';
-const KPI_VERSION = 'passport-kpis-v1';
+const ENGINE_VERSION = 'set-review-v2';
+const KPI_VERSION = 'passport-kpis-v2';
+// Timing and visibility settings change which observations qualify. Segment
+// metrics must not be compared across different settings, even on one engine.
+function methodologyVersion(cfg) {
+  const defaults=[0.05,0.03,0.6,0.2];
+  const values=[cfg?.timing?.startLevel,cfg?.timing?.farLevel,cfg?.tracking?.minVisibility,cfg?.tracking?.maxShakyShare]
+    .map((v,i)=>Number.isFinite(v)?v:defaults[i]);
+  return values.every((v,i)=>v===defaults[i]) ? KPI_VERSION : KPI_VERSION + ':settings-' + values.join('_');
+}
 
 function mean(values) {
   const valid = values.filter(Number.isFinite);
@@ -36,7 +44,7 @@ export function createPassportRecord(set, options = {}) {
     assessedAt: (options.now ? new Date(options.now) : new Date()).toISOString(),
     sourceMode,
     assessmentEngineVersion: ENGINE_VERSION,
-    kpiMethodologyVersion: KPI_VERSION,
+    kpiMethodologyVersion: methodologyVersion(set.cfg),
     exercise: { id: set.lift, name: ({ squat: 'Squat', rdl: 'Romanian deadlift', ohp: 'Overhead press', pulldown: 'Lat pulldown' })[set.lift] || set.lift, variant: set.variant || null },
     summary: {
       repCount: reps.length,

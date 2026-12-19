@@ -33,7 +33,7 @@
   'use strict';
 
   const RULES = {
-    version: '2026-12-11',
+    version: '2026-12-19',
 
     tracking: {
       minVisibility: 0.6,   // pose model's visibility score per key point
@@ -63,7 +63,7 @@
     loadDrop: {
       tiers: [1, 2],
       overShare: 0.5,       // tier 1 or 2 fault on more than half the reps
-      text: 'Take about 10% off the bar next set.',
+      text: 'If appropriate for your training goal, consider a lighter load.',
     },
 
     messages: {
@@ -71,9 +71,9 @@
       cleanWhy: 'Every check passed on {n} of {n} reps.',
       cleanNext: 'Same weight, same tempo.',
       sameCue: 'Same cue as last set, because that fault is still there.',
-      coachReview: 'Your back shape on this set needs a coach to look at it, so the app gives no cue.',
+      coachReview: 'The projected shoulder-to-hip distance changed. Camera angle or posture may explain it. A coach should review the footage; this is not a measurement of spinal curvature.',
       shaky: 'Tracking was shaky on {share}% of frames, so the app gives no cue for this set.',
-      shakyNext: 'Film again from the side, phone at hip height, about 2 to 3 m away, whole body and the bar in frame.',
+      shakyNext: 'Film again from the side, phone at hip height, about 2 to 3 m away, whole body and any equipment in frame.',
       tooFew: 'The app found {n} full rep(s). It needs at least 2 to give a cue.',
       tooFewNext: 'Film the whole set, with a 2-second still start.',
       // Fixed line when the client says the set hurt. Chris to word this.
@@ -83,7 +83,8 @@
     lifts: {
       squat: {
         label: 'Squat',
-        sub: 'Back or goblet squat, side view',
+        sub: 'Side view',
+        variants: { unspecified: 'Select squat style', back: 'Back squat', goblet: 'Goblet squat', bodyweight: 'Bodyweight squat' },
         rules: [
           {
             id: 'squat.heels', fault: 'Heels lift', tier: 1,
@@ -96,24 +97,25 @@
           {
             id: 'squat.hipsFirst', fault: 'Hips rise first', tier: 1,
             metric: 'hipsRiseFirst', op: 'gt', trigger: 10, unit: 'deg', scope: 'rep',
-            cue: 'Drive your back into the bar as you stand.',
+            cue: 'Keep your torso controlled as you stand.',
             next: 'Chest angle holds within 5 degrees from the bottom to knee height.',
             why: 'Your chest tipped forward {worst} on the way up on {count} of {n} reps.',
             fine: 'Low-bar squats lean more the whole way, so the rule looks only at the change in lean.',
           },
           {
-            id: 'squat.barForward', fault: 'Bar drifts forward', tier: 1,
+            id: 'squat.barForward', fault: 'Shoulders ahead of midfoot (proxy)', tier: 1,
+            variants: ['back'],
             metric: 'shoulderAheadBottom', op: 'gt', trigger: 33, unit: 'pct', scope: 'rep',
-            cue: 'Keep the bar over the middle of your foot.',
-            next: 'Bar stays over midfoot from top to bottom.',
+            cue: 'Keep a controlled torso as you descend.',
+            next: 'Review the projected shoulder position; it is not a bar-path measurement.',
             why: 'At the bottom your shoulders sat {worst} of a foot length ahead of midfoot on {count} of {n} reps.',
             fine: 'None.',
           },
           {
-            id: 'squat.depth', fault: 'Not deep enough', tier: 2,
+            id: 'squat.depth', fault: 'Above reference depth', tier: 2,
             metric: 'hipAboveKnee', op: 'gt', trigger: 0, unit: 'pct', scope: 'rep',
-            cue: 'Sit down until your hips are level with your knees.',
-            next: 'Every rep reaches hip-to-knee depth; take 10% off if it can’t.',
+            cue: 'Use the intended depth for this set.',
+            next: 'The reference is hip-to-knee depth; adjust to your individual goal.',
             why: 'Your hips stopped above your knees on {count} of {n} reps, by up to {worst} of a thigh length.',
             fine: 'Box or pin squats to a set height, or a client whose depth target you set.',
           },
@@ -147,9 +149,10 @@
       rdl: {
         label: 'RDL',
         sub: 'Romanian deadlift, side view',
+        variants: { unspecified: 'Select equipment', barbell: 'Barbell', dumbbell: 'Dumbbell' },
         rules: [
           {
-            id: 'rdl.rounding', fault: 'Back rounding (experimental)', tier: 1,
+            id: 'rdl.rounding', fault: 'Torso projection changed (experimental)', tier: 1,
             metric: 'torsoShrink', op: 'gt', trigger: 8, unit: 'pct', scope: 'rep',
             coachReview: true,
             cue: '', next: 'Send this video to your coach before your next set.',
@@ -157,10 +160,10 @@
             fine: 'Experimental. The pose model has no points on the spine, so this only sends the set to coach review.',
           },
           {
-            id: 'rdl.barAway', fault: 'Bar drifts away', tier: 1,
+            id: 'rdl.barAway', fault: 'Hands ahead of midfoot', tier: 1,
             metric: 'wristAheadBelowKnee', op: 'gt', trigger: 33, unit: 'pct', scope: 'rep',
-            cue: 'Drag the bar up your legs.',
-            next: 'Bar stays close enough to touch your legs on every rep.',
+            cue: 'Keep the weights close to your legs.',
+            next: 'Review hand position relative to the legs throughout each rep.',
             why: 'Below the knee your hands drifted {worst} of a foot length ahead of midfoot on {count} of {n} reps.',
             fine: 'Trap bar lifts, where the handles sit beside the body.',
           },
@@ -183,9 +186,9 @@
           {
             id: 'rdl.short', fault: 'Short hinge', tier: 2,
             metric: 'wristAboveMidThigh', op: 'gt', trigger: 0, unit: 'pct', scope: 'rep',
-            cue: 'Keep pushing your hips back until the bar passes your knees.',
+            cue: 'Hinge at the hips to your intended range.',
             next: 'Bar reaches the knees or lower on every rep.',
-            why: 'The bar stopped above mid-thigh on {count} of {n} reps.',
+            why: 'Your hands stopped above mid-thigh on {count} of {n} reps.',
             fine: 'A shorter range you set for the client.',
           },
           {
@@ -221,11 +224,11 @@
             fine: 'A lean of 5 to 10 degrees to clear the face is normal.',
           },
           {
-            id: 'ohp.barForward', fault: 'Bar drifts forward', tier: 1,
+            id: 'ohp.barForward', fault: 'Hands ahead of midfoot', tier: 1,
             metric: 'wristAheadTop', op: 'gt', trigger: 25, unit: 'pct', scope: 'rep',
-            cue: 'Push your head through once the bar passes your forehead.',
-            next: 'Bar finishes over the middle of your foot.',
-            why: 'At the top the bar finished {worst} of a foot length ahead of midfoot on {count} of {n} reps.',
+            cue: 'Finish with the weights over your base of support.',
+            next: 'Review hand position relative to midfoot at the top.',
+            why: 'At the top your hands finished {worst} of a foot length ahead of midfoot on {count} of {n} reps.',
             fine: 'None.',
           },
           {
@@ -248,9 +251,9 @@
           {
             id: 'ohp.shortBottom', fault: 'Short bottom', tier: 2,
             metric: 'wristAboveChinBottom', op: 'gt', trigger: 0, unit: 'pct', scope: 'rep',
-            cue: 'Bring the bar all the way down to your collarbones.',
-            next: 'Bar reaches the collarbones on every rep.',
-            why: 'The bar turned around above your chin on {count} of {n} reps.',
+            cue: 'Return to your intended shoulder-height starting position.',
+            next: 'Return to a consistent rack position within your chosen range.',
+            why: 'Your hands turned around above your chin on {count} of {n} reps.',
             fine: 'Pin presses or partial reps on purpose.',
           },
           {
