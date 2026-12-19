@@ -129,3 +129,10 @@ a.nav-item, button.nav-item { text-decoration: none; background: none; border-to
 @media (max-width: 500px) {
   .rv-cmp-grid { grid-template-columns: 1fr; }
 }
+
+.rv-camera { scroll-margin-top:68px; }
+.rv-camera .btn { min-height:44px; flex:1 0 auto; }
+.rv-camera .rv-note { font-size:15px; margin:8px 0 12px; }
+#cameraPreview { max-height:45svh; object-fit:contain; }
+#camStop { background:#ae313b; color:white; }
+#analysisPreview { width:100%; height:clamp(110px,23svh,200px); background:#080c12; object-fit:contain; border-radius:8px; }

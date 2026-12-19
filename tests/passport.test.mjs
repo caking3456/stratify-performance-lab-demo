@@ -51,3 +51,6 @@ for(const bad of [null,{...readback,exercise_id:'rdl'},{...readback,exercise_var
   assert.equal(matchesSavedAssessment(record,bad),false);
 }
 console.log('Cloud readback checks passed.');
+const compactVersion = fps => createPassportRecord({...fixture,pose:{...fixture.pose,fps}}).kpiMethodologyVersion;
+assert.notEqual(compactVersion(15),compactVersion(30));
+assert.notEqual(compactVersion(10),compactVersion(15));

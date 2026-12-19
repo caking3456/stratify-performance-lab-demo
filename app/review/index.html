@@ -118,10 +118,12 @@
       <div id="progress" class="rv-upload" hidden tabindex="-1">
         <div class="rv-note" id="clipName"></div>
         <strong id="progressText" role="status"></strong>
+        <video id="analysisPreview" muted playsinline preload="auto" hidden></video>
         <progress id="clipProgress" max="100" aria-label="Video analysis"></progress>
         <div class="rv-note" id="clipHint"></div>
         <div class="rv-row">
           <button class="btn btn-primary" id="retryBtn" type="button" hidden>Try again</button>
+          <button class="btn btn-ghost" id="lightBtn" type="button" hidden>Try lighter analysis</button>
           <button class="btn btn-ghost" id="cancelBtn" type="button">Stop</button>
         </div>
       </div>
@@ -145,6 +147,13 @@
       </details>
       <details class="rv-tips"><summary>Advanced options</summary>
       <div class="rv-more">
+        <label class="rv-field rv-small">Video processing
+          <select class="exercise-select" id="processingSelect">
+            <option value="auto">Automatic</option>
+            <option value="mobile">Mobile · 15 fps</option>
+            <option value="light">Light · 10 fps</option>
+          </select>
+        </label>
         <label class="rv-field rv-small">Tracking model
           <select class="exercise-select" id="modelSelect">
             <option value="full">Standard (faster)</option>
@@ -159,11 +168,16 @@
     <!-- Camera -->
     <section class="card rv-camera" id="cameraCard" hidden>
       <div class="card-header"><div class="card-title">Record a set</div><button class="card-action" id="cameraClose" type="button">Close</button></div>
-      <video id="cameraPreview" playsinline muted autoplay></video>
+      <div class="rv-note" id="camNote" role="status"></div>
+      <video id="cameraPreview" playsinline muted autoplay hidden></video>
       <div class="rv-row rv-actions">
         <button class="btn btn-primary" id="camStart" type="button">Start recording</button>
-        <button class="btn btn-ghost" id="camStop" type="button" disabled>Stop and review</button>
-        <span class="rv-note" id="camNote">Stand still for 2 seconds, then start your set.</span>
+        <button class="btn btn-ghost" id="camStop" type="button" hidden>Stop and review</button>
+        <button class="btn btn-ghost" id="flipBtn" type="button">Flip camera</button>
+        <button class="btn btn-ghost" id="camRetry" type="button" hidden>Retry camera</button>
+        <button class="btn btn-ghost" id="nativeBtn" type="button">Use device camera</button>
+        <input type="file" id="nativeInput" accept="video/*" capture="environment" hidden>
+        <button class="btn btn-ghost" id="camChoose" type="button">Choose video</button>
       </div>
     </section>
 

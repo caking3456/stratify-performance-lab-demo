@@ -44,7 +44,8 @@ export function createPassportRecord(set, options = {}) {
     assessedAt: (options.now ? new Date(options.now) : new Date()).toISOString(),
     sourceMode,
     assessmentEngineVersion: ENGINE_VERSION,
-    kpiMethodologyVersion: methodologyVersion(set.cfg),
+    kpiMethodologyVersion: methodologyVersion(set.cfg) +
+      (set.videoUrl && [10,15].includes(set.pose.fps) ? ':compact-' + set.pose.fps : ''),
     exercise: { id: set.lift, name: ({ squat: 'Squat', rdl: 'Romanian deadlift', ohp: 'Overhead press', pulldown: 'Lat pulldown' })[set.lift] || set.lift, variant: set.variant || null },
     summary: {
       repCount: reps.length,

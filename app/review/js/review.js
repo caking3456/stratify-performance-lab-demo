@@ -1,3 +1,4 @@
+import { setupCamera } from './camera.mjs';
 /**
  * review.js — the set review screen.
  * Upload or record one set → pose tracking → reps, checks, one cue →
@@ -165,6 +166,30 @@ function syncRestoredSelection() {
 window.addEventListener('pageshow', () => {
   if (!state.set) { syncRestoredSelection(); renderTune(); }
 });
+async function readClip(v, url, signal) {
+  let ready, failed;
+  try {
+    await bounded(new Promise((resolve, reject) => {
+      ready = () => { if (v.readyState >= 2 && v.videoWidth) resolve(); };
+      failed = () => reject(new Error('decode'));
+      for (const event of ['loadeddata','canplay','playing']) v.addEventListener(event, ready);
+      v.addEventListener('error', failed);
+      v.hidden = false;
+      v.muted = true;
+      v.playsInline = true;
+      v.src = url;
+      v.load();
+      // Ask for a frame while the file selection gesture is still active.
+      v.play().then(ready, ready);
+    }), signal, 18000, 'decode');
+  } finally {
+    v.pause();
+    for (const event of ['loadeddata','canplay','playing']) v.removeEventListener(event, ready);
+    v.removeEventListener('error', failed);
+  }
+}
+
+const phone = /iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 let retryClip = null;
 function clipStatus(phase, title, hint, percent) {
   const panel = $('progress');
@@ -178,24 +203,29 @@ function clipStatus(phase, title, hint, percent) {
   else bar.value = percent;
   $('cancelBtn').hidden = bar.hidden;
   $('retryBtn').hidden = !bar.hidden;
+  $('lightBtn').hidden = !bar.hidden || !retryClip || retryClip.light;
 }
 
 function lockSetup(busy) {
   $('pickActions').hidden = busy;
-  for (const id of ['liftSelect','variantSelect','modelSelect','poseInput','fileInput']) $(id).disabled = busy;
+  for (const id of ['liftSelect','variantSelect','modelSelect','processingSelect','poseInput','fileInput']) $(id).disabled = busy;
 }
 
 $('chooseBtn').addEventListener('click', () => $('fileInput').click());
 $('retryBtn').addEventListener('click', () => {
-  if (retryClip) analyzeVideo(retryClip.blob, retryClip.label);
+  if (retryClip) analyzeVideo(retryClip.blob, retryClip.label, retryClip.light);
 });
 
-async function analyzeVideo(blob, label) {
+$('lightBtn').onclick = () => {
+  if (retryClip) analyzeVideo(retryClip.blob, retryClip.label, true);
+};
+async function analyzeVideo(blob, label, light = false) {
   if (state.abort) return;
   syncRestoredSelection();
   const controller = state.abort = new AbortController();
   const signal = controller.signal;
-  retryClip = { blob, label };
+  light = light || $('processingSelect').value === 'light';
+  retryClip = { blob, label, light };
   main.pause();
   $('reviewArea').hidden = true;
   state.set = null;
@@ -204,16 +234,19 @@ async function analyzeVideo(blob, label) {
   clipStatus('opening', 'Opening video…', 'Checking that your browser can play this clip.');
   $('progress').focus({preventScroll:true});
   $('progress').scrollIntoView({block:'nearest'});
-  let url, v, accepted = false;
+  let url, accepted = false;
+  const v = $('analysisPreview');
+  const compact = phone || light || $('processingSelect').value === 'mobile';
+  const fps = light ? 10 : compact ? 15 : 30;
   try {
     if (!blob.size) throw new Error('empty');
     url = URL.createObjectURL(blob);
-    v = await bounded(loadVideoElement(url), signal, 18000, 'decode');
+    await readClip(v, url, signal);
     if (!v.videoWidth || !v.videoHeight) throw new Error('decode');
     const pose = await extractPose(v, {
-      fps: 30, model: $('modelSelect').value, signal,
+      fps, compact, cpu: light, model: light ? 'full' : $('modelSelect').value, signal,
       onReady: duration => {
-        $('clipName').textContent += ' · ' + Math.ceil(duration) + ' sec';
+        $('clipName').textContent += ' · ' + Math.ceil(duration) + ' sec' + (light ? ' · Light' : compact ? ' · Mobile' : '');
         clipStatus('model', 'Preparing movement tracking…', 'The first analysis needs an internet connection to load the tracker. Your clip stays here.');
       },
       onProgress: f => {
@@ -228,6 +261,8 @@ async function analyzeVideo(blob, label) {
   } catch (error) {
     if (signal.aborted) {
       clipStatus('stopped', 'Analysis stopped', 'Try the same clip again or choose another video.');
+    } else if (error.message === 'seek' || error.message === 'tracking') {
+      clipStatus('error', 'Analysis stalled', light ? 'Try trimming to a single set or exporting a compatible MP4.' : 'Try lighter analysis with this same clip. Keep the app open and the screen awake.');
     } else if (error.message === 'empty') {
       clipStatus('error', 'This file is empty', 'Download the full video to your device, then choose it again.');
     } else if (['decode','duration'].includes(error.message)) {
@@ -240,6 +275,10 @@ async function analyzeVideo(blob, label) {
       clipStatus('error', 'Analysis didn’t finish', 'Try a shorter clip showing one set, or choose Standard in Advanced options.');
     }
   } finally {
+    v.pause();
+    v.removeAttribute('src');
+    v.load();
+    v.hidden = true;
     if (!accepted && url) URL.revokeObjectURL(url);
     lockSetup(false);
     state.abort = null;
@@ -434,37 +473,7 @@ $('sampleBtn').addEventListener('click', () => {
   toast('Sample sets loaded. These are drawn figures, not a real lifter.');
 });
 
-/* Recording */
-let camStream = null, recorder = null, chunks = [];
-$('recordBtn').addEventListener('click', async () => {
-  try {
-    camStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: 'environment', frameRate: { ideal: 60 }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false,
-    });
-  } catch (e) { toast('Camera access was not allowed, or there is no camera here.'); return; }
-  $('cameraPreview').srcObject = camStream; $('cameraCard').hidden = false;
-  $('cameraCard').scrollIntoView({ behavior: 'smooth' });
-});
-function stopCamera() { if (camStream) camStream.getTracks().forEach((t) => t.stop()); camStream = null; $('cameraCard').hidden = true; }
-$('cameraClose').addEventListener('click', () => { if (recorder && recorder.state === 'recording') recorder.stop(); stopCamera(); });
-$('camStart').addEventListener('click', () => {
-  if (!camStream || !window.MediaRecorder) { toast('Recording is not supported in this browser. Film with your camera app and upload instead.'); return; }
-  chunks = [];
-  const types = ['video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
-  const mimeType = types.find((t) => MediaRecorder.isTypeSupported(t));
-  recorder = new MediaRecorder(camStream, mimeType ? { mimeType } : undefined);
-  recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
-  recorder.onstop = () => {
-    const blob = new Blob(chunks, { type: recorder.mimeType || 'video/webm' });
-    stopCamera();
-    $('camStart').disabled = false; $('camStop').disabled = true;
-    analyzeVideo(blob, 'Recorded set');
-  };
-  recorder.start(250);
-  $('camStart').disabled = true; $('camStop').disabled = false;
-  $('camNote').textContent = 'Recording. Press stop when the set is done.';
-});
-$('camStop').addEventListener('click', () => recorder && recorder.state === 'recording' && recorder.stop());
+setupCamera($, lockSetup, analyzeVideo);
 
 $('hurtToggle').addEventListener('change', renderCue);
 
@@ -731,7 +740,7 @@ try { if (sessionStorage.getItem(GATE_KEY)) $('gate').hidden = true; } catch (e)
 syncVariant();
 renderTune();
 window.addEventListener('keydown', (e) => {
-  if (e.target.matches('input, select, textarea') || !state.set) return;
+  if (e.target.matches('input, select, textarea, button') || !$('cameraCard').hidden || !state.set) return;
   if (e.key === ' ') { e.preventDefault(); main.playing ? main.pause() : main.play(); }
   if (e.key === 'ArrowLeft') { main.pause(); main.seekFrame(Math.max(0, main.frame - 1)); }
   if (e.key === 'ArrowRight') { main.pause(); main.seekFrame(main.frame + 1); }

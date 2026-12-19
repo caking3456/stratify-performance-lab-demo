@@ -28,8 +28,9 @@ async function loadVision() {
   return visionPromise;
 }
 
-export async function getLandmarker(model = 'full') {
-  if (landmarkers[model]) return landmarkers[model];
+export async function getLandmarker(model = 'full', cpu = false) {
+  const key = cpu ? model + '-cpu' : model;
+  if (landmarkers[key]) return landmarkers[key];
   const { mod, fileset } = await loadVision();
   const make = (delegate) => mod.PoseLandmarker.createFromOptions(fileset, {
     baseOptions: { modelAssetPath: MODELS[model] || MODELS.full, delegate },
@@ -40,8 +41,9 @@ export async function getLandmarker(model = 'full') {
     minTrackingConfidence: 0.5,
   });
   let lmk;
-  try { lmk = await make('GPU'); } catch (e) { lmk = await make('CPU'); }
-  landmarkers[model] = lmk;
+  if (cpu) lmk = await make('CPU');
+  else try { lmk = await make('GPU'); } catch (e) { lmk = await make('CPU'); }
+  landmarkers[key] = lmk;
   return lmk;
 }
 
@@ -71,7 +73,7 @@ async function seek(video, t, signal) {
       video.addEventListener('seeked', done);
       video.addEventListener('error', fail);
       video.currentTime = t;
-    }), signal, 12000, 'decode');
+    }), signal, 12000, 'seek');
   } finally {
     video.removeEventListener('seeked', done);
     video.removeEventListener('error', fail);
@@ -85,9 +87,17 @@ export async function extractPose(video, opts = {}) {
   const duration = video.duration;
   if (!Number.isFinite(duration) || duration <= 0) throw new Error('duration');
   opts.onReady?.(duration);
-  const lmk = await bounded(getLandmarker(opts.model || 'full'), opts.signal, 60000, 'model');
+  const lmk = await bounded(getLandmarker(opts.model || 'full', opts.cpu), opts.signal, 60000, 'model');
   const N = Math.max(1, Math.floor(duration * fps));
   const frames = [];
+  let canvas, context, errors = 0;
+  if (opts.compact) {
+    const scale = Math.min(1, (opts.cpu ? 480 : 720) / Math.max(video.videoWidth, video.videoHeight));
+    canvas = document.createElement('canvas');
+    canvas.width = Math.round(video.videoWidth * scale);
+    canvas.height = Math.round(video.videoHeight * scale);
+    context = canvas.getContext('2d', {alpha:false});
+  }
   video.pause();
   const base = clock + 1000;
   for (let i = 0; i < N; i++) {
@@ -97,13 +107,20 @@ export async function extractPose(video, opts = {}) {
     const ts = base + Math.round(t * 1000) + i; // strictly increasing
     let lm = null;
     try {
-      const res = lmk.detectForVideo(video, ts);
+      if (context) context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const res = lmk.detectForVideo(context ? canvas : video, ts);
+      errors = 0;
       const pts = res && res.landmarks && res.landmarks[0];
       if (pts && pts.length === 33) lm = pts.map((p) => [p.x, p.y, p.z || 0, p.visibility != null ? p.visibility : 0]);
-    } catch (e) { lm = null; }
+     } catch (e) {
+      if (++errors >= 3) throw new Error('tracking');
+    }
     clock = ts;
     frames.push({ t, lm });
-    if (opts.onProgress && (i % 5 === 0 || i === N - 1)) opts.onProgress((i + 1) / N);
+    if (i % 3 === 0 || i === N - 1) {
+      opts.onProgress?.((i + 1) / N);
+      if (opts.compact) await new Promise(resolve => setTimeout(resolve, 0));
+    }
   }
 
   return { source: 'video', fps, width: video.videoWidth, height: video.videoHeight, duration, frames };
