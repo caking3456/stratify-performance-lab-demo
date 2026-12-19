@@ -94,11 +94,11 @@
 
     <!-- ── 1. Pick a set ── -->
     <section class="card rv-setup" id="setupCard">
-      <div class="card-header"><div class="card-title">1 · Choose your exercise</div></div>
+      <div class="card-header"><div class="card-title">Step 1 of 3 · Choose your exercise</div></div>
       <div class="rv-row">
         <label class="rv-field">Exercise
           <select class="exercise-select" id="liftSelect">
-            <option value="squat">Squat (back, goblet or bodyweight)</option>
+            <option value="squat">Squat</option>
             <option value="rdl">Romanian deadlift</option>
             <option value="ohp">Overhead press</option>
             <option value="pulldown">Lat pulldown</option>
@@ -108,13 +108,51 @@
           <select class="exercise-select" id="variantSelect"></select>
         </label>
       </div>
-      <p class="rv-guide"><strong>Side view only.</strong> Keep your whole body in frame for one set. Use a separate clip for each angle. Analysis starts automatically and your video stays on this device.</p>
-      <div class="rv-row rv-actions" id="pickActions">
+      <div class="walk-top" id="walkNext">
+        <button type="button" class="btn btn-primary" id="guideNext">Next · Set up video</button>
+        <span class="rv-note" role="status" id="guideHint"></span>
+      </div>
+      <div class="walk" id="walk" hidden>
+        <div class="walk-top">
+          <span class="walk-step">Step 2 of 3</span>
+          <button type="button" class="card-action" id="editLift">Change exercise</button>
+        </div>
+        <h2 id="guideTitle" tabindex="-1"></h2>
+        <div class="walk-layout">
+          <svg viewBox="0 0 256 148" role="img" aria-label="A phone at hip height, about two to three meters from the side of the person. Leave space above the head and below the feet.">
+            <path d="M36 71L220 7V139L36 81Z" fill="#338dff" opacity=".12"/>
+            <path d="M35 71L220 7M35 81L220 139" fill="none" stroke="#469ef2" stroke-dasharray="3 5"/>
+            <path d="M16 131H239" stroke="#64748b"/>
+            <rect x="25" y="58" width="13" height="29" rx="3" fill="#369cfd"/>
+            <circle cx="34" cy="63" r="1.6" fill="#101923"/>
+            <path d="M32 87V103L16 130M32 103L48 130" fill="none" stroke="#90a5ba" stroke-width="3"/>
+            <path d="M40 76H199" stroke="#55d5b2" stroke-dasharray="4 4"/>
+            <g fill="none" stroke="#d4e7fa" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M198 45L200 76L197 103L199 127H185M198 48L187 64L179 76"/>
+              <circle cx="198" cy="31" r="9" fill="#d4e7fa" stroke-width="2"/>
+              <path d="M190 30L186 34H190" stroke-width="3"/>
+            </g>
+            <circle cx="200" cy="76" r="5" fill="#55d5b2"/>
+            <g font-size="12" fill="#c5daee" text-anchor="middle" font-weight="600">
+              <text x="111" y="68">Hip height</text>
+              <text x="111" y="97">2–3 m away</text>
+            </g>
+          </svg>
+          <ol>
+            <li>Place the phone directly to your side. Keep your head and feet visible.</li>
+            <li id="guideStart"></li>
+            <li id="guideFinish"></li>
+          </ol>
+        </div>
+        <p class="rv-guide">Already filmed? Choose one side-view clip. Trim off any front-view reps first. Analysis starts automatically on this device.</p>
+      </div>
+      <div class="rv-row rv-actions" id="pickActions" hidden>
         <button class="btn btn-primary" id="chooseBtn" type="button">Choose video</button>
         <input type="file" id="fileInput" accept="video/*,.mov,.mp4,.webm" hidden>
         <button class="btn btn-ghost" id="recordBtn" type="button">Record</button>
-        <button class="btn btn-ghost" id="sampleBtn" type="button">Try a sample set</button>
+
       </div>
+      <button class="card-action" id="sampleBtn" type="button">Explore a sample set</button>
       <div id="progress" class="rv-upload" hidden tabindex="-1">
         <div class="rv-note" id="clipName"></div>
         <strong id="progressText" role="status"></strong>
@@ -169,7 +207,13 @@
     <section class="card rv-camera" id="cameraCard" hidden>
       <div class="card-header"><div class="card-title">Record a set</div><button class="card-action" id="cameraClose" type="button">Close</button></div>
       <div class="rv-note" id="camNote" role="status"></div>
-      <video id="cameraPreview" playsinline muted autoplay hidden></video>
+      <p class="rv-note" id="cameraGuide"></p>
+      <div class="walk-preview">
+        <video id="cameraPreview" playsinline muted autoplay hidden></video>
+        <strong id="countNumber" hidden></strong>
+      </div>
+      <label class="rv-hurt" id="delayLabel" hidden><input type="checkbox" id="delayStart"> Give me 5 seconds to get into frame</label>
+      <button class="btn btn-ghost" type="button" id="cancelDelay" hidden>Cancel countdown</button>
       <div class="rv-row rv-actions">
         <button class="btn btn-primary" id="camStart" type="button">Start recording</button>
         <button class="btn btn-ghost" id="camStop" type="button" hidden>Stop and review</button>
@@ -184,11 +228,13 @@
     <!-- ── 2. Review ── -->
     <section class="rv-review" id="reviewArea" hidden>
       <div class="card rv-passport" id="savePanel" hidden>
+        <span class="walk-step" id="reviewStep">Step 3 of 3 · Check your reps</span>
         <strong id="saveHeading"></strong>
         <div class="rv-note" role="status" id="saveStatus"></div>
-        <label class="rv-hurt"><input type="checkbox" id="sideOnly"> This whole set was filmed from the side</label>
+        <label class="rv-hurt"><input type="checkbox" id="sideOnly"> The whole set was filmed from the side</label>
         <div class="rv-row">
           <button class="btn btn-primary" id="passportSaveBtn" type="button" disabled>Save to Passport</button>
+          <button type="button" class="btn btn-ghost" id="anotherClip">Try another clip</button>
           <a class="btn btn-ghost" id="viewSaved" href="../passport/" hidden>View saved assessments</a>
         </div>
       </div>

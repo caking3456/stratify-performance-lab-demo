@@ -5,6 +5,7 @@ export function setupCamera($, lock, analyze) {
   let generation = 0, stream, recorder, timer, facing = 'environment';
   function reset() {
     generation++;
+    $('countNumber').hidden = $('cancelDelay').hidden = true;
     clearTimeout(timer);
     const old = recorder;
     recorder = null;
@@ -21,10 +22,12 @@ export function setupCamera($, lock, analyze) {
   }
   function controls(mode, message) {
     note.textContent = message;
+    $('delayLabel').hidden = mode !== 'ready';
+    $('countNumber').hidden = $('cancelDelay').hidden = mode !== 'counting';
     $('camStart').hidden = $('flipBtn').hidden = mode !== 'ready';
     $('camStop').hidden = mode !== 'recording';
     $('camRetry').hidden = mode !== 'error';
-    $('nativeBtn').hidden = $('camChoose').hidden = ['recording','finishing'].includes(mode);
+    $('nativeBtn').hidden = $('camChoose').hidden = ['counting','recording','finishing'].includes(mode);
     $('cameraClose').textContent = mode === 'recording' ? 'Discard' : 'Close';
   }
   function fail(message) {
@@ -91,7 +94,24 @@ export function setupCamera($, lock, analyze) {
         : flip ? 'Couldn’t switch cameras. Retry to reopen the previous camera.' : 'Couldn’t open the camera. Try your device camera instead.');
     }
   }
+  $('cancelDelay').onclick = () => {
+    clearTimeout(timer);
+    controls('ready','Countdown canceled. Tap Start recording when ready.');
+  };
   $('camStart').onclick = () => {
+    if (!$('delayStart').checked) return startRecording();
+    const id = generation;
+    let left = 5;
+    controls('counting','Get into position. Recording starts after the countdown.');
+    function tick() {
+      if (id !== generation) return;
+      if (!left) return startRecording();
+      $('countNumber').textContent = left--;
+      timer = setTimeout(tick,1000);
+    }
+    tick();
+  };
+  function startRecording() {
     if (!stream || recorder) return;
     const id = generation;
     for (const type of ['video/mp4','video/webm;codecs=vp8','video/webm',null]) {

@@ -142,3 +142,24 @@ a.nav-item, button.nav-item { text-decoration: none; background: none; border-to
 .rv-passport .btn { min-height:44px; }
 .rv-passport .btn:disabled { opacity:.55; }
 .rv-review > .rv-hurt { margin-bottom:16px; }
+
+#setupCard, #walk { scroll-margin-top:72px; }
+.walk-top { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:16px 0 10px; }
+#walk .walk-top { justify-content:space-between; }
+.walk-step { font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:1px; color:#73baff; }
+.walk h2 { font-size:clamp(19px,3vw,24px); margin:8px 0 14px; }
+.walk-layout { display:grid; grid-template-columns:minmax(186px,260px) minmax(0,1fr); gap:20px; align-items:center; max-width:790px; }
+.walk-layout svg { background:#0a1422; width:100%; border-radius:12px; }
+.walk-layout ol { display:grid; gap:10px; margin:0; padding-left:21px; font-size:15px; line-height:1.45; }
+.walk-layout li::marker { color:#73baff; font-weight:bold; }
+#sampleBtn, #editLift { min-height:40px; }
+.walk-preview { position:relative; }
+#countNumber { position:absolute; inset:0; display:grid; place-items:center; background:#07111b66; color:white; font-size:80px; }
+#delayLabel, .rv-passport .rv-hurt { font-size:14px; min-height:44px; }
+#delayStart, #sideOnly { width:19px; height:19px; flex:none; }
+@media(max-width:600px) {
+  .walk-layout { grid-template-columns:1fr; gap:12px; }
+  .walk-layout svg { height:118px; }
+  #guideNext { width:100%; }
+  #pickActions button { width:45%; }
+}

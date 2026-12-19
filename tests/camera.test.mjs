@@ -38,6 +38,27 @@ $('camStart').onclick();
 $('cameraClose').onclick();
 await Promise.resolve();
 assert.equal(analyzed.length,1);
+await $('recordBtn').onclick();
+$('delayStart').checked=true;
+$('camStart').onclick();
+assert.equal($('countNumber').textContent,5);
+assert.ok($('camStop').hidden);
+$('cancelDelay').onclick();
+assert.ok(!$('camStart').hidden && $('countNumber').hidden);
+const schedule=globalThis.setTimeout;
+let tick;
+globalThis.setTimeout=(fn)=>{tick=fn;};
+try {
+  $('camStart').onclick();
+  for(let n=5;n>0;n--){
+    assert.equal($('countNumber').textContent,n);
+    tick();
+  }
+  assert.ok(!$('camStop').hidden && $('countNumber').hidden);
+} finally { globalThis.setTimeout=schedule; }
+$('cameraClose').onclick();
+await Promise.resolve();
+assert.equal(analyzed.length,1);
 const original=mediaDevices.getUserMedia;
 mediaDevices.getUserMedia = options => new Promise(resolve=>delayed=()=>resolve(original(options)));
 const pending=$('recordBtn').onclick();

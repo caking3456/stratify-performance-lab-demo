@@ -164,7 +164,7 @@ function syncRestoredSelection() {
   syncVariant();
 }
 window.addEventListener('pageshow', () => {
-  if (!state.set) { syncRestoredSelection(); renderTune(); }
+  if (!state.set && !state.abort && $('cameraCard').hidden) { syncRestoredSelection(); guideStep(false); renderTune(); }
 });
 async function readClip(v, url, signal) {
   let ready, failed;
@@ -206,8 +206,56 @@ function clipStatus(phase, title, hint, percent) {
   $('lightBtn').hidden = !bar.hidden || !retryClip || retryClip.light;
 }
 
+const guidance = {
+  squat: ['Stand tall and stay still for 2 seconds.', 'Aim for 5 squats. Finish standing, then stop recording.'],
+  rdl: ['Start upright with the weights visible. Hold still for 2 seconds.', 'Film one set of deadlifts. Finish upright before stopping.'],
+  ohp: ['Leave room above your hands. Hold the weights at shoulder height for 2 seconds.', 'Film one set of presses. Return the weights to shoulder height before stopping.'],
+  pulldown: ['Frame the full reach of your arms. Pause at the starting position for 2 seconds.', 'Film one set of pulldowns. Include the final return to the start.']
+};
+function guideStep(filming, move = false) {
+  $('walk').hidden = $('pickActions').hidden = !filming;
+  $('walkNext').hidden = filming;
+  $('sampleBtn').hidden = filming;
+  $('guideHint').textContent = '';
+  if (filming) {
+    $('guideTitle').textContent = liftName(state.lift, state.variant) + ' · Side view';
+    const [start, finish] = guidance[state.lift];
+    $('guideStart').textContent = start;
+    $('guideFinish').textContent = finish;
+    $('cameraGuide').textContent = start + ' ' + finish;
+  }
+  if (move) {
+    const target = filming ? $('guideTitle') : $('liftSelect');
+    target.focus({preventScroll:true});
+    $(filming ? 'walk' : 'setupCard').scrollIntoView({block:'start'});
+  }
+}
+$('guideNext').onclick = () => {
+  syncRestoredSelection();
+  if (state.variant === 'unspecified') {
+    $('guideHint').textContent = 'Choose a variation to continue.';
+    $('variantSelect').focus();
+    return;
+  }
+  guideStep(true, true);
+};
+$('editLift').onclick = () => guideStep(false, true);
+$('anotherClip').onclick = () => {
+  main.pause();
+  if (!$('viewSaved').hidden) {
+    state.set = null;
+    $('reviewArea').hidden = true;
+    $('hurtToggle').checked = false;
+  }
+  if (state.variant === 'unspecified') guideStep(false, true);
+  else guideStep(true, true);
+};
+
 function lockSetup(busy) {
-  $('pickActions').hidden = busy;
+  $('pickActions').hidden = busy || $('walk').hidden;
+  $('editLift').disabled = busy;
+  $('guideNext').disabled = busy;
+  $('anotherClip').disabled = busy;
   for (const id of ['liftSelect','variantSelect','modelSelect','processingSelect','poseInput','fileInput']) $(id).disabled = busy;
 }
 
@@ -317,7 +365,7 @@ function showSet(set) {
   retryClip = null;
   state.set = set; state.selRep = -1;
   $('reviewArea').hidden = false;
-  $('playerTitle').textContent = `2 · ${liftName(set.lift, set.variant)} · ${set.label}`;
+  $('playerTitle').textContent = `${liftName(set.lift, set.variant)} · ${set.label}`;
   main.load(set);
   renderCue(); renderReps(); renderChips(); renderTune();
   $('shareNote').textContent = '';
@@ -443,12 +491,12 @@ function syncVariant() {
   } else { $('variantField').hidden = true; state.variant = null; }
 }
 $('liftSelect').addEventListener('change', (e) => {
-  state.lift = e.target.value; syncVariant();
+  state.lift = e.target.value; syncVariant(); guideStep(false);
   if (state.set) { const s = refreshSet(state.set, false); if (s) { state.lastFault[s.lift] = s.result.type === 'cue' ? s.result.faultId : null; showSet(s); } }
   renderTune();
 });
 $('variantSelect').addEventListener('change', (e) => {
-  state.variant = e.target.value;
+  state.variant = e.target.value; guideStep(false);
   if (state.set && state.set.lift === state.lift) { const s = refreshSet(state.set, false); if (s) showSet(s); }
 });
 $('fileInput').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) analyzeVideo(f, f.name.replace(/\.[^.]+$/, '')); });
@@ -503,6 +551,8 @@ function cueParts(set) {
 function resetSavePanel(set) {
   $('viewSaved').hidden = true;
   $('savePanel').hidden = !set.videoUrl;
+  $('reviewStep').textContent = 'Step 3 of 3 · Check your reps';
+  $('anotherClip').textContent = 'Try another clip';
   $('saveHeading').textContent = set.result.reps.length + ' reps detected · Not saved';
   $('sideOnly').checked = $('sideOnly').disabled = false;
   $('passportSaveBtn').hidden = false;
@@ -515,7 +565,7 @@ function saveState() {
     : set.variant === 'unspecified' ? 'Select a variation above to save this set.'
     : !set.result.reps.some(r => !r.shakyRep && Number.isFinite(r.ecc) && Number.isFinite(r.conc))
       ? 'No usable reps to save. Try a full side view with your feet in frame.'
-    : !$('sideOnly').checked ? 'Confirm the camera angle to save. Front or mixed views can give misleading results.'
+    : !$('sideOnly').checked ? 'Check the rep count against your video, then confirm the side view to save.'
     : '';
   $('saveStatus').textContent = blocked || 'Only the assessment metrics will be saved. Video stays on this device.';
   $('passportSaveBtn').disabled = !!blocked;
@@ -539,6 +589,8 @@ $('passportSaveBtn').addEventListener('click', async () => {
     if (state.set !== set) return;
     $('saveHeading').textContent = 'Saved to Passport · ' + record.summary.repCount + ' reps';
     $('saveStatus').textContent = 'Verified in your account. Your video stayed on this device.';
+    $('reviewStep').textContent = 'Assessment complete';
+    $('anotherClip').textContent = 'Record another set';
     $('viewSaved').hidden = false;
     button.hidden = true;
   } catch (err) {
