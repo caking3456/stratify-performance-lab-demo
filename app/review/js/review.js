@@ -4,7 +4,7 @@
  * overlay playback, before/after compare, result card and exports.
  */
 import { extractPose } from './pose-runner.js';
-import { createPassportRecord, savePassportRecord } from './passport-store.js';
+import { createPassportRecord, savePassportRecord } from './passport-store.mjs';
 
 const A = window.StratifyAnalysis;
 const S = window.StratifySample;
