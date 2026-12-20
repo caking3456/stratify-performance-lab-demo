@@ -38,6 +38,9 @@
     tracking: {
       minVisibility: 0.6,   // pose model's visibility score per key point
       maxShakyShare: 0.2,   // more than this share of shaky frames: no cue
+      // Side-view check: mean of shoulder and hip width over torso length.
+      // Side-view clips measured 0.0-0.25, front and back views 0.44-0.89.
+      maxViewWidth: 0.35,
     },
 
     flagging: {
@@ -76,6 +79,9 @@
       shakyNext: 'Film again from the side, phone at hip height, about 2 to 3 m away, whole body and any equipment in frame.',
       tooFew: 'The app found {n} full rep(s). It needs at least 2 to give a cue.',
       tooFewNext: 'Film the whole set, with a 2-second still start.',
+      view: 'This set looks filmed from the front or back, so the app gives no cue. Side-view checks only work from the side.',
+      viewNext: 'Film again from the side, phone at hip height, about 2 to 3 m away, whole body and any equipment in frame.',
+      viewLeftOut: '{k} rep(s) filmed from the front or back were left out of the checks and score.',
       // Fixed line when the client says the set hurt. Chris to word this.
       pain: 'Stop this exercise for today and check with your coach or a clinician.',
     },

@@ -3,7 +3,7 @@
  * Stores assessment summaries and rep metrics only — never video or raw pose frames.
  */
 export const PASSPORT_STORAGE_KEY = 'stratify.movement-passport.v1';
-const ENGINE_VERSION = 'set-review-v2';
+const ENGINE_VERSION = 'set-review-v3';
 const KPI_VERSION = 'passport-kpis-v2';
 // Timing and visibility settings change which observations qualify. Segment
 // metrics must not be compared across different settings, even on one engine.

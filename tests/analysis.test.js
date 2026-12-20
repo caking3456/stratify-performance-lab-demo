@@ -185,4 +185,35 @@ test('every cue is 12 words or fewer and no copy names pain, force or muscles', 
   }
 });
 
+
+// Spread shoulders and hips apart, as a front or back camera would see them.
+const frontView = (pose, from = 0) => Object.assign({}, pose, { frames: pose.frames.map((f, i) => ({ t: f.t, lm: f.lm && (i < from ? f.lm : f.lm.map((l, j) => {
+  const d = { 11: -0.12, 12: 0.12, 23: -0.09, 24: 0.09 }[j];
+  return d == null ? l : [l[0] + d, l[1], l[2], l[3]];
+})) })) });
+
+test('side-view sample passes the view check', () => {
+  const { result } = A.analyze(S.PRESETS.squatFault(), 'squat', RULES);
+  assert.strictEqual(result.offViewCount, 0);
+  assert.notStrictEqual(result.type, 'view');
+});
+
+test('front or back view gives no cue and no score', () => {
+  const { result } = A.analyze(frontView(S.PRESETS.squatFault()), 'squat', RULES);
+  assert.strictEqual(result.type, 'view');
+  assert.strictEqual(result.cue, null);
+  assert.strictEqual(result.setScore, null);
+});
+
+test('reps after a turn to the front are left out', () => {
+  const pose = S.PRESETS.squatFault();
+  const { ctx } = A.analyze(pose, 'squat', RULES);
+  const last = ctx.reps[ctx.reps.length - 1];
+  const { result } = A.analyze(frontView(pose, last.start), 'squat', RULES);
+  assert.strictEqual(result.offViewCount, 1);
+  assert.ok(result.reps[result.reps.length - 1].offView);
+  assert.strictEqual(result.nGood, result.n - 1);
+  assert.ok(/left out/.test(result.viewNote));
+});
+
 console.log('\n' + passed + ' passed' + (process.exitCode ? ', some failed' : ''));

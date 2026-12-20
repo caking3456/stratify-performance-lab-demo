@@ -160,6 +160,19 @@
       return keyIdx.some((li) => !f.lm[li] || (f.lm[li][3] || 0) < minVis);
     });
 
+    // Camera view per frame. From the side, the left and right shoulders and
+    // hips overlap, so their width is small next to the torso length.
+    // From the front or back they spread apart. Raw points, both sides.
+    const maxViewWidth = (cfg && cfg.tracking && cfg.tracking.maxViewWidth) || 0.35;
+    const viewWidth = frames.map((f) => {
+      const l = f.lm;
+      if (!l || !l[11] || !l[12] || !l[23] || !l[24]) return null;
+      const sw = Math.abs(l[11][0] - l[12][0]) * W, hw = Math.abs(l[23][0] - l[24][0]) * W;
+      const tl = Math.hypot((l[11][0] + l[12][0] - l[23][0] - l[24][0]) / 2 * W, (l[11][1] + l[12][1] - l[23][1] - l[24][1]) / 2 * H);
+      return tl > 0 ? (sw + hw) / 2 / tl : null;
+    });
+    const offView = viewWidth.map((v) => v != null && v > maxViewWidth);
+
     // Reference lengths (medians, so a few bad frames don't move them).
     const all = range(0, N - 1);
     const good = all.filter((i) => !shaky[i]);
@@ -216,8 +229,9 @@
     let sh = 0; for (let i = a0; i <= a1; i++) if (shaky[i]) sh++;
     const shakyShare = (a1 >= a0) ? sh / (a1 - a0 + 1) : 1;
     for (const r of reps) {
-      let k = 0; for (let i = r.start; i <= r.end; i++) if (shaky[i]) k++;
+      let k = 0, v = 0; for (let i = r.start; i <= r.end; i++) { if (shaky[i]) k++; if (offView[i]) v++; }
       r.shakyShare = k / (r.end - r.start + 1);
+      r.viewShare = v / (r.end - r.start + 1);
     }
 
     // Phase label per frame for the overlay.
@@ -233,7 +247,7 @@
 
     return {
       liftId, lift, fps, N, t, W, H, side, facing, visAvailable,
-      p, ref, c, e, reps, shaky, shakyShare, phase, repOf,
+      p, ref, c, e, reps, shaky, shakyShare, phase, repOf, viewWidth, offView,
       excursionLo: lo, excursionHi: hi, activeWindow: active,
     };
   }
@@ -440,8 +454,11 @@
     const reps = ctx.reps.map((r, k) => {
       const ecc = ctx.lift.farIs === 'eccentric' ? r.toFar : r.fromFar;
       const conc = ctx.lift.farIs === 'eccentric' ? r.fromFar : r.toFar;
-      return Object.assign({}, r, { n: k + 1, ecc, conc, shakyRep: r.shakyShare > maxShaky });
+      // A rep filmed mostly from the front or back is left out like a shaky one.
+      const offView = (r.viewShare || 0) > 0.5;
+      return Object.assign({}, r, { n: k + 1, ecc, conc, offView, shakyRep: r.shakyShare > maxShaky || offView });
     });
+    const offViewCount = reps.filter((r) => r.offView).length;
     const good = reps.filter((r) => !r.shakyRep);
     x.minConc = good.length ? Math.min(...good.map((r) => r.conc)) : null;
 
@@ -496,12 +513,18 @@
     const result = {
       lift: ctx.liftId, variant, n: reps.length, nGood, reps, flags,
       tracking: { shakyShare: ctx.shakyShare, visAvailable: ctx.visAvailable, side: ctx.side, facing: ctx.facing },
+      offViewCount,
+      viewNote: offViewCount ? fill(cfg.messages.viewLeftOut || '{k} rep(s) were left out.', { k: offViewCount }) : null,
       setScore: scored.length ? Math.round(scored.reduce((a, b) => a + b, 0) / scored.length) : null,
       keyCol: ctx.lift.keyCol,
     };
 
     // Decide what the client sees.
     const vars = { n: nGood };
+    if (nGood < cfg.flagging.minReps && offViewCount && offViewCount * 2 >= reps.length) {
+      result.setScore = null;
+      return Object.assign(result, { type: 'view', cue: null, why: M.view, next: M.viewNext, viewNote: null });
+    }
     if (ctx.shakyShare > maxShaky) {
       result.setScore = null;
       return Object.assign(result, { type: 'shaky', cue: null, why: fill(M.shaky, { share: Math.round(ctx.shakyShare * 100) }), next: M.shakyNext });

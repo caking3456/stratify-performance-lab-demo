@@ -4,7 +4,7 @@ import { comparableGroups, metricsFor, metricTrend, trackingText, metricLabel } 
 const record = (id, date, value, changes = {}) => ({
   assessmentId:id,assessedAt:date,sourceMode:'video_analysis',status:'complete',
   exercise:{id:'squat',name:'Squat',variant:'goblet'},
-  assessmentEngineVersion:'set-review-v2',kpiMethodologyVersion:'passport-kpis-v2',
+  assessmentEngineVersion:'set-review-v3',kpiMethodologyVersion:'passport-kpis-v2',
   summary:{repCount:5,usableRepCount:5,keyMetric:{id:'bottomKnee',label:'Bottom knee',unit:'deg',average:value},
     averageLoweringSeconds:1.3,averageLiftingSeconds:0.8,averagePauseSeconds:0.1,
     tracking:{visibleLandmarksAvailable:true,shakyShare:0.04}},

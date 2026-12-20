@@ -8,7 +8,7 @@ export function demoRecords() {
   return series.flatMap(([id,name,variant,metric,angles,times],j)=>angles.map((average,i)=>({
     assessmentId:'demo-'+id+'-'+i, demo:true, sourceMode:'video_analysis',status:'complete',
     assessedAt:new Date(Date.UTC(2026,10,1+i*7,16-j)).toISOString(),
-    assessmentEngineVersion:'set-review-v2',kpiMethodologyVersion:'passport-kpis-v2',
+    assessmentEngineVersion:'set-review-v3',kpiMethodologyVersion:'passport-kpis-v2',
     exercise:{id,name,variant},summary:{repCount:5,usableRepCount:5,
       averageLoweringSeconds:times[i],averageLiftingSeconds:[.8,.9,.7,.8,.9,.8][i],
       averagePauseSeconds:[.1,.2,.2,.1,.3,.2][i],keyMetric:{id:metric,unit:'deg',average},
