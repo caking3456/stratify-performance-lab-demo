@@ -77,6 +77,7 @@
       coachReview: 'The projected shoulder-to-hip distance changed. Camera angle or posture may explain it. A coach should review the footage; this is not a measurement of spinal curvature.',
       shaky: 'Tracking was shaky on {share}% of frames, so the app gives no cue for this set.',
       shakyNext: 'Film again from the side, phone at hip height, about 2 to 3 m away, whole body and any equipment in frame.',
+      shakyLeftOut: '{k} rep(s) with unsure tracking were left out of the checks and score.',
       tooFew: 'The app found {n} full rep(s). It needs at least 2 to give a cue.',
       tooFewNext: 'Film the whole set, with a 2-second still start.',
       view: 'This set looks filmed from the front or back, so the app gives no cue. Side-view checks only work from the side.',
