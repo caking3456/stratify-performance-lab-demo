@@ -90,3 +90,11 @@ document.querySelectorAll('.pattern').forEach(btn => {
   btn.addEventListener('click', () => selectPattern(btn));
 });
 applyOffer();
+
+// The hero clip loops muted. With reduced motion on, it stays on its still frame with play controls.
+const heroVideo = document.getElementById('heroVideo');
+if (heroVideo && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  heroVideo.removeAttribute('autoplay');
+  heroVideo.pause();
+  heroVideo.controls = true;
+}
