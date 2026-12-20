@@ -252,7 +252,12 @@
     <section id="frontReview" class="card rv-passport rv-review" hidden>
       <span class="walk-step">Step 3 of 3 · Front view · Beta</span>
       <h2 id="frontTitle" tabindex="-1"></h2>
-      <p class="rv-note">Review each estimated rep against the clip. This beta measures timing only. Side-view form scores, joint angles and trends stay separate.</p>
+      <div class="card rv-cue rv-front-cue" id="frontCue">
+        <strong id="frontCueText"></strong>
+        <p id="frontCueNext"></p>
+        <p class="rv-note" id="frontCueWhy"></p>
+      </div>
+      <p class="rv-note">From the front the app checks knee tracking, side-to-side balance and lowering speed. Depth and back angle need a side view.</p>
       <video id="frontVideo" playsinline muted controls></video>
       <table class="rv-table" id="frontTable"></table>
       <label class="rv-hurt" data-passport-ui><input type="checkbox" id="frontConfirm"> I faced the camera throughout and the rep count matches.</label>

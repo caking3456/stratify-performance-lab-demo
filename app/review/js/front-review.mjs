@@ -1,8 +1,12 @@
 import {frontRecordInput} from './squats.mjs';
 import {createPassportRecord} from './passport-store.mjs';
 import {saveCloudAssessment} from './passport-cloud.mjs';
+import {frontAnalyze} from './front-checks.mjs';
 
-export function setupFront($, next) {
+const kneeText = r => r.leftOut ? 'Unclear' : !r.facing ? 'Facing away' : r.checks.find(c=>c.id==='front.kneesIn').status==='fault' ? 'Caved in' : 'Over feet';
+const balanceText = r => r.leftOut ? 'Unclear' : r.checks.find(c=>c.id==='front.shift').status==='fault' ? 'Shifted' : 'Even';
+
+export function setupFront($, getCfg, next) {
   let current;
   function clear() {
     if (!current) return;
@@ -67,10 +71,15 @@ export function setupFront($, next) {
   function show(pose,url,variant) {
     clear();
     current=frontRecordInput(pose,url,variant);
-    const rows=current.result.reps;
+    current.result={...current.result,...frontAnalyze(pose,getCfg())};
+    const res=current.result, rows=res.reps;
     $('frontTitle').textContent=(variant==='goblet'?'Goblet':'Bodyweight')+' squat · '+rows.length+' estimated reps';
-    $('frontTable').innerHTML=rows.length ? '<tr><th>Rep</th><th>Down</th><th>Up</th></tr>'+
-      rows.map(r=>'<tr><td>'+r.n+'</td><td>'+r.ecc.toFixed(1)+' s</td><td>'+r.conc.toFixed(1)+' s</td></tr>').join('') : '';
+    $('frontCueText').textContent=res.cue || res.message;
+    $('frontCueNext').textContent=res.next ? 'Next set: '+res.next : '';
+    $('frontCueWhy').textContent=res.why || '';
+    $('frontCue').setAttribute('data-verdict',res.verdict);
+    $('frontTable').innerHTML=rows.length ? '<tr><th>Rep</th><th>Down</th><th>Up</th><th>Knees</th><th>Balance</th></tr>'+
+      rows.map(r=>'<tr><td>'+r.n+'</td><td>'+r.ecc.toFixed(1)+' s</td><td>'+r.conc.toFixed(1)+' s</td><td>'+kneeText(r)+'</td><td>'+balanceText(r)+'</td></tr>').join('') : '';
     $('frontVideo').src=url;
     $('frontConfirm').checked=$('frontPain').checked=false;
     $('frontConfirm').disabled=$('frontPain').disabled=false;

@@ -208,7 +208,7 @@ function clipStatus(phase, title, hint, percent) {
   $('lightBtn').hidden = !bar.hidden || !retryClip || retryClip.light;
 }
 
-const frontReview = setupFront($, (angle, variant) => {
+const frontReview = setupFront($, () => cfg(), (angle, variant) => {
   main.pause();
   state.lift = $('liftSelect').value = 'squat';
   state.variant = variant;
@@ -218,8 +218,8 @@ const frontReview = setupFront($, (angle, variant) => {
   retryClip = null;
   guideStep(true, true);
 });
-// Front-view timing is a beta for coach mode only.
-const frontBeta = document.documentElement.dataset.coach === 'on';
+// Front-view checks: on staging (where Passport is on) and in coach mode; off on the public demo until tuned.
+const frontBeta = document.documentElement.dataset.coach === 'on' || document.documentElement.dataset.passport === 'on';
 const isFront = () => frontBeta && state.lift === 'squat' && ['bodyweight','goblet'].includes(state.variant) && $('angleSelect').value === 'front';
 function syncView() {
   $('viewField').hidden = !frontBeta || state.lift !== 'squat' || !['bodyweight','goblet'].includes(state.variant);
