@@ -1,8 +1,9 @@
 import {liveSquats} from './squats.mjs';
+import { liveCoach } from './live-coach.mjs';
 import { watchFraming } from './framing.mjs';
 import { createVoice } from './voice.mjs';
 // Each preview has an owner. Close, flip and navigation invalidate pending callbacks.
-export function setupCamera($, lock, analyze, makeSampler) {
+export function setupCamera($, lock, analyze, makeSampler, getCoach) {
   const voice = createVoice($, window);
   const preview = $('cameraPreview');
   const note = $('camNote');
@@ -15,11 +16,38 @@ export function setupCamera($, lock, analyze, makeSampler) {
     badge.hidden = false;
     badge.textContent = 'Live estimate · 0';
     const unavailable = () => { badge.textContent = 'Count after recording'; };
+    const coach = !front() && getCoach?.();
+    const cueEl = $('liveCue');
+    let cueTimer;
+    function showCue(text, kind) {
+      if (!cueEl) return;
+      clearTimeout(cueTimer);
+      cueEl.textContent = text;
+      cueEl.dataset.kind = kind;
+      cueEl.hidden = false;
+      cueTimer = setTimeout(() => { cueEl.hidden = true; }, kind === 'better' ? 2000 : 4000);
+    }
     try {
-      stopLive = liveSquats(preview, makeSampler, front(), n => {
-        badge.textContent = 'Live estimate · ' + n;
-        voice.say(String(n));
-      }, unavailable);
+      if (coach) {
+        // Side-view squat: live rep count plus one cue at a time from the tuned cue library.
+        badge.textContent = 'Rep 0';
+        stopLive = liveCoach(preview, makeSampler, {
+          ...coach,
+          onCount: n => { badge.textContent = 'Rep ' + n; voice.say(String(n)); },
+          onEvent: e => {
+            if (e.type === 'cue') { showCue(e.cue, 'cue'); voice.say(e.cue); }
+            else if (e.type === 'better') { showCue('Better', 'better'); voice.say('Better.'); }
+          },
+          unavailable,
+        });
+        const prevStop = stopLive;
+        stopLive = () => { prevStop(); clearTimeout(cueTimer); if (cueEl) cueEl.hidden = true; };
+      } else {
+        stopLive = liveSquats(preview, makeSampler, front(), n => {
+          badge.textContent = 'Live estimate · ' + n;
+          voice.say(String(n));
+        }, unavailable);
+      }
     } catch { unavailable(); }
   }
   let stopWatch, armed = false, ready = false, autoCounting = false, lastSpoken = -Infinity;

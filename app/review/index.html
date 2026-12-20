@@ -150,13 +150,13 @@
             <li id="guideFinish"></li>
           </ol>
         </div>
-        <p id="liveHint" class="rv-note" hidden>In-app recordings show an estimated live count. Turn on voice cues to hear each rep. Check the final count after recording.</p>
+        <p id="liveHint" class="rv-note" hidden>Record here for a live rep count and one cue at a time, spoken and on screen. Hold still for 2 seconds before your first rep. The review after the set is the full read.</p>
         <div class="voice-options" id="voiceOptions" hidden>
           <div class="rv-row">
-            <label><input type="checkbox" id="voiceEnabled"> Voice cues</label>
+            <label><input type="checkbox" id="voiceEnabled"> Spoken cues</label>
             <button type="button" class="btn btn-ghost" id="hearGuide">Hear instructions</button>
           </div>
-          <div class="rv-note" role="status" id="voiceHint">Optional for in-app recording. No microphone needed.</div>
+          <div class="rv-note" role="status" id="voiceHint">Off: visual cues only. Rep count and cues show large on screen.</div>
         </div>
         <p class="rv-guide">Already filmed? Choose one clip from the selected angle. Trim off any other views first. Analysis starts automatically on this device.</p>
       </div>
@@ -227,6 +227,7 @@
         <video id="cameraPreview" playsinline muted autoplay hidden></video>
         <strong id="countNumber" hidden></strong>
         <strong id="liveCount" hidden></strong>
+        <strong id="liveCue" role="status" aria-live="assertive" hidden></strong>
         <strong id="startCue" hidden></strong>
       </div>
       <div id="framePanel" hidden>
