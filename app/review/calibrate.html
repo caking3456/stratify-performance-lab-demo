@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Coach calibration · Stratify Performance Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="css/review.css">
+<link rel="stylesheet" href="css/calibrate.css">
+</head>
+<body class="cal-body">
+<main class="cal-main">
+  <header class="cal-head">
+    <a href="./" class="rv-link">Back to set review</a>
+    <h1>Coach calibration</h1>
+    <p class="rv-note">Add a few of your own side-view sets. For each check, mark the reps you would cue and the reps that are fine. The page suggests the trigger that matches your calls, and Save sends it to Set review on this device. Clips stay on this device.</p>
+  </header>
+
+  <section class="card cal-setup">
+    <div class="rv-row">
+      <label class="rv-field rv-small">Lift
+        <select id="calLift">
+          <option value="squat">Squat</option>
+          <option value="ohp">Overhead press</option>
+          <option value="rdl">Romanian deadlift</option>
+          <option value="pulldown">Lat pulldown</option>
+        </select>
+      </label>
+      <label class="rv-field rv-small">Style or equipment <select id="calVariant"></select></label>
+      <label class="btn btn-primary rv-file">Add side-view clips
+        <input type="file" id="calFiles" accept="video/*" multiple hidden>
+      </label>
+      <label class="btn btn-ghost rv-file">Load tracking files
+        <input type="file" id="calPoseFiles" accept=".json,application/json" multiple hidden>
+      </label>
+    </div>
+    <div class="rv-note" id="calStatus" role="status" aria-live="polite">No sets yet.</div>
+    <ul class="cal-sets" id="calSets"></ul>
+  </section>
+
+  <section class="cal-grid" id="calWork" hidden>
+    <div class="card cal-preview">
+      <div class="card-title" id="calPreviewTitle">Pick a rep to see it</div>
+      <canvas id="calCanvas" width="360" height="640"></canvas>
+      <video id="calVideo" muted playsinline hidden></video>
+    </div>
+    <div class="cal-rules" id="calRules"></div>
+  </section>
+
+  <section class="card cal-save" id="calSaveBar" hidden>
+    <div class="rv-row rv-actions">
+      <button class="btn btn-primary" id="calSave" type="button">Save triggers to Set review</button>
+      <button class="btn btn-ghost" id="calCopy" type="button">Copy triggers</button>
+      <span class="rv-note" id="calSaveNote"></span>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/cue-rules.js"></script>
+<script src="js/analysis.js"></script>
+<script src="js/render.js"></script>
+<script src="js/calibrate-core.js"></script>
+<script type="module" src="js/calibrate.mjs"></script>
+</body>
+</html>
