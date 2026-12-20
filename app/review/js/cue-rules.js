@@ -345,6 +345,44 @@
         ],
       },
     },
+
+    // Front-view squat checks (camera facing the lifter, or behind). Depth and
+    // back angle need a side view; from the front the app checks knees, balance
+    // and lowering speed. Triggers are provisional until tuned on a set filmed
+    // with the knees caving in on purpose.
+    front: {
+      squat: {
+        rules: [
+          {
+            id: 'front.kneesIn', fault: 'Knees cave in', tier: 1,
+            // Knee width over ankle width near the bottom. Chris's clean front reps: 1.34-1.40.
+            metric: 'kneeRatio', op: 'lt', trigger: 1.0, unit: 'x', scope: 'rep',
+            cue: 'Push your knees out over your toes.',
+            next: 'Knees over your toes from the bottom all the way up.',
+            why: 'On {count} of {n} reps your knees came closer together than your feet near the bottom.',
+          },
+          {
+            id: 'front.shift', fault: 'Shifts to one side', tier: 2,
+            // Hip midpoint offset from the feet midpoint, as a share of stance width. Chris's reps: 0.00-0.05.
+            metric: 'shift', op: 'gt', trigger: 0.15, unit: 'x', scope: 'rep',
+            cue: 'Sit straight down between your feet.',
+            next: 'Even weight on both feet, bottom to top.',
+            why: 'On {count} of {n} reps your hips drifted toward one foot at the bottom.',
+          },
+          {
+            id: 'front.fastDown', fault: 'Drops too fast', tier: 3,
+            // Same trigger and cue as the side-view tempo check.
+            metric: 'eccTime', op: 'lt', trigger: 0.6, unit: 's', scope: 'rep',
+            cue: 'Slow the way down.',
+            next: 'Lower each rep a little slower than this set, under control to the bottom.',
+            why: '{count} of {n} reps took under {trigger} s on the way down.',
+          },
+        ],
+        clean: 'Knees tracked over your feet and your weight stayed even.',
+        cleanNext: 'Keep the same set-up next set.',
+        tooFew: 'Too few clear reps to check. Film again facing the camera, with both knees and feet in frame the whole set.',
+      },
+    },
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = RULES;
