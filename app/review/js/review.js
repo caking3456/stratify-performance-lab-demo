@@ -430,7 +430,7 @@ function renderCue() {
     el.innerHTML = `<span class="rv-tag warn">Stop here</span><div class="rv-cue-main">${esc(M.pain)}</div>`;
     return;
   }
-  const tag = { cue: ['cue', 'One cue for your next set'], clean: ['clean', 'Every check passed'], shaky: ['warn', 'Tracking unsure'], tooFew: ['warn', 'Not enough reps'], coach: ['warn', 'Coach review'] }[r.type];
+  const tag = { cue: ['cue', 'One cue for your next set'], clean: ['clean', 'Every check passed'], shaky: ['warn', 'Tracking unsure'], tooFew: ['warn', 'Not enough reps'], coach: ['warn', 'Coach review'], view: ['warn', 'Film from the side'] }[r.type];
   const main = r.type === 'cue' ? r.cue : r.type === 'clean' ? r.cue : r.type === 'coach' ? 'No cue for this set.' : 'No cue for this set.';
   let html = `<span class="rv-tag ${tag[0]}">${tag[1]}</span>`;
   html += `<div class="rv-cue-main">${esc(main)}</div>`;
@@ -438,6 +438,7 @@ function renderCue() {
   if (r.next) html += `<h3>Next set</h3><p>${esc(r.next)}</p>`;
   const extra = [];
   if (set.variant==='unspecified') extra.push('Choose the exercise style or equipment before saving.');
+  if (r.viewNote) extra.push(esc(r.viewNote));
   if (r.keptNote) extra.push(esc(r.keptNote));
   if (r.loadNote) extra.push(esc(r.loadNote));
   if (r.type === 'cue' && r.others && r.others.length) extra.push('Also seen, for later: ' + esc(r.others.join(', ')) + '.');
@@ -454,7 +455,7 @@ function renderReps() {
   const head = `<tr><th>Rep</th><th>${ecc ? 'Down' : 'Up'}</th><th>${ecc ? 'Up' : 'Down'}</th><th>Hold</th><th>${esc(r.keyCol.label)}</th><th>Score</th></tr>`;
   const rows = r.reps.map((rep, k) => {
     const first = ecc ? rep.ecc : rep.conc, second = ecc ? rep.conc : rep.ecc;
-    return `<tr data-k="${k}" class="${k === state.selRep ? 'on' : ''}"><td>${rep.n}</td><td>${first.toFixed(1)} s</td><td>${second.toFixed(1)} s</td><td>${rep.hold.toFixed(1)} s</td><td>${esc(rep.keyText)}</td><td class="${statusClass(rep.score)}">${rep.score == null ? '—' : rep.score}</td></tr>`;
+    return `<tr data-k="${k}" class="${k === state.selRep ? 'on' : ''}"><td>${rep.n}</td><td>${first.toFixed(1)} s</td><td>${second.toFixed(1)} s</td><td>${rep.hold.toFixed(1)} s</td><td>${esc(rep.keyText)}</td><td class="${statusClass(rep.score)}">${rep.offView ? 'Not side view' : rep.score == null ? '—' : rep.score}</td></tr>`;
   }).join('');
   $('repTable').innerHTML = r.reps.length ? head + rows : '<tr><td>No full reps found in this video.</td></tr>';
   $('repTable').querySelectorAll('tr[data-k]').forEach((tr) => tr.addEventListener('click', () => selectRep(+tr.dataset.k)));
@@ -594,7 +595,7 @@ function bestFrame(set) {
 function cueParts(set) {
   const r = set.result, M = set.cfg.messages;
   if ($('hurtToggle').checked && set === state.set) return { cueLabel: 'Stop here', cue: M.pain, why: '', next: '' };
-  const lbl = { cue: 'One cue for your next set', clean: 'Every check passed', shaky: 'Tracking unsure', tooFew: 'Not enough reps', coach: 'Coach review' }[r.type];
+  const lbl = { cue: 'One cue for your next set', clean: 'Every check passed', shaky: 'Tracking unsure', tooFew: 'Not enough reps', coach: 'Coach review', view: 'Film from the side' }[r.type];
   return { cueLabel: lbl, cue: r.type === 'cue' || r.type === 'clean' ? r.cue : 'No cue for this set.', why: r.why, next: r.next };
 }
 
