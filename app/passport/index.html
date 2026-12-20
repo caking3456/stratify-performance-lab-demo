@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>/* Movement Passport is in private testing: on for the staging preview and local copies only. */document.documentElement.dataset.passport=/^(localhost|127\.0\.0\.1)$|\.vercel\.app$/.test(location.hostname)?"on":"off";</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0A0D13">
 <title>Movement Passport · Stratify Performance Lab</title>
@@ -27,6 +28,11 @@
   <div class="bottom-nav-item active" aria-current="page"><span>Passport</span></div>
 </nav>
 <main class="main passport-main">
+  <section class="card passport-off" id="passportOff">
+    <h1>Movement Passport</h1>
+    <p>Movement Passport is in private testing. Set review works without an account, and your video stays on your device.</p>
+    <a class="btn btn-primary" href="../review/">Open set review</a>
+  </section>
   <header class="topbar">
     <a href="../../" class="topbar-home"><img src="../../assets/logo-mark.svg" alt="" width="32" height="22"></a>
     <div class="topbar-title">Stratify <span>Movement</span> Passport</div>
@@ -102,6 +108,6 @@
   </div>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script type="module" src="passport.js"></script>
+<script type="module">if (document.documentElement.dataset.passport === "on") import("./passport.js");</script>
 </body>
 </html>
