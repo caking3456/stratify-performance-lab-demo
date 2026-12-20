@@ -31,13 +31,6 @@
 <nav class="sidebar" role="navigation" aria-label="Main navigation">
   <a href="../../" class="logo-link" title="Stratify Performance Lab home"><img src="../../assets/logo-mark.svg" class="logo-mark" alt="Stratify Performance Lab home"></a>
   <nav class="sidebar-nav">
-    <a class="nav-item" href="../" title="Sample demo">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
-        <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
-      </svg>
-      <span class="nav-label">Demo</span>
-    </a>
     <a class="nav-item" href="../passport/" data-passport-ui title="Movement Passport">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h8"/>
@@ -64,10 +57,6 @@
   <a class="bottom-nav-item" href="../../">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>
     <span>Home</span>
-  </a>
-  <a class="bottom-nav-item" href="../">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-    <span>Demo</span>
   </a>
   <a class="bottom-nav-item" href="../passport/" data-passport-ui>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
@@ -177,7 +166,7 @@
         <button class="btn btn-ghost" id="recordBtn" type="button">Record</button>
 
       </div>
-      <button class="card-action" id="sampleBtn" type="button">Explore a sample set</button>
+      <button class="card-action" id="sampleBtn" type="button">Try a sample set first</button>
       <div id="progress" class="rv-upload" hidden tabindex="-1">
         <div class="rv-note" id="clipName"></div>
         <strong id="progressText" role="status"></strong>
@@ -208,7 +197,7 @@
           <li>Experimental rep score is a summary of rule checks, not a medical assessment. Knee and elbow angles are internal angles (180° is straight); hip bend is 180° minus the internal hip angle.</li>
         </ul>
       </details>
-      <details class="rv-tips"><summary>Advanced options</summary>
+      <details class="rv-tips" data-coach-ui><summary>Advanced options</summary>
       <div class="rv-more">
         <label class="rv-field rv-small">Video processing
           <select class="exercise-select" id="processingSelect">
@@ -298,7 +287,7 @@
         <div class="card rv-player">
           <div class="card-header">
             <div class="card-title" id="playerTitle">Your set</div>
-            <div class="rv-chips" id="repChips"></div>
+            <div class="rv-chips" id="repChips" data-coach-ui></div>
           </div>
           <div class="rv-stage" id="stage">
             <video id="video" playsinline muted preload="auto"></video>
@@ -313,18 +302,18 @@
               <option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option>
             </select>
           </div>
-          <div class="rv-live" id="livePanel"></div>
-          <canvas class="rv-chart" id="chart" aria-label="Movement over the set, one bump per rep"></canvas>
+          <div class="rv-live" id="livePanel" data-coach-ui></div>
+          <canvas class="rv-chart" id="chart" data-coach-ui aria-label="Movement over the set, one bump per rep"></canvas>
         </div>
 
         <div class="rv-side">
           <div class="card rv-cue" id="cueCard"></div>
           <div class="card">
-            <div class="card-header"><div class="card-title">Reps</div><div class="rv-score" id="setScore"></div></div>
+            <div class="card-header"><div class="card-title">Reps</div><div class="rv-score" id="setScore" data-coach-ui></div></div>
             <div class="rv-table-wrap"><table class="rv-table" id="repTable"></table></div>
             <div class="rv-checks" id="repChecks"></div>
           </div>
-          <div class="card">
+          <div class="card" data-coach-ui>
             <div class="card-header"><div class="card-title">Export and compare</div></div>
             <div class="rv-row rv-actions">
               <button class="btn btn-primary" id="cardBtn" type="button">Result card</button>
