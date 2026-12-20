@@ -1032,7 +1032,3 @@ html[data-passport="off"] .passport-main > :not(.passport-off) { display: none !
 
 /* Coach tools (Tune, calibration) show only in coach mode. */
 html[data-coach="off"] [data-coach-ui] { display: none !important; }
-/* Demo page: point first-time visitors to their own set. */
-.demo-banner { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 16px; border-color: var(--blue); }
-.demo-banner p { margin: 0; color: var(--text-muted); font-size: 14px; line-height: 1.5; }
-.demo-banner p strong { color: var(--text); }

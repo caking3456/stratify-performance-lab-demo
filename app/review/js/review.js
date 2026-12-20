@@ -218,9 +218,11 @@ const frontReview = setupFront($, (angle, variant) => {
   retryClip = null;
   guideStep(true, true);
 });
-const isFront = () => state.lift === 'squat' && ['bodyweight','goblet'].includes(state.variant) && $('angleSelect').value === 'front';
+// Front-view timing is a beta for coach mode only.
+const frontBeta = document.documentElement.dataset.coach === 'on';
+const isFront = () => frontBeta && state.lift === 'squat' && ['bodyweight','goblet'].includes(state.variant) && $('angleSelect').value === 'front';
 function syncView() {
-  $('viewField').hidden = state.lift !== 'squat' || !['bodyweight','goblet'].includes(state.variant);
+  $('viewField').hidden = !frontBeta || state.lift !== 'squat' || !['bodyweight','goblet'].includes(state.variant);
   if ($('viewField').hidden) $('angleSelect').value='side';
 }
 $('angleSelect').onchange=()=>{

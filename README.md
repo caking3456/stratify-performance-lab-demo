@@ -3,7 +3,7 @@
 **AI-Assisted Biomechanics & Movement Analysis Platform**
 *Dr. Chris King PT, DPT · B.S. Kinesiology*
 
-**[Live Demo](https://caking3456.github.io/stratify-performance-lab-demo/app/)**
+**[App](https://caking3456.github.io/stratify-performance-lab-demo/app/)** (opens Set review)
 **[Set review](https://caking3456.github.io/stratify-performance-lab-demo/app/review/)**: upload or record one set, get reps, tempo, key positions and one cue for the next set.
 
 ---
