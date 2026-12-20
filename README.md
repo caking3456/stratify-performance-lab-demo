@@ -184,3 +184,16 @@ Distances are reported as a share of the lifter's own body lengths, because one 
 
 **Tests.** `node tests/analysis.test.js` runs the rep counting and cue rules on drawn sample sets.
 
+
+
+## Movement Passport development backend
+
+The Passport at `/app/passport/` now uses the isolated Supabase development project. Sign in before opening Set Review in the same browser tab. Use non-sensitive test data only; the production demo is unchanged until this draft branch is merged and deployed.
+
+- Explicit Save to Passport saves eligible video-review summaries and repetition metrics to the authenticated user's account. Raw video and frame landmarks are excluded.
+- Sample sets, imported pose data, painful sets, and sets without usable reps cannot be saved through the cloud UI.
+- All client-generated records are unverified; row-level security restricts each user to their own data.
+- Export or delete cloud history from the Passport. Older local-only history is exportable separately, not automatically uploaded.
+- Run `node tests/analysis.test.js` and `node tests/passport.test.mjs`.
+
+See [development setup and verification](docs/movement-passport-dev.md). The hosted migration is tracked at `supabase/migrations/20261219174332_movement_passport.sql`.

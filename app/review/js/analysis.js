@@ -38,7 +38,7 @@
       minRange: 30,
       farIs: 'eccentric',
       phase: { toFar: 'Down', far: 'Bottom', fromFar: 'Up', rest: 'Standing' },
-      keyCol: { label: 'Bottom knee', metric: 'bottomKnee', unit: 'deg' },
+      keyCol: { label: 'Bottom knee (internal angle)', metric: 'bottomKnee', unit: 'deg' },
     },
     rdl: {
       key: ['sh', 'wr', 'hip', 'knee', 'ank', 'heel', 'toe'],
@@ -54,7 +54,7 @@
       minRange: 35,
       farIs: 'concentric',
       phase: { toFar: 'Press', far: 'Top', fromFar: 'Lower', rest: 'Rack' },
-      keyCol: { label: 'Top elbow', metric: 'elbowTop', unit: 'deg' },
+      keyCol: { label: 'Top elbow (internal angle)', metric: 'elbowTop', unit: 'deg' },
     },
     pulldown: {
       key: ['sh', 'el', 'wr', 'hip'],
@@ -62,7 +62,7 @@
       minRange: 35,
       farIs: 'concentric',
       phase: { toFar: 'Pull', far: 'Bottom', fromFar: 'Return', rest: 'Arms long' },
-      keyCol: { label: 'Top elbow', metric: 'elbowStart', unit: 'deg' },
+      keyCol: { label: 'Start elbow (internal angle)', metric: 'elbowStart', unit: 'deg' },
     },
   };
 
@@ -160,6 +160,19 @@
       return keyIdx.some((li) => !f.lm[li] || (f.lm[li][3] || 0) < minVis);
     });
 
+    // Camera view per frame. From the side, the left and right shoulders and
+    // hips overlap, so their width is small next to the torso length.
+    // From the front or back they spread apart. Raw points, both sides.
+    const maxViewWidth = (cfg && cfg.tracking && cfg.tracking.maxViewWidth) || 0.35;
+    const viewWidth = frames.map((f) => {
+      const l = f.lm;
+      if (!l || !l[11] || !l[12] || !l[23] || !l[24]) return null;
+      const sw = Math.abs(l[11][0] - l[12][0]) * W, hw = Math.abs(l[23][0] - l[24][0]) * W;
+      const tl = Math.hypot((l[11][0] + l[12][0] - l[23][0] - l[24][0]) / 2 * W, (l[11][1] + l[12][1] - l[23][1] - l[24][1]) / 2 * H);
+      return tl > 0 ? (sw + hw) / 2 / tl : null;
+    });
+    const offView = viewWidth.map((v) => v != null && v > maxViewWidth);
+
     // Reference lengths (medians, so a few bad frames don't move them).
     const all = range(0, N - 1);
     const good = all.filter((i) => !shaky[i]);
@@ -191,10 +204,16 @@
     // Excursion signal and reps.
     const e = all.map((i) => lift.excursion(c, i));
     const tm = (cfg && cfg.timing) || {};
-    const reps = findReps(t, e, lift.minRange, tm.startLevel, tm.farLevel);
-    const lo = percentile(e, 5), hi = percentile(e, 95);
+    // An overhead press starts and ends at the rack, not with arms hanging.
+    // Using the entire clip's range merges several presses into a single rep.
+    // The bounds remain frame indices in the original video for playback.
+    const rack = liftId === 'ohp' ? pressRackWindow(e, c.elbow, shaky) : null;
+    const active = liftId === 'ohp' ? rack : { first: 0, last: N - 1 };
+    const reps = active ? findReps(t, e, lift.minRange, tm.startLevel, tm.farLevel, active) : [];
+    const activeExcursion = active ? e.slice(active.first, active.last + 1) : [];
+    const lo = percentile(activeExcursion, 5), hi = percentile(activeExcursion, 95);
     const restMask = e.map((v) => v <= lo + 0.15 * (hi - lo));
-    const rest = all.filter((i) => restMask[i]);
+    const rest = active ? all.filter((i) => i >= active.first && i <= active.last && restMask[i]) : [];
     c.restRef = {
       heelY: median(rest.map((i) => p.heel[i].y)),
       knee: median(rest.map((i) => c.knee[i])),
@@ -204,18 +223,20 @@
     // Tracking share around the set (2 s before first rep to 1 s after last).
     let a0 = 0, a1 = N - 1;
     if (reps.length) {
-      a0 = Math.max(0, reps[0].start - Math.round(2 * fps));
-      a1 = Math.min(N - 1, reps[reps.length - 1].end + Math.round(fps));
+      a0 = Math.max(active?.first ?? 0, reps[0].start - Math.round(2 * fps));
+      a1 = Math.min(active?.last ?? N - 1, reps[reps.length - 1].end + Math.round(fps));
     }
     let sh = 0; for (let i = a0; i <= a1; i++) if (shaky[i]) sh++;
     const shakyShare = (a1 >= a0) ? sh / (a1 - a0 + 1) : 1;
     for (const r of reps) {
-      let k = 0; for (let i = r.start; i <= r.end; i++) if (shaky[i]) k++;
+      let k = 0, v = 0; for (let i = r.start; i <= r.end; i++) { if (shaky[i]) k++; if (offView[i]) v++; }
       r.shakyShare = k / (r.end - r.start + 1);
+      r.viewShare = v / (r.end - r.start + 1);
     }
 
     // Phase label per frame for the overlay.
     const phase = new Array(N).fill(lift.phase.rest);
+    if (liftId === 'ohp') for (const i of all) if (!active || i < active.first || i > active.last) phase[i] = 'Outside set';
     const repOf = new Array(N).fill(-1);
     reps.forEach((r, k) => {
       for (let i = r.start; i <= r.end; i++) {
@@ -226,21 +247,36 @@
 
     return {
       liftId, lift, fps, N, t, W, H, side, facing, visAvailable,
-      p, ref, c, e, reps, shaky, shakyShare, phase, repOf,
-      excursionLo: lo, excursionHi: hi,
+      p, ref, c, e, reps, shaky, shakyShare, phase, repOf, viewWidth, offView,
+      excursionLo: lo, excursionHi: hi, activeWindow: active,
     };
   }
 
+  /**
+   * The rack is a flexed elbow with the wrist near shoulder height.
+   * The geometry is intentionally broad: these are segmentation heuristics,
+   * not clinical thresholds. Setup/lowering at the thighs is outside the set.
+   */
+  function pressRackWindow(e, elbow, shaky) {
+    const rack = [];
+    for (let i = 0; i < e.length; i++) {
+      if (!shaky[i] && e[i] >= -25 && e[i] <= 50 && elbow[i] >= 25 && elbow[i] <= 145) rack.push(i);
+    }
+    return rack.length >= 2 ? { first: rack[0], last: rack[rack.length - 1] } : null;
+  }
+
   /** Split the excursion signal into reps with hysteresis. */
-  function findReps(t, e, minRange, startLevel, farLevel) {
+  function findReps(t, e, minRange, startLevel, farLevel, bounds) {
     const sL = startLevel != null ? startLevel : 0.05, fL = farLevel != null ? farLevel : 0.03;
     const N = e.length;
-    const lo = percentile(e, 5), hi = percentile(e, 95), rng = hi - lo;
+    const first = Math.max(0, bounds?.first ?? 0), last = Math.min(N - 1, bounds?.last ?? N - 1);
+    const active = e.slice(first, last + 1);
+    const lo = percentile(active, 5), hi = percentile(active, 95), rng = hi - lo;
     if (!(rng >= minRange)) return [];
     const enter = lo + 0.6 * rng, exit = lo + 0.35 * rng;
     const peaks = [];
     let inRep = false, pk = -1;
-    for (let i = 0; i < N; i++) {
+    for (let i = first; i <= last; i++) {
       if (!inRep) { if (e[i] > enter) { inRep = true; pk = i; } }
       else {
         if (e[i] > e[pk]) pk = i;
@@ -249,14 +285,18 @@
     }
     const reps = [];
     peaks.forEach((peak, k) => {
-      const left = k === 0 ? 0 : peaks[k - 1];
-      const right = k === peaks.length - 1 ? N - 1 : peaks[k + 1];
+      const left = k === 0 ? first : peaks[k - 1];
+      const right = k === peaks.length - 1 ? last : peaks[k + 1];
       const pv = e[peak];
       let startBase = Infinity, endBase = Infinity, restBefore = left, restAfter = right;
       for (let i = left; i <= peak; i++) if (e[i] < startBase) { startBase = e[i]; restBefore = i; }
       for (let i = peak; i <= right; i++) if (e[i] < endBase) { endBase = e[i]; restAfter = i; }
-      const sLevel = startBase + sL * (pv - startBase);
-      const eLevel = endBase + sL * (pv - endBase);
+      if (pv - startBase < minRange || pv - endBase < minRange) return;
+      // The 5th percentile is a robust resting floor. Ignore a brief
+      // deeper dip in the setup/outro when measuring the active phase.
+      const sBase = Math.max(startBase, lo), eBase = Math.max(endBase, lo);
+      const sLevel = sBase + sL * (pv - sBase);
+      const eLevel = eBase + sL * (pv - eBase);
       let start = -1; for (let i = peak; i >= left; i--) if (e[i] <= sLevel) { start = i; break; }
       let end = -1; for (let i = peak; i <= right; i++) if (e[i] <= eLevel) { end = i; break; }
       if (start < 0 || end < 0) return; // clip cut this rep off
@@ -414,8 +454,11 @@
     const reps = ctx.reps.map((r, k) => {
       const ecc = ctx.lift.farIs === 'eccentric' ? r.toFar : r.fromFar;
       const conc = ctx.lift.farIs === 'eccentric' ? r.fromFar : r.toFar;
-      return Object.assign({}, r, { n: k + 1, ecc, conc, shakyRep: r.shakyShare > maxShaky });
+      // A rep filmed mostly from the front or back is left out like a shaky one.
+      const offView = (r.viewShare || 0) > 0.5;
+      return Object.assign({}, r, { n: k + 1, ecc, conc, offView, shakyRep: r.shakyShare > maxShaky || offView });
     });
+    const offViewCount = reps.filter((r) => r.offView).length;
     const good = reps.filter((r) => !r.shakyRep);
     x.minConc = good.length ? Math.min(...good.map((r) => r.conc)) : null;
 
@@ -470,17 +513,24 @@
     const result = {
       lift: ctx.liftId, variant, n: reps.length, nGood, reps, flags,
       tracking: { shakyShare: ctx.shakyShare, visAvailable: ctx.visAvailable, side: ctx.side, facing: ctx.facing },
+      offViewCount,
+      viewNote: offViewCount ? fill(cfg.messages.viewLeftOut || '{k} rep(s) were left out.', { k: offViewCount }) : null,
       setScore: scored.length ? Math.round(scored.reduce((a, b) => a + b, 0) / scored.length) : null,
       keyCol: ctx.lift.keyCol,
     };
 
     // Decide what the client sees.
     const vars = { n: nGood };
+    if (nGood < cfg.flagging.minReps && offViewCount && offViewCount * 2 >= reps.length) {
+      result.setScore = null;
+      return Object.assign(result, { type: 'view', cue: null, why: M.view, next: M.viewNext, viewNote: null });
+    }
     if (ctx.shakyShare > maxShaky) {
       result.setScore = null;
       return Object.assign(result, { type: 'shaky', cue: null, why: fill(M.shaky, { share: Math.round(ctx.shakyShare * 100) }), next: M.shakyNext });
     }
     if (nGood < cfg.flagging.minReps) {
+      result.setScore = null;
       return Object.assign(result, { type: 'tooFew', cue: null, why: fill(M.tooFew, { n: nGood }), next: M.tooFewNext });
     }
     const coach = flags.find((f) => f.flagged && f.rule.coachReview);
@@ -505,7 +555,7 @@
     return Object.assign(result, {
       type: 'cue', cue: rule.cue, why, next: rule.next, faultId: rule.id, fault: rule.fault, tier: rule.tier,
       draft: !!rule.draft, kept, keptNote: kept ? M.sameCue : null,
-      loadNote: heavyFault ? loadCfg.text : null,
+      loadNote: heavyFault && (variant !== 'bodyweight') && variant !== 'unspecified' ? loadCfg.text : null,
       others: cands.filter((f) => f !== pick).map((f) => f.rule.fault),
     });
   }

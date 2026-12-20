@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script>/* Movement Passport is in private testing: on for the staging preview and local copies only. */document.documentElement.dataset.passport=/^(localhost|127\.0\.0\.1)$|\.vercel\.app$/.test(location.hostname)?"on":"off";</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0A0D13">
+<title>Movement Passport · Stratify Performance Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="passport.css">
+</head>
+<body>
+<nav class="sidebar" aria-label="Main navigation">
+  <a href="../../" class="logo-link"><img src="../../assets/logo-mark.svg" class="logo-mark" alt="Stratify Performance Lab"></a>
+  <nav class="sidebar-nav">
+    <a class="nav-item" href="../"><span class="nav-label">Live</span></a>
+    <a class="nav-item" href="../review/"><span class="nav-label">Review</span></a>
+    <a class="nav-item active" href="./" aria-current="page"><span class="nav-label">Passport</span></a>
+  </nav>
+  <div class="sidebar-footer">v1.3 · Dr. CK</div>
+</nav>
+<nav class="bottom-nav" aria-label="Mobile navigation">
+  <a class="bottom-nav-item" href="../../"><span>Home</span></a>
+  <a class="bottom-nav-item" href="../review/"><span>Review</span></a>
+  <div class="bottom-nav-item active" aria-current="page"><span>Passport</span></div>
+</nav>
+<main class="main passport-main">
+  <section class="card passport-off" id="passportOff">
+    <h1>Movement Passport</h1>
+    <p>Movement Passport is in private testing. Set review works without an account, and your video stays on your device.</p>
+    <a class="btn btn-primary" href="../review/">Open set review</a>
+  </section>
+  <header class="topbar">
+    <a href="../../" class="topbar-home"><img src="../../assets/logo-mark.svg" alt="" width="32" height="22"></a>
+    <div class="topbar-title">Stratify <span>Movement</span> Passport</div>
+    <div class="topbar-spacer"></div>
+    <a class="btn btn-primary" href="../review/">New assessment</a>
+  </header>
+  <div class="content passport-content">
+    <section class="passport-intro">
+      <h1>Movement Passport</h1>
+      <p>A private record of your movement assessments, built over time. Save a set review, return later, and compare your metrics as your training progresses.</p>
+    </section>
+    <section id="demoNotice" class="passport-privacy" hidden>
+      <strong>Sample Passport · fictional data</strong>
+      <p>Explore six weeks of squat and deadlift assessments. This preview stays separate from your account.</p>
+      <a href="./" class="btn btn-ghost">Exit sample</a>
+    </section>
+    <section class="passport-privacy" id="authSection">
+      <strong>Development account · use test data only</strong>
+      <p>Sign in to save movement metrics to your account. Your videos and raw pose frames are not uploaded. Sign out when using a shared device.</p>
+      <a class="btn btn-ghost" href="?demo=1">Explore a sample Passport</a>
+      <form id="authForm">
+        <label>Email <input id="authEmail" type="email" autocomplete="email" required></label>
+        <label>Password <input id="authPassword" type="password" autocomplete="current-password" required minlength="8"></label>
+        <button class="btn btn-primary" type="submit">Sign in</button>
+        <button class="btn btn-ghost" id="signUp" type="button">Create test account</button>
+      </form>
+      <div id="accountPanel" hidden><span id="accountEmail"></span> <button class="btn btn-ghost" id="signOut" type="button">Sign out</button></div>
+      <p id="authStatus" role="status" aria-live="polite">Connecting…</p>
+      <button class="btn btn-ghost" id="exportLegacy" type="button" hidden>Export older browser-only records</button>
+    </section>
+    <section class="passport-summary" aria-label="Passport summary">
+      <article class="passport-stat"><span>Assessments</span><strong id="totalAssessments">0</strong></article>
+      <article class="passport-stat"><span>Exercises tracked</span><strong id="exerciseCount">0</strong></article>
+      <article class="passport-stat"><span>Latest assessment</span><strong id="latestAssessment">—</strong></article>
+    </section>
+    <section class="passport-trends" id="trendSection" hidden aria-labelledby="trendTitle">
+      <div class="passport-section-head">
+        <div><h2 id="trendTitle">Movement trends</h2><p>Compare the same movement, variant and measurement version over time.</p></div>
+      </div>
+      <div class="passport-trend-empty" id="trendEmpty" hidden>Complete a video assessment with at least two usable reps and available tracking visibility to begin tracking trends. Assessments marked for review remain in your history.</div>
+      <div id="trendPanel" hidden>
+        <div class="passport-filters">
+          <label>Movement<select id="trendExercise"></select></label>
+          <label>Metric<select id="trendMetric"></select></label>
+        </div>
+        <p class="passport-trend-meta" id="trendMeta"></p>
+        <div class="passport-trend-kpis">
+          <article class="passport-stat"><span>Baseline</span><strong id="trendBaseline">—</strong></article>
+          <article class="passport-stat"><span>Latest</span><strong id="trendLatest">—</strong></article>
+          <article class="passport-stat"><span>Change</span><strong id="trendChange">—</strong></article>
+          <article class="passport-stat"><span>Comparable sets</span><strong id="trendCount">—</strong></article>
+        </div>
+        <p id="trendSingle" class="passport-trend-meta" hidden>Save another comparable assessment to measure change.</p>
+        <div id="trendChart" role="group" tabindex="0" class="passport-trend-chart" aria-label="Recent comparable assessment values"></div>
+        <p id="trendChartNote" class="passport-trend-meta"></p>
+        <p class="passport-trend-meta">Estimates only. Change in either direction does not establish improvement, injury risk or clinical significance.</p>
+      </div>
+    </section>
+    <section class="passport-history">
+      <div class="passport-section-head">
+        <div><div class="passport-eyebrow">ASSESSMENT HISTORY</div><h2>Your progress record</h2></div>
+        <button class="btn btn-ghost" id="exportPassport" type="button" disabled>Export data</button>
+      </div>
+      <div id="emptyState" class="passport-empty" hidden>
+        
+        <h3>Your Passport starts with one set.</h3>
+        <p>Complete a video-based set review, then choose <strong>Save to Passport</strong>. Sample sets and imported pose files cannot be saved to cloud history.</p>
+        <a class="btn btn-primary" href="../review/">Start your first assessment</a>
+      </div>
+      <div id="assessmentList" class="passport-list" aria-live="polite"></div>
+    </section>
+    <p class="passport-disclaimer">Educational and informational use only. These measurements are estimates from a single-camera 2D video and are not a medical diagnosis or a prediction of injury risk.</p>
+  </div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module">if (document.documentElement.dataset.passport === "on") import("./passport.js");</script>
+</body>
+</html>

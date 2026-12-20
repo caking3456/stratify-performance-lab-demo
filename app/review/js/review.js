@@ -1,9 +1,15 @@
+import {setupFront} from './front-review.mjs';
+import { framingSummary } from './framing.mjs';
+import { setupCamera } from './camera.mjs';
 /**
  * review.js — the set review screen.
  * Upload or record one set → pose tracking → reps, checks, one cue →
  * overlay playback, before/after compare, result card and exports.
  */
-import { extractPose } from './pose-runner.js';
+import { bounded, extractPose, previewSampler } from './pose-runner.js';
+import { createPassportRecord } from './passport-store.mjs';
+import { saveCloudAssessment } from './passport-cloud.mjs';
+const assessmentIds = new WeakMap();
 
 const A = window.StratifyAnalysis;
 const S = window.StratifySample;
@@ -14,7 +20,7 @@ const TUNE_KEY = 'stratify.review.tuning.v1';
 const GATE_KEY = 'stratify.review.gate.v1';
 
 const state = {
-  lift: 'squat',
+  lift: $('liftSelect').value,
   variant: null,
   tuning: loadTuning(),
   set: null,             // the set on screen
@@ -41,7 +47,7 @@ function download(name, blob) {
 }
 function liftName(lift, variant) {
   const l = BASE.lifts[lift];
-  if (lift === 'ohp' && variant && l.variants) return l.variants[variant];
+  if (variant && variant !== 'unspecified' && l.variants) return lift === 'rdl' ? 'Romanian deadlift · '+l.variants[variant] : l.variants[variant];
   return { squat: 'Squat', rdl: 'Romanian deadlift', ohp: 'Overhead press', pulldown: 'Lat pulldown' }[lift];
 }
 function avg(a) { const v = a.filter(Number.isFinite); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; }
@@ -140,12 +146,6 @@ const main = new Player($('stage'), $('video'), $('overlay'), onMainFrame);
 /* ══════════════════════════════════════════
    GETTING A SET IN
    ══════════════════════════════════════════ */
-function showProgress(on, text, frac) {
-  $('progress').hidden = !on;
-  if (text) $('progressText').textContent = text;
-  if (frac != null) $('progressFill').style.width = Math.round(frac * 100) + '%';
-}
-
 function loadVideoElement(url) {
   return new Promise((resolve, reject) => {
     const v = document.createElement('video');
@@ -156,31 +156,230 @@ function loadVideoElement(url) {
   });
 }
 
-async function analyzeVideo(blob, label) {
-  const url = URL.createObjectURL(blob);
-  let v;
-  try { v = await loadVideoElement(url); }
-  catch (e) {
-    toast('This browser could not open that video. On iPhone, set Camera › Formats to Most Compatible, or open this page in Safari.');
-    return;
-  }
-  state.abort = new AbortController();
-  showProgress(true, 'Loading the tracking model…', 0);
+function syncRestoredSelection() {
+  // Browsers may restore select values after module initialization.
+  const lift = $('liftSelect').value;
+  if (!Object.hasOwn(BASE.lifts, lift)) return;
+  const variant = $('variantSelect').value;
+  state.variant = lift === state.lift && Object.hasOwn(BASE.lifts[lift].variants || {}, variant) ? variant : null;
+  state.lift = lift;
+  syncVariant();
+}
+window.addEventListener('pageshow', () => {
+  if (!state.set && !state.abort && $('cameraCard').hidden) { syncRestoredSelection(); guideStep(false); renderTune(); }
+});
+async function readClip(v, url, signal) {
+  let ready, failed;
   try {
-    const pose = await extractPose(v, {
-      fps: 30, model: $('modelSelect').value, signal: state.abort.signal,
-      onProgress: (f) => showProgress(true, `Tracking your set… ${Math.round(f * 100)}%`, f),
-    });
-    pose.label = label;
-    showProgress(false);
-    makeSet(pose, url, label);
-  } catch (e) {
-    showProgress(false);
-    toast(e.message === 'Stopped.' ? 'Stopped.' : 'Tracking did not finish on this video. Try a shorter clip, or the Standard model.');
-    console.error(e);
-  } finally { state.abort = null; }
+    await bounded(new Promise((resolve, reject) => {
+      ready = () => { if (v.readyState >= 2 && v.videoWidth) resolve(); };
+      failed = () => reject(new Error('decode'));
+      for (const event of ['loadeddata','canplay','playing']) v.addEventListener(event, ready);
+      v.addEventListener('error', failed);
+      v.hidden = false;
+      v.muted = true;
+      v.playsInline = true;
+      v.src = url;
+      v.load();
+      // Ask for a frame while the file selection gesture is still active.
+      v.play().then(ready, ready);
+    }), signal, 18000, 'decode');
+  } finally {
+    v.pause();
+    for (const event of ['loadeddata','canplay','playing']) v.removeEventListener(event, ready);
+    v.removeEventListener('error', failed);
+  }
 }
 
+const phone = /iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let retryClip = null;
+function clipStatus(phase, title, hint, percent) {
+  const panel = $('progress');
+  panel.hidden = false;
+  panel.dataset.phase = phase;
+  $('progressText').textContent = title;
+  $('clipHint').textContent = hint;
+  const bar = $('clipProgress');
+  bar.hidden = phase === 'error' || phase === 'stopped';
+  if (percent == null) bar.removeAttribute('value');
+  else bar.value = percent;
+  $('cancelBtn').hidden = bar.hidden;
+  $('retryBtn').hidden = !bar.hidden;
+  $('lightBtn').hidden = !bar.hidden || !retryClip || retryClip.light;
+}
+
+const frontReview = setupFront($, (angle, variant) => {
+  main.pause();
+  state.lift = $('liftSelect').value = 'squat';
+  state.variant = variant;
+  syncVariant();
+  $('angleSelect').value = angle;
+  $('progress').hidden = true;
+  retryClip = null;
+  guideStep(true, true);
+});
+const isFront = () => state.lift === 'squat' && ['bodyweight','goblet'].includes(state.variant) && $('angleSelect').value === 'front';
+function syncView() {
+  $('viewField').hidden = state.lift !== 'squat' || !['bodyweight','goblet'].includes(state.variant);
+  if ($('viewField').hidden) $('angleSelect').value='side';
+}
+$('angleSelect').onchange=()=>{
+  main.pause();
+  $('reviewArea').hidden=true;
+  state.set=null;
+  frontReview.park();
+  guideStep(false);
+};
+const guidance = {
+  squat: ['Stand tall and stay still for 2 seconds.', 'Aim for 5 squats. Stand still for 2 seconds after your last rep before you stop or turn.'],
+  rdl: ['Start upright with the weights visible. Hold still for 2 seconds.', 'Film one set of deadlifts. Finish upright before stopping.'],
+  ohp: ['Leave room above your hands. Hold the weights at shoulder height for 2 seconds.', 'Film one set of presses. Return the weights to shoulder height before stopping.'],
+  pulldown: ['Frame the full reach of your arms. Pause at the starting position for 2 seconds.', 'Film one set of pulldowns. Include the final return to the start.']
+};
+function guideStep(filming, move = false) {
+  guideVoice.stop();
+  if (!filming) {
+    retryClip=null;
+    $('progress').hidden=true;
+  }
+  $('walk').hidden = $('pickActions').hidden = !filming;
+  $('walkNext').hidden = filming;
+  $('sampleBtn').hidden = filming;
+  $('guideHint').textContent = '';
+  if (filming) {
+    const front=isFront();
+    $('guideTitle').textContent = liftName(state.lift,state.variant) + (front ? ' · Front view' : ' · Side view');
+    $('viewTip').textContent=front ? 'Face the camera directly. Keep both hips, knees and feet visible.' : 'Place the phone directly to your side. Keep your head and feet visible.';
+    $('liveHint').hidden=state.lift!=='squat';
+    const diagram=document.querySelector('.walk-layout svg');
+    diagram.style.display=front?'none':'';
+    $('frontDiagram').hidden=!front;
+
+    const [start, finish] = guidance[state.lift];
+    $('guideStart').textContent = start;
+    $('guideFinish').textContent = finish;
+    $('cameraGuide').textContent = start + ' ' + finish;
+  }
+  if (move) {
+    const target = filming ? $('guideTitle') : $('setupCard');
+    target.focus({preventScroll:true});
+    $(filming ? 'walk' : 'setupCard').scrollIntoView({block:'start'});
+  }
+}
+$('guideNext').onclick = () => {
+  syncRestoredSelection();
+  if (state.variant === 'unspecified') {
+    $('guideHint').textContent = 'Choose a variation to continue.';
+    $('variantSelect').focus();
+    return;
+  }
+  guideStep(true, true);
+};
+function changeExercise() {
+  main.pause();
+  frontReview.park();
+  guideStep(false, true);
+  $('guideHint').textContent = 'Choose your exercise, variation and available camera angle above.';
+}
+$('editLift').onclick = $('frontEdit').onclick = changeExercise;
+$('anotherClip').onclick = () => {
+  main.pause();
+  if (!$('viewSaved').hidden) {
+    state.set = null;
+    $('reviewArea').hidden = true;
+    $('hurtToggle').checked = false;
+  }
+  if (state.variant === 'unspecified') guideStep(false, true);
+  else guideStep(true, true);
+};
+
+function lockSetup(busy) {
+  $('pickActions').hidden = busy || $('walk').hidden;
+  for (const id of ['editLift','frontEdit','frontRetry','filmSide','resumeFront']) $(id).disabled = busy;
+  $('voiceEnabled').disabled = $('hearGuide').disabled = busy;
+  if (busy) guideVoice.stop();
+  $('guideNext').disabled = busy;
+  $('anotherClip').disabled = busy;
+  for (const id of ['liftSelect','variantSelect','angleSelect','modelSelect','processingSelect','poseInput','fileInput']) $(id).disabled = busy;
+}
+
+$('chooseBtn').addEventListener('click', () => { guideVoice.stop(); $('fileInput').click(); });
+$('retryBtn').addEventListener('click', () => {
+  if (retryClip) analyzeVideo(retryClip.blob, retryClip.label, retryClip.light);
+});
+
+$('lightBtn').onclick = () => {
+  if (retryClip) analyzeVideo(retryClip.blob, retryClip.label, true);
+};
+async function analyzeVideo(blob, label, light = false) {
+  if (state.abort) return;
+  syncRestoredSelection();
+  frontReview.park();
+  const controller = state.abort = new AbortController();
+  const signal = controller.signal;
+  light = light || $('processingSelect').value === 'light';
+  retryClip = { blob, label, light };
+  main.pause();
+  $('reviewArea').hidden = true;
+  state.set = null;
+  lockSetup(true);
+  $('clipName').textContent = blob.name || label;
+  clipStatus('opening', 'Opening video…', 'Checking that your browser can play this clip.');
+  $('progress').focus({preventScroll:true});
+  $('progress').scrollIntoView({block:'nearest'});
+  let url, accepted = false;
+  const v = $('analysisPreview');
+  const compact = phone || light || $('processingSelect').value === 'mobile';
+  const fps = light ? 10 : compact ? 15 : 30;
+  try {
+    if (!blob.size) throw new Error('empty');
+    url = URL.createObjectURL(blob);
+    await readClip(v, url, signal);
+    if (!v.videoWidth || !v.videoHeight) throw new Error('decode');
+    const pose = await extractPose(v, {
+      fps, compact, cpu: light, model: light ? 'full' : $('modelSelect').value, signal,
+      onReady: duration => {
+        $('clipName').textContent += ' · ' + Math.ceil(duration) + ' sec' + (light ? ' · Light' : compact ? ' · Mobile' : '');
+        clipStatus('model', 'Preparing movement tracking…', 'The first analysis needs an internet connection to load the tracker. Your clip stays here.');
+      },
+      onProgress: f => {
+        const pct = Math.min(99, Math.floor(f * 100));
+        clipStatus('tracking', 'Analyzing your set · ' + pct + '%', 'Keep this tab open. Longer videos can take a few minutes.', pct);
+      },
+    });
+    if (!pose.frames.some(frame => frame.lm)) throw new Error('body');
+    pose.label = label;
+    if (isFront()) {
+      frontReview.show(pose,url,state.variant);
+      retryClip=null;
+    } else if (!makeSet(pose, url, label)) throw new Error('body');
+    accepted = true;
+  } catch (error) {
+    if (signal.aborted) {
+      clipStatus('stopped', 'Analysis stopped', 'Try the same clip again or choose another video.');
+    } else if (error.message === 'seek' || error.message === 'tracking') {
+      clipStatus('error', 'Analysis stalled', light ? 'Try trimming to a single set or exporting a compatible MP4.' : 'Try lighter analysis with this same clip. Keep the app open and the screen awake.');
+    } else if (error.message === 'empty') {
+      clipStatus('error', 'This file is empty', 'Download the full video to your device, then choose it again.');
+    } else if (['decode','duration'].includes(error.message)) {
+      clipStatus('error', 'Couldn’t read this video', 'Try a locally saved MP4 with H.264 video. For an iPhone clip, try Safari or export a compatible copy.');
+    } else if (error.message === 'body') {
+      clipStatus('error', 'Couldn’t track your movement', 'Choose a well-lit clip with your whole body visible, including your feet.');
+    } else if ($('progress').dataset.phase === 'model') {
+      clipStatus('error', 'Couldn’t load the tracker', 'Check your connection and try again. If this continues, reload the page.');
+    } else {
+      clipStatus('error', 'Analysis didn’t finish', 'Try a shorter clip showing one set, or choose Standard in Advanced options.');
+    }
+  } finally {
+    v.pause();
+    v.removeAttribute('src');
+    v.load();
+    v.hidden = true;
+    if (!accepted && url) URL.revokeObjectURL(url);
+    lockSetup(false);
+    state.abort = null;
+  }
+}
 function makeSet(pose, videoUrl, label, opts) {
   opts = opts || {};
   const lift = opts.lift || state.lift, variant = opts.variant !== undefined ? opts.variant : state.variant;
@@ -210,12 +409,16 @@ function refreshSet(set, keepLift) {
    SHOWING A SET
    ══════════════════════════════════════════ */
 function showSet(set) {
+  frontReview.park();
+  $('progress').hidden = true;
+  retryClip = null;
   state.set = set; state.selRep = -1;
   $('reviewArea').hidden = false;
-  $('playerTitle').textContent = `2 · ${liftName(set.lift, set.variant)} · ${set.label}`;
+  $('playerTitle').textContent = `${liftName(set.lift, set.variant)} · ${set.label}`;
   main.load(set);
   renderCue(); renderReps(); renderChips(); renderTune();
   $('shareNote').textContent = '';
+  resetSavePanel(set);
   $('reviewArea').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -227,13 +430,15 @@ function renderCue() {
     el.innerHTML = `<span class="rv-tag warn">Stop here</span><div class="rv-cue-main">${esc(M.pain)}</div>`;
     return;
   }
-  const tag = { cue: ['cue', 'One cue for your next set'], clean: ['clean', 'Every check passed'], shaky: ['warn', 'Tracking unsure'], tooFew: ['warn', 'Not enough reps'], coach: ['warn', 'Coach review'] }[r.type];
+  const tag = { cue: ['cue', 'One cue for your next set'], clean: ['clean', 'Every check passed'], shaky: ['warn', 'Tracking unsure'], tooFew: ['warn', 'Not enough reps'], coach: ['warn', 'Coach review'], view: ['warn', 'Film from the side'] }[r.type];
   const main = r.type === 'cue' ? r.cue : r.type === 'clean' ? r.cue : r.type === 'coach' ? 'No cue for this set.' : 'No cue for this set.';
   let html = `<span class="rv-tag ${tag[0]}">${tag[1]}</span>`;
   html += `<div class="rv-cue-main">${esc(main)}</div>`;
   if (r.why) html += `<h3>Why</h3><p>${esc(r.why)}</p>`;
   if (r.next) html += `<h3>Next set</h3><p>${esc(r.next)}</p>`;
   const extra = [];
+  if (set.variant==='unspecified') extra.push('Choose the exercise style or equipment before saving.');
+  if (r.viewNote) extra.push(esc(r.viewNote));
   if (r.keptNote) extra.push(esc(r.keptNote));
   if (r.loadNote) extra.push(esc(r.loadNote));
   if (r.type === 'cue' && r.others && r.others.length) extra.push('Also seen, for later: ' + esc(r.others.join(', ')) + '.');
@@ -246,11 +451,11 @@ function renderCue() {
 function renderReps() {
   const set = state.set, r = set.result;
   const ecc = set.ctx.lift.farIs === 'eccentric';
-  $('setScore').innerHTML = r.setScore != null ? `Set score <b>${r.setScore}</b>` : '';
+  $('setScore').innerHTML = r.setScore != null ? `Experimental set score <b>${r.setScore}</b>` : '';
   const head = `<tr><th>Rep</th><th>${ecc ? 'Down' : 'Up'}</th><th>${ecc ? 'Up' : 'Down'}</th><th>Hold</th><th>${esc(r.keyCol.label)}</th><th>Score</th></tr>`;
   const rows = r.reps.map((rep, k) => {
     const first = ecc ? rep.ecc : rep.conc, second = ecc ? rep.conc : rep.ecc;
-    return `<tr data-k="${k}" class="${k === state.selRep ? 'on' : ''}"><td>${rep.n}</td><td>${first.toFixed(1)} s</td><td>${second.toFixed(1)} s</td><td>${rep.hold.toFixed(1)} s</td><td>${esc(rep.keyText)}</td><td class="${statusClass(rep.score)}">${rep.score == null ? '—' : rep.score}</td></tr>`;
+    return `<tr data-k="${k}" class="${k === state.selRep ? 'on' : ''}"><td>${rep.n}</td><td>${first.toFixed(1)} s</td><td>${second.toFixed(1)} s</td><td>${rep.hold.toFixed(1)} s</td><td>${esc(rep.keyText)}</td><td class="${statusClass(rep.score)}">${rep.offView ? 'Not side view' : rep.score == null ? '—' : rep.score}</td></tr>`;
   }).join('');
   $('repTable').innerHTML = r.reps.length ? head + rows : '<tr><td>No full reps found in this video.</td></tr>';
   $('repTable').querySelectorAll('tr[data-k]').forEach((tr) => tr.addEventListener('click', () => selectRep(+tr.dataset.k)));
@@ -334,14 +539,15 @@ function syncVariant() {
     sel.innerHTML = Object.entries(l.variants).map(([k, v]) => `<option value="${k}"${k === keep ? ' selected' : ''}>${esc(v)}</option>`).join('');
     state.variant = keep;
   } else { $('variantField').hidden = true; state.variant = null; }
+  syncView();
 }
 $('liftSelect').addEventListener('change', (e) => {
-  state.lift = e.target.value; syncVariant();
+  frontReview.park(); state.lift = e.target.value; syncVariant(); guideStep(false);
   if (state.set) { const s = refreshSet(state.set, false); if (s) { state.lastFault[s.lift] = s.result.type === 'cue' ? s.result.faultId : null; showSet(s); } }
   renderTune();
 });
 $('variantSelect').addEventListener('change', (e) => {
-  state.variant = e.target.value;
+  frontReview.park(); state.variant = e.target.value; syncView(); guideStep(false);
   if (state.set && state.set.lift === state.lift) { const s = refreshSet(state.set, false); if (s) showSet(s); }
 });
 $('fileInput').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) analyzeVideo(f, f.name.replace(/\.[^.]+$/, '')); });
@@ -359,44 +565,14 @@ $('poseInput').addEventListener('change', async (e) => {
   } catch (err) { toast('That file is not Stratify pose data.'); }
 });
 $('sampleBtn').addEventListener('click', () => {
-  state.lift = 'squat'; $('liftSelect').value = 'squat'; syncVariant(); renderTune();
+  state.lift = 'squat'; $('liftSelect').value = 'squat'; state.variant='back'; syncVariant(); renderTune();
   const a = makeSet(S.PRESETS.squatFault(), null, 'Sample: fast lowering', { prevFaultId: null });
   const b = makeSet(S.PRESETS.squatFixed(), null, 'Sample: 2-second lowering', { prevFaultId: a.result.faultId, noShow: true });
   state.before = a; state.after = b; renderCompare();
   toast('Sample sets loaded. These are drawn figures, not a real lifter.');
 });
 
-/* Recording */
-let camStream = null, recorder = null, chunks = [];
-$('recordBtn').addEventListener('click', async () => {
-  try {
-    camStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: 'environment', frameRate: { ideal: 60 }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false,
-    });
-  } catch (e) { toast('Camera access was not allowed, or there is no camera here.'); return; }
-  $('cameraPreview').srcObject = camStream; $('cameraCard').hidden = false;
-  $('cameraCard').scrollIntoView({ behavior: 'smooth' });
-});
-function stopCamera() { if (camStream) camStream.getTracks().forEach((t) => t.stop()); camStream = null; $('cameraCard').hidden = true; }
-$('cameraClose').addEventListener('click', () => { if (recorder && recorder.state === 'recording') recorder.stop(); stopCamera(); });
-$('camStart').addEventListener('click', () => {
-  if (!camStream || !window.MediaRecorder) { toast('Recording is not supported in this browser. Film with your camera app and upload instead.'); return; }
-  chunks = [];
-  const types = ['video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
-  const mimeType = types.find((t) => MediaRecorder.isTypeSupported(t));
-  recorder = new MediaRecorder(camStream, mimeType ? { mimeType } : undefined);
-  recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
-  recorder.onstop = () => {
-    const blob = new Blob(chunks, { type: recorder.mimeType || 'video/webm' });
-    stopCamera();
-    $('camStart').disabled = false; $('camStop').disabled = true;
-    analyzeVideo(blob, 'Recorded set');
-  };
-  recorder.start(250);
-  $('camStart').disabled = true; $('camStop').disabled = false;
-  $('camNote').textContent = 'Recording. Press stop when the set is done.';
-});
-$('camStop').addEventListener('click', () => recorder && recorder.state === 'recording' && recorder.stop());
+const guideVoice = setupCamera($, lockSetup, analyzeVideo, previewSampler);
 
 $('hurtToggle').addEventListener('change', renderCue);
 
@@ -419,9 +595,64 @@ function bestFrame(set) {
 function cueParts(set) {
   const r = set.result, M = set.cfg.messages;
   if ($('hurtToggle').checked && set === state.set) return { cueLabel: 'Stop here', cue: M.pain, why: '', next: '' };
-  const lbl = { cue: 'One cue for your next set', clean: 'Every check passed', shaky: 'Tracking unsure', tooFew: 'Not enough reps', coach: 'Coach review' }[r.type];
+  const lbl = { cue: 'One cue for your next set', clean: 'Every check passed', shaky: 'Tracking unsure', tooFew: 'Not enough reps', coach: 'Coach review', view: 'Film from the side' }[r.type];
   return { cueLabel: lbl, cue: r.type === 'cue' || r.type === 'clean' ? r.cue : 'No cue for this set.', why: r.why, next: r.next };
 }
+
+function resetSavePanel(set) {
+  $('viewSaved').hidden = true;
+  $('savePanel').hidden = !set.videoUrl;
+  $('openingView').textContent = set.videoUrl ? framingSummary(set.pose, set.lift) : '';
+  $('reviewStep').textContent = 'Step 3 of 3 · Check your reps';
+  $('anotherClip').textContent = 'Try another clip';
+  $('saveHeading').textContent = set.result.reps.length + ' reps detected' + (set.result.offViewCount ? ', ' + set.result.offViewCount + ' not side view' : '') + (document.documentElement.dataset.passport === 'on' ? ' · Not saved' : '');
+  $('sideOnly').checked = $('sideOnly').disabled = false;
+  $('passportSaveBtn').hidden = false;
+  saveState();
+}
+function saveState() {
+  const set = state.set;
+  if (!set?.videoUrl) return;
+  const blocked = $('hurtToggle').checked ? 'You marked this set as painful. Saving is off.'
+    : set.variant === 'unspecified' ? 'Select a variation above to save this set.'
+    : !set.result.reps.some(r => !r.shakyRep && Number.isFinite(r.ecc) && Number.isFinite(r.conc))
+      ? 'No usable reps to save. Try a full side view with your feet in frame.'
+    : !$('sideOnly').checked ? 'Check the rep count against your video, then confirm the side view to save.'
+    : '';
+  $('saveStatus').textContent = blocked || 'Only the assessment metrics will be saved. Video stays on this device.';
+  $('passportSaveBtn').disabled = !!blocked;
+}
+$('sideOnly').addEventListener('change', saveState);
+$('hurtToggle').addEventListener('change', () => {
+  if (!$('sideOnly').disabled) saveState();
+});
+$('passportSaveBtn').addEventListener('click', async () => {
+  const set = state.set;
+  if (!set?.videoUrl || !$('sideOnly').checked || $('hurtToggle').checked || set.variant === 'unspecified') return;
+  const button = $('passportSaveBtn');
+  button.disabled = $('sideOnly').disabled = true;
+  $('saveHeading').textContent = 'Saving to Passport…';
+  $('saveStatus').textContent = 'Checking the saved set and rep count.';
+  try {
+    if (!assessmentIds.has(set.pose)) assessmentIds.set(set.pose, {id: crypto.randomUUID(), now: new Date()});
+    const record = createPassportRecord(set, assessmentIds.get(set.pose));
+    record.summary.cameraView = 'side';
+    await saveCloudAssessment(record);
+    if (state.set !== set) return;
+    $('saveHeading').textContent = 'Saved to Passport · ' + record.summary.repCount + ' reps';
+    $('saveStatus').textContent = 'Verified in your account. Your video stayed on this device.';
+    $('reviewStep').textContent = 'Assessment complete';
+    $('anotherClip').textContent = 'Record another set';
+    $('viewSaved').hidden = false;
+    button.hidden = true;
+  } catch (err) {
+    if (state.set !== set) return;
+    $('saveHeading').textContent = 'Save not confirmed';
+    $('sideOnly').disabled = false;
+    saveState();
+    $('saveStatus').textContent = err.message || 'Try saving again.';
+  }
+});
 
 $('cardBtn').addEventListener('click', async () => {
   const set = state.set; if (!set) return;
@@ -608,7 +839,7 @@ function applyTuning() {
   if (state.set) {
     const keepRep = state.selRep;
     const s = refreshSet(state.set, true);
-    if (s) { state.set = s; state.selRep = keepRep; main.set = s; main.draw(); renderCue(); renderReps(); renderChips(); }
+    if (s) { state.set = s; state.selRep = keepRep; main.set = s; resetSavePanel(s); main.draw(); renderCue(); renderReps(); renderChips(); }
   }
   if (state.before) state.before = refreshSet(state.before, true) || state.before;
   if (state.after) state.after = refreshSet(state.after, true) || state.after;
@@ -638,7 +869,7 @@ try { if (sessionStorage.getItem(GATE_KEY)) $('gate').hidden = true; } catch (e)
 syncVariant();
 renderTune();
 window.addEventListener('keydown', (e) => {
-  if (e.target.matches('input, select, textarea') || !state.set) return;
+  if (e.target.matches('input, select, textarea, button') || !$('cameraCard').hidden || !state.set) return;
   if (e.key === ' ') { e.preventDefault(); main.playing ? main.pause() : main.play(); }
   if (e.key === 'ArrowLeft') { main.pause(); main.seekFrame(Math.max(0, main.frame - 1)); }
   if (e.key === 'ArrowRight') { main.pause(); main.seekFrame(main.frame + 1); }

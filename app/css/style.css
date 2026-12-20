@@ -1021,3 +1021,11 @@ select { font-family: inherit; }
 @media (max-width: 500px) {
   .tab { padding: 10px 12px; font-size: 12px; }
 }
+
+/* Movement Passport is in private testing: hidden on the public site. */
+html[data-passport="off"] [data-passport-ui] { display: none !important; }
+.passport-off { display: none; }
+html[data-passport="off"] .passport-off { display: block; max-width: 560px; }
+html[data-passport="off"] .passport-off h1 { font-size: 24px; margin-bottom: 8px; }
+html[data-passport="off"] .passport-off p { color: var(--text-muted); margin-bottom: 14px; line-height: 1.5; }
+html[data-passport="off"] .passport-main > :not(.passport-off) { display: none !important; }

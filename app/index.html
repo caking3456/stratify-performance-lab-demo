@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>/* Movement Passport is in private testing: on for the staging preview and local copies only. */document.documentElement.dataset.passport=/^(localhost|127\.0\.0\.1)$|\.vercel\.app$/.test(location.hostname)?"on":"off";</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0A0D13">
 <title>Stratify Performance Lab</title>
@@ -70,6 +71,12 @@
       </svg>
       <span class="nav-label">Review</span>
     </a>
+    <a class="nav-item" href="passport/" data-passport-ui title="Movement Passport" style="text-decoration:none;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+      </svg>
+      <span class="nav-label">Passport</span>
+    </a>
     <div class="nav-item" title="Session Config" onclick="openSessionConfig()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <circle cx="12" cy="12" r="3"/>
@@ -103,6 +110,12 @@
       <rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/>
     </svg>
     <span>Review</span>
+  </a>
+  <a class="bottom-nav-item" href="passport/" data-passport-ui>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+    </svg>
+    <span>Passport</span>
   </a>
   <button type="button" class="bottom-nav-item" onclick="openSessionConfig()">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">

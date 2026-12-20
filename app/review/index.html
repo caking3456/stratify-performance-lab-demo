@@ -2,10 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>/* Movement Passport is in private testing: on for the staging preview and local copies only. */document.documentElement.dataset.passport=/^(localhost|127\.0\.0\.1)$|\.vercel\.app$/.test(location.hostname)?"on":"off";</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0A0D13">
 <title>Set review · Stratify Performance Lab</title>
-<meta name="description" content="Upload a side-view video of one set. Stratify counts the reps, times each one, checks the key joint positions and gives one cue for the next set.">
+<meta name="description" content="Review one set at a time. Choose a side view for movement feedback or try front-view timing for bodyweight and goblet squats.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
@@ -19,7 +20,7 @@
   <div class="modal gate-modal">
     <img src="../../assets/logo-mark.svg" class="onboard-logo" alt="Stratify Performance Lab" width="80" height="56">
     <h2 id="gateTitle">Set <span>review</span></h2>
-    <p class="gate-lede">Film one set from the side. Stratify counts the reps, times each one, checks the key positions and gives you one cue for the next set.</p>
+    <p class="gate-lede">Film one set from one angle. Side view includes movement feedback. Front view estimates reps and timing for bodyweight and goblet squats.</p>
     <div class="gate-note">
       <strong>Educational use only.</strong> This tool does not diagnose, treat or replace an evaluation by a licensed clinician. If a movement hurts, stop and get it checked. Your video is read on this device and is not uploaded anywhere.
     </div>
@@ -37,6 +38,12 @@
       </svg>
       <span class="nav-label">Live</span>
     </a>
+    <a class="nav-item" href="../passport/" data-passport-ui title="Movement Passport">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h8"/>
+      </svg>
+      <span class="nav-label">Passport</span>
+    </a>
     <a class="nav-item active" href="./" title="Set review" aria-current="page">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/>
@@ -50,7 +57,7 @@
       <span class="nav-label">Tune</span>
     </button>
   </nav>
-  <div class="sidebar-footer">v1.1 · Dr. CK</div>
+  <div class="sidebar-footer">v1.3 · Dr. CK</div>
 </nav>
 
 <nav class="bottom-nav" aria-label="Mobile navigation">
@@ -61,6 +68,10 @@
   <a class="bottom-nav-item" href="../">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
     <span>Live</span>
+  </a>
+  <a class="bottom-nav-item" href="../passport/" data-passport-ui>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    <span>Passport</span>
   </a>
   <div class="bottom-nav-item active" aria-current="page">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>
@@ -83,32 +94,108 @@
   <div class="content rv-content">
 
     <!-- ── 1. Pick a set ── -->
-    <section class="card rv-setup" id="setupCard">
-      <div class="card-header"><div class="card-title">1 · Your set</div></div>
+    <section class="card rv-setup" id="setupCard" tabindex="-1">
+      <div class="card-header"><div class="card-title">Step 1 of 3 · Choose your exercise</div></div>
       <div class="rv-row">
-        <label class="rv-field">Lift
+        <label class="rv-field">Exercise
           <select class="exercise-select" id="liftSelect">
-            <option value="squat">Squat (back or goblet)</option>
+            <option value="squat">Squat</option>
             <option value="rdl">Romanian deadlift</option>
             <option value="ohp">Overhead press</option>
             <option value="pulldown">Lat pulldown</option>
           </select>
         </label>
-        <label class="rv-field" id="variantField" hidden>Style
+        <label class="rv-field" id="variantField" hidden>Variation
           <select class="exercise-select" id="variantSelect"></select>
         </label>
+        <label class="rv-field" id="viewField" hidden>Camera angle
+          <select class="exercise-select" id="angleSelect">
+            <option value="side">Side · Full review</option>
+            <option value="front">Front · Reps and timing (beta)</option>
+          </select>
+        </label>
       </div>
-      <div class="rv-row rv-actions">
-        <label class="btn btn-primary rv-file">Upload a video<input type="file" id="fileInput" accept="video/*" hidden></label>
+      <div class="walk-top" id="walkNext">
+        <button type="button" class="btn btn-primary" id="guideNext">Next · Set up video</button>
+        <span class="rv-note" role="status" id="guideHint"></span>
+      </div>
+      <button id="resumeFront" type="button" class="btn btn-ghost" hidden>Review front set</button>
+      <div class="walk" id="walk" hidden>
+        <div class="walk-top">
+          <span class="walk-step">Step 2 of 3</span>
+          <button type="button" class="btn btn-ghost" id="editLift">Edit setup</button>
+        </div>
+        <h2 id="guideTitle" tabindex="-1"></h2>
+        <div class="walk-layout">
+          <svg viewBox="0 0 256 148" role="img" aria-label="A phone at hip height, about two to three meters from the side of the person. Leave space above the head and below the feet.">
+            <path d="M36 71L220 7V139L36 81Z" fill="#338dff" opacity=".12"/>
+            <path d="M35 71L220 7M35 81L220 139" fill="none" stroke="#469ef2" stroke-dasharray="3 5"/>
+            <path d="M16 131H239" stroke="#64748b"/>
+            <rect x="25" y="58" width="13" height="29" rx="3" fill="#369cfd"/>
+            <circle cx="34" cy="63" r="1.6" fill="#101923"/>
+            <path d="M32 87V103L16 130M32 103L48 130" fill="none" stroke="#90a5ba" stroke-width="3"/>
+            <path d="M40 76H199" stroke="#55d5b2" stroke-dasharray="4 4"/>
+            <g fill="none" stroke="#d4e7fa" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M198 45L200 76L197 103L199 127H185M198 48L187 64L179 76"/>
+              <circle cx="198" cy="31" r="9" fill="#d4e7fa" stroke-width="2"/>
+              <path d="M190 30L186 34H190" stroke-width="3"/>
+            </g>
+            <circle cx="200" cy="76" r="5" fill="#55d5b2"/>
+            <g font-size="12" fill="#c5daee" text-anchor="middle" font-weight="600">
+              <text x="111" y="68">Hip height</text>
+              <text x="111" y="97">2–3 m away</text>
+            </g>
+          </svg>
+          <div id="frontDiagram" hidden>
+            <svg viewBox="0 0 256 148" role="img" aria-label="Face the camera with both feet and your head inside the frame.">
+              <path d="M76 24V10H96M160 10H180V24M76 124V138H96M160 138H180V124" fill="none" stroke="#60abff" stroke-width="3"/>
+              <path d="M128 9V139M80 73H176" stroke="#4380a1" stroke-dasharray="4 4"/>
+              <circle cx="128" cy="26" r="9" fill="#d4e7fa"/>
+              <path d="M128 40V73M109 43H147M109 43L102 76M147 43L154 76M115 73H141M115 73L110 99L107 126H99M141 73L146 99L149 126H157" stroke="#d4e7fa" stroke-linecap="round" stroke-linejoin="round" stroke-width="7" fill="none"/>
+              <g fill="#55d5b2"><circle cx="115" cy="73" r="4"/><circle cx="141" cy="73" r="4"/><circle cx="110" cy="99" r="4"/><circle cx="146" cy="99" r="4"/></g>
+            </svg>
+          </div>
+          <ol>
+            <li id="viewTip">Place the phone directly to your side. Keep your head and feet visible.</li>
+            <li id="guideStart"></li>
+            <li id="guideFinish"></li>
+          </ol>
+        </div>
+        <p id="liveHint" class="rv-note" hidden>In-app recordings show an estimated live count. Turn on voice cues to hear each rep. Check the final count after recording.</p>
+        <div class="voice-options" id="voiceOptions" hidden>
+          <div class="rv-row">
+            <label><input type="checkbox" id="voiceEnabled"> Voice cues</label>
+            <button type="button" class="btn btn-ghost" id="hearGuide">Hear instructions</button>
+          </div>
+          <div class="rv-note" role="status" id="voiceHint">Optional for in-app recording. No microphone needed.</div>
+        </div>
+        <p class="rv-guide">Already filmed? Choose one clip from the selected angle. Trim off any other views first. Analysis starts automatically on this device.</p>
+      </div>
+      <div class="rv-row rv-actions" id="pickActions" hidden>
+        <button class="btn btn-primary" id="chooseBtn" type="button">Choose video</button>
+        <input type="file" id="fileInput" accept="video/*,.mov,.mp4,.webm" hidden>
         <button class="btn btn-ghost" id="recordBtn" type="button">Record</button>
-        <button class="btn btn-ghost" id="sampleBtn" type="button">Try a sample set</button>
+
+      </div>
+      <button class="card-action" id="sampleBtn" type="button">Explore a sample set</button>
+      <div id="progress" class="rv-upload" hidden tabindex="-1">
+        <div class="rv-note" id="clipName"></div>
+        <strong id="progressText" role="status"></strong>
+        <video id="analysisPreview" muted playsinline preload="auto" hidden></video>
+        <progress id="clipProgress" max="100" aria-label="Video analysis"></progress>
+        <div class="rv-note" id="clipHint"></div>
+        <div class="rv-row">
+          <button class="btn btn-primary" id="retryBtn" type="button" hidden>Try again</button>
+          <button class="btn btn-ghost" id="lightBtn" type="button" hidden>Try lighter analysis</button>
+          <button class="btn btn-ghost" id="cancelBtn" type="button">Stop</button>
+        </div>
       </div>
       <details class="rv-tips">
         <summary>How to film it</summary>
         <ul>
-          <li>Phone on its side or upright, at hip height, about 2 to 3 meters away, square to your side.</li>
+          <li>Phone on its side or upright, at hip height, about 2 to 3 meters away, square to your chosen view.</li>
           <li>Whole body in frame for the whole set, feet included.</li>
-          <li>Stand still for 2 seconds before the first rep.</li>
+          <li>Stand still for 2 seconds in the exercise starting position before the first rep. For overhead press, bring the weights to the rack first.</li>
           <li>Plain background and good light help the tracking.</li>
           <li>On iPhone, if the video won't open here, set Camera › Formats to Most Compatible or open this page in Safari.</li>
         </ul>
@@ -118,10 +205,18 @@
         <ul>
           <li>Measures: rep count, lowering and lifting time, joint angles seen from the side, and positions as a share of your own body length.</li>
           <li>Can't measure from one phone camera: bar speed in meters per second, force or power, muscle activity, knee or foot position seen from the front, or anything about pain.</li>
-          <li>Rep score is 100 minus points for each check the rep missed. It is a summary of the checks, not a grade of you.</li>
+          <li>Experimental rep score is a summary of rule checks, not a medical assessment. Knee and elbow angles are internal angles (180° is straight); hip bend is 180° minus the internal hip angle.</li>
         </ul>
       </details>
+      <details class="rv-tips"><summary>Advanced options</summary>
       <div class="rv-more">
+        <label class="rv-field rv-small">Video processing
+          <select class="exercise-select" id="processingSelect">
+            <option value="auto">Automatic</option>
+            <option value="mobile">Mobile · 15 fps</option>
+            <option value="light">Light · 10 fps</option>
+          </select>
+        </label>
         <label class="rv-field rv-small">Tracking model
           <select class="exercise-select" id="modelSelect">
             <option value="full">Standard (faster)</option>
@@ -130,26 +225,74 @@
         </label>
         <label class="rv-link">Open saved pose data<input type="file" id="poseInput" accept="application/json,.json" hidden></label>
       </div>
-      <div class="rv-progress" id="progress" hidden>
-        <div class="rv-progress-bar"><div id="progressFill"></div></div>
-        <div class="rv-progress-text" id="progressText">Reading your video…</div>
-        <button class="card-action" id="cancelBtn" type="button">Stop</button>
-      </div>
+      </details>
     </section>
 
     <!-- Camera -->
     <section class="card rv-camera" id="cameraCard" hidden>
       <div class="card-header"><div class="card-title">Record a set</div><button class="card-action" id="cameraClose" type="button">Close</button></div>
-      <video id="cameraPreview" playsinline muted autoplay></video>
+      <div class="rv-note" id="camNote" role="status"></div>
+      <p class="rv-note" id="cameraGuide"></p>
+      <div id="voiceStatus" class="rv-note" role="status"></div>
+      <div class="walk-preview">
+        <video id="cameraPreview" playsinline muted autoplay hidden></video>
+        <strong id="countNumber" hidden></strong>
+        <strong id="liveCount" hidden></strong>
+        <strong id="startCue" hidden></strong>
+      </div>
+      <div id="framePanel" hidden>
+        <div id="frameTip" role="status"></div>
+        <button class="btn btn-ghost" type="button" id="frameArm">Start when in frame</button>
+        <div class="rv-note" id="armNote">Optional · After a steady view, a 5-second countdown starts. Face sideways.</div>
+      </div>
+      <label class="rv-hurt" id="delayLabel" hidden><input type="checkbox" id="delayStart"> Give me 5 seconds to get into frame</label>
+      <button class="btn btn-ghost" type="button" id="cancelDelay" hidden>Cancel countdown</button>
       <div class="rv-row rv-actions">
         <button class="btn btn-primary" id="camStart" type="button">Start recording</button>
-        <button class="btn btn-ghost" id="camStop" type="button" disabled>Stop and review</button>
-        <span class="rv-note" id="camNote">Stand still for 2 seconds, then start your set.</span>
+        <button class="btn btn-ghost" id="camStop" type="button" hidden>Stop and review</button>
+        <button class="btn btn-ghost" id="flipBtn" type="button">Flip camera</button>
+        <button class="btn btn-ghost" id="camRetry" type="button" hidden>Retry camera</button>
+        <button class="btn btn-ghost" id="nativeBtn" type="button">Use device camera</button>
+        <input type="file" id="nativeInput" accept="video/*" capture="environment" hidden>
+        <button class="btn btn-ghost" id="camChoose" type="button">Choose video</button>
       </div>
     </section>
 
     <!-- ── 2. Review ── -->
+    <section id="frontReview" class="card rv-passport rv-review" hidden>
+      <span class="walk-step">Step 3 of 3 · Front view · Beta</span>
+      <h2 id="frontTitle" tabindex="-1"></h2>
+      <p class="rv-note">Review each estimated rep against the clip. This beta measures timing only. Side-view form scores, joint angles and trends stay separate.</p>
+      <video id="frontVideo" playsinline muted controls></video>
+      <table class="rv-table" id="frontTable"></table>
+      <label class="rv-hurt" data-passport-ui><input type="checkbox" id="frontConfirm"> I faced the camera throughout and the rep count matches.</label>
+      <label class="rv-hurt" data-passport-ui><input type="checkbox" id="frontPain"> This set hurt</label>
+      <div id="frontMessage" class="rv-note" role="status" data-passport-ui></div>
+      <div class="rv-row" data-passport-ui>
+        <button id="frontSave" class="btn btn-primary" disabled>Save to Passport</button>
+        <a id="frontHistory" class="btn btn-primary" href="../passport/" hidden>View saved assessments</a>
+      </div>
+      <div class="rv-note" id="frontRetention" data-passport-ui>This front review stays in this tab while you film the side. Save it before reloading or replacing it.</div>
+      <div class="next-set">
+        <button type="button" class="btn btn-ghost" id="filmSide">Film side view</button>
+        <button type="button" class="btn btn-ghost" id="frontEdit">Change exercise</button>
+        <button type="button" class="btn btn-ghost" id="frontRetry">Retry front view</button>
+      </div>
+    </section>
     <section class="rv-review" id="reviewArea" hidden>
+      <div class="card rv-passport" id="savePanel" hidden>
+        <span class="walk-step" id="reviewStep">Step 3 of 3 · Check your reps</span>
+        <strong id="saveHeading"></strong>
+        <div class="rv-note" id="openingView"></div>
+        <div class="rv-note" role="status" id="saveStatus" data-passport-ui></div>
+        <label class="rv-hurt" data-passport-ui><input type="checkbox" id="sideOnly"> The whole set was filmed from the side</label>
+        <div class="rv-row">
+          <button class="btn btn-primary" id="passportSaveBtn" type="button" data-passport-ui disabled>Save to Passport</button>
+          <button type="button" class="btn btn-ghost" id="anotherClip">Try another clip</button>
+          <a class="btn btn-ghost" id="viewSaved" href="../passport/" data-passport-ui hidden>View saved assessments</a>
+        </div>
+      </div>
+      <label class="rv-hurt"><input type="checkbox" id="hurtToggle"> This set hurt</label>
       <div class="rv-grid">
         <div class="card rv-player">
           <div class="card-header">
@@ -175,14 +318,13 @@
 
         <div class="rv-side">
           <div class="card rv-cue" id="cueCard"></div>
-          <label class="rv-hurt"><input type="checkbox" id="hurtToggle"> This set hurt</label>
           <div class="card">
             <div class="card-header"><div class="card-title">Reps</div><div class="rv-score" id="setScore"></div></div>
             <div class="rv-table-wrap"><table class="rv-table" id="repTable"></table></div>
             <div class="rv-checks" id="repChecks"></div>
           </div>
           <div class="card">
-            <div class="card-header"><div class="card-title">Save and share</div></div>
+            <div class="card-header"><div class="card-title">Export and compare</div></div>
             <div class="rv-row rv-actions">
               <button class="btn btn-primary" id="cardBtn" type="button">Result card</button>
               <button class="btn btn-ghost" id="clipBtn" type="button">Video with overlay</button>
@@ -195,7 +337,7 @@
               <button class="btn btn-ghost" id="toBeforeBtn" type="button">Use as Before</button>
               <button class="btn btn-ghost" id="toAfterBtn" type="button">Use as After</button>
             </div>
-            <div class="rv-note" id="shareNote"></div>
+            <div class="rv-note" id="shareNote" role="status"></div>
           </div>
         </div>
       </div>
@@ -231,6 +373,7 @@
   <div class="rv-row rv-actions">
     <button class="btn btn-ghost" id="tuneCopy" type="button">Copy changes</button>
     <button class="btn btn-ghost" id="tuneReset" type="button">Reset this lift</button>
+    <a class="btn btn-ghost" href="calibrate.html">Calibrate from your clips</a>
   </div>
 </aside>
 

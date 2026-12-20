@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {demoRecords} from '../app/passport/demo.mjs';
+import {comparableGroups,metricTrend} from '../app/passport/passport-metrics.mjs';
+import {saveCloudAssessment} from '../app/review/js/passport-cloud.mjs';
+const samples=demoRecords();
+assert.equal(samples.length,12);
+assert.ok(samples.every(r=>r.demo));
+const groups=comparableGroups(samples);
+assert.equal(groups.length,2);
+const squat=groups.find(g=>g.records[0].exercise.id==='squat');
+assert.equal(metricTrend(squat,'lower').change,.3);
+assert.equal(metricTrend(squat,'key').change,-7);
+await assert.rejects(saveCloudAssessment(samples[0]),/Sample/);
+console.log('Sample Passport comparison and cloud exclusion passed.');
