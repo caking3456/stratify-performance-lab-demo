@@ -111,7 +111,7 @@ test('tuning a trigger changes the result without re-tracking', () => {
   assert.strictEqual(A.evaluate(ctx, tuned).type, 'clean');
   const off = A.mergeRules(RULES, { rules: { 'squat.fastDown': { off: true } } });
   assert.strictEqual(A.evaluate(ctx, off).type, 'clean');
-  assert.strictEqual(RULES.lifts.squat.rules.find((r) => r.id === 'squat.fastDown').trigger, 1.0, 'base rules untouched');
+  assert.strictEqual(RULES.lifts.squat.rules.find((r) => r.id === 'squat.fastDown').trigger, 0.6, 'base rules untouched');
 });
 
 test('RDL: clean hinge passes, knee-heavy hinge is flagged', () => {

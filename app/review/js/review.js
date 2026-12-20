@@ -218,9 +218,11 @@ const frontReview = setupFront($, (angle, variant) => {
   retryClip = null;
   guideStep(true, true);
 });
-const isFront = () => state.lift === 'squat' && ['bodyweight','goblet'].includes(state.variant) && $('angleSelect').value === 'front';
+// Front-view timing is a beta for coach mode only.
+const frontBeta = document.documentElement.dataset.coach === 'on';
+const isFront = () => frontBeta && state.lift === 'squat' && ['bodyweight','goblet'].includes(state.variant) && $('angleSelect').value === 'front';
 function syncView() {
-  $('viewField').hidden = state.lift !== 'squat' || !['bodyweight','goblet'].includes(state.variant);
+  $('viewField').hidden = !frontBeta || state.lift !== 'squat' || !['bodyweight','goblet'].includes(state.variant);
   if ($('viewField').hidden) $('angleSelect').value='side';
 }
 $('angleSelect').onchange=()=>{
@@ -441,8 +443,9 @@ function renderCue() {
   if (r.viewNote) extra.push(esc(r.viewNote));
   if (r.keptNote) extra.push(esc(r.keptNote));
   if (r.loadNote) extra.push(esc(r.loadNote));
-  if (r.type === 'cue' && r.others && r.others.length) extra.push('Also seen, for later: ' + esc(r.others.join(', ')) + '.');
-  if (r.draft) extra.push('Draft cue wording, not yet confirmed by your coach.');
+  const coach = document.documentElement.dataset.coach === 'on';
+  if (coach && r.type === 'cue' && r.others && r.others.length) extra.push('Also seen, for later: ' + esc(r.others.join(', ')) + '.');
+  if (coach && r.draft) extra.push('Draft cue wording, not yet confirmed by your coach.');
   if (r.tracking && !r.tracking.visAvailable) extra.push('The tracking model gave no confidence scores on this video, so shaky frames could not be flagged.');
   if (extra.length) html += `<div class="rv-extra">${extra.map((x) => `<div>${x}</div>`).join('')}</div>`;
   el.innerHTML = html;

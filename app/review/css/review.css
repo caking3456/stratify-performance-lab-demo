@@ -190,3 +190,15 @@ a.nav-item, button.nav-item { text-decoration: none; background: none; border-to
   .next-set .btn, #resumeFront { width:100%; }
   #frontReview .rv-row > * { flex:1 0 100%; }
 }
+
+/* Phones: the cue comes first, then the video, then the rep table. */
+@media (max-width: 1100px) {
+  .rv-grid { display: flex; flex-direction: column; }
+  .rv-side { display: contents; }
+  #cueCard { order: 1; }
+  .rv-player { order: 2; }
+  .rv-side > .card:not(#cueCard) { order: 3; }
+}
+/* Clients see the rep count and timing; scores and per-rep checks are coach tools. */
+html[data-coach="off"] #repTable th:nth-child(6), html[data-coach="off"] #repTable td:nth-child(6) { display: none; }
+html[data-coach="off"] #repChecks { display: none; }
