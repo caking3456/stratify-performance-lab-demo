@@ -605,7 +605,7 @@ function resetSavePanel(set) {
   $('openingView').textContent = set.videoUrl ? framingSummary(set.pose, set.lift) : '';
   $('reviewStep').textContent = 'Step 3 of 3 · Check your reps';
   $('anotherClip').textContent = 'Try another clip';
-  $('saveHeading').textContent = set.result.reps.length + ' reps detected' + (set.result.offViewCount ? ', ' + set.result.offViewCount + ' not side view' : '') + ' · Not saved';
+  $('saveHeading').textContent = set.result.reps.length + ' reps detected' + (set.result.offViewCount ? ', ' + set.result.offViewCount + ' not side view' : '') + (document.documentElement.dataset.passport === 'on' ? ' · Not saved' : '');
   $('sideOnly').checked = $('sideOnly').disabled = false;
   $('passportSaveBtn').hidden = false;
   saveState();

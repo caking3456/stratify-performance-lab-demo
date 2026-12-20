@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>/* Movement Passport is in private testing: on for the staging preview and local copies only. */document.documentElement.dataset.passport=/^(localhost|127\.0\.0\.1)$|\.vercel\.app$/.test(location.hostname)?"on":"off";</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0A0D13">
 <title>Set review · Stratify Performance Lab</title>
@@ -37,7 +38,7 @@
       </svg>
       <span class="nav-label">Live</span>
     </a>
-    <a class="nav-item" href="../passport/" title="Movement Passport">
+    <a class="nav-item" href="../passport/" data-passport-ui title="Movement Passport">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h8"/>
       </svg>
@@ -68,7 +69,7 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
     <span>Live</span>
   </a>
-  <a class="bottom-nav-item" href="../passport/">
+  <a class="bottom-nav-item" href="../passport/" data-passport-ui>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
     <span>Passport</span>
   </a>
@@ -264,14 +265,14 @@
       <p class="rv-note">Review each estimated rep against the clip. This beta measures timing only. Side-view form scores, joint angles and trends stay separate.</p>
       <video id="frontVideo" playsinline muted controls></video>
       <table class="rv-table" id="frontTable"></table>
-      <label class="rv-hurt"><input type="checkbox" id="frontConfirm"> I faced the camera throughout and the rep count matches.</label>
-      <label class="rv-hurt"><input type="checkbox" id="frontPain"> This set hurt</label>
-      <div id="frontMessage" class="rv-note" role="status"></div>
-      <div class="rv-row">
+      <label class="rv-hurt" data-passport-ui><input type="checkbox" id="frontConfirm"> I faced the camera throughout and the rep count matches.</label>
+      <label class="rv-hurt" data-passport-ui><input type="checkbox" id="frontPain"> This set hurt</label>
+      <div id="frontMessage" class="rv-note" role="status" data-passport-ui></div>
+      <div class="rv-row" data-passport-ui>
         <button id="frontSave" class="btn btn-primary" disabled>Save to Passport</button>
         <a id="frontHistory" class="btn btn-primary" href="../passport/" hidden>View saved assessments</a>
       </div>
-      <div class="rv-note" id="frontRetention">This front review stays in this tab while you film the side. Save it before reloading or replacing it.</div>
+      <div class="rv-note" id="frontRetention" data-passport-ui>This front review stays in this tab while you film the side. Save it before reloading or replacing it.</div>
       <div class="next-set">
         <button type="button" class="btn btn-ghost" id="filmSide">Film side view</button>
         <button type="button" class="btn btn-ghost" id="frontEdit">Change exercise</button>
@@ -283,12 +284,12 @@
         <span class="walk-step" id="reviewStep">Step 3 of 3 · Check your reps</span>
         <strong id="saveHeading"></strong>
         <div class="rv-note" id="openingView"></div>
-        <div class="rv-note" role="status" id="saveStatus"></div>
-        <label class="rv-hurt"><input type="checkbox" id="sideOnly"> The whole set was filmed from the side</label>
+        <div class="rv-note" role="status" id="saveStatus" data-passport-ui></div>
+        <label class="rv-hurt" data-passport-ui><input type="checkbox" id="sideOnly"> The whole set was filmed from the side</label>
         <div class="rv-row">
-          <button class="btn btn-primary" id="passportSaveBtn" type="button" disabled>Save to Passport</button>
+          <button class="btn btn-primary" id="passportSaveBtn" type="button" data-passport-ui disabled>Save to Passport</button>
           <button type="button" class="btn btn-ghost" id="anotherClip">Try another clip</button>
-          <a class="btn btn-ghost" id="viewSaved" href="../passport/" hidden>View saved assessments</a>
+          <a class="btn btn-ghost" id="viewSaved" href="../passport/" data-passport-ui hidden>View saved assessments</a>
         </div>
       </div>
       <label class="rv-hurt"><input type="checkbox" id="hurtToggle"> This set hurt</label>
