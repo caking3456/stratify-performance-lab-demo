@@ -119,15 +119,18 @@
           },
           {
             id: 'squat.depth', fault: 'Above reference depth', tier: 2,
-            metric: 'hipAboveKnee', op: 'gt', trigger: 0, unit: 'pct', scope: 'rep',
-            cue: 'Use the intended depth for this set.',
-            next: 'The reference is hip-to-knee depth; adjust to your individual goal.',
+            // Trigger 8: set by Chris from his own goblet squat clips (Dec 20). The hip
+            // landmark sits above the hip crease, so parallel squats read a few % above 0.
+            metric: 'hipAboveKnee', op: 'gt', trigger: 8, unit: 'pct', scope: 'rep',
+            cue: 'Sit until your hip crease is level with your knees.',
+            next: 'Hip crease at knee height on every rep.',
             why: 'Your hips stopped above your knees on {count} of {n} reps, by up to {worst} of a thigh length.',
             fine: 'Box or pin squats to a set height, or a client whose depth target you set.',
           },
           {
             id: 'squat.fastDown', fault: 'Drops too fast', tier: 3,
-            metric: 'eccTime', op: 'lt', trigger: 1.0, unit: 's', scope: 'rep',
+            // Trigger 0.6 s: Chris, Dec 20. 1.0 s flagged every rep of a normal goblet squat.
+            metric: 'eccTime', op: 'lt', trigger: 0.6, unit: 's', scope: 'rep',
             cue: 'Take two seconds on the way down.',
             next: 'Every rep lowers for 2 seconds or more.',
             why: '{count} of {n} reps took under {trigger} on the way down, the quickest in {worst}.',
@@ -248,6 +251,9 @@
           },
           {
             id: 'ohp.lockout', fault: 'Not locked out', tier: 2,
+            // Off by default (Chris, Dec 20): from the side, dumbbells hide the arm and the
+            // elbow reads 15-20 degrees short of straight. Coach can switch it on in Tune.
+            off: true,
             metric: 'elbowTop', op: 'lt', trigger: 165, unit: 'deg', scope: 'rep',
             cue: 'Punch the ceiling at the top.',
             next: 'Elbows straight at the top on every rep.',
