@@ -525,8 +525,14 @@
       result.setScore = null;
       return Object.assign(result, { type: 'view', cue: null, why: M.view, next: M.viewNext, viewNote: null });
     }
-    if (ctx.shakyShare > maxShaky) {
+    // A set gets no cue for shaky tracking only when too few side-view reps
+    // tracked well. Otherwise the clean reps are scored and the rest left out,
+    // so footage before, between or after the set can't sink a good set.
+    const shakyLeftOut = reps.filter((r) => r.shakyRep && !r.offView).length;
+    if (shakyLeftOut) result.trackNote = fill(M.shakyLeftOut || '{k} rep(s) were left out.', { k: shakyLeftOut });
+    if (nGood < cfg.flagging.minReps && (shakyLeftOut || ctx.shakyShare > maxShaky)) {
       result.setScore = null;
+      result.trackNote = null;
       return Object.assign(result, { type: 'shaky', cue: null, why: fill(M.shaky, { share: Math.round(ctx.shakyShare * 100) }), next: M.shakyNext });
     }
     if (nGood < cfg.flagging.minReps) {

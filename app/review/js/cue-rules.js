@@ -77,6 +77,7 @@
       coachReview: 'The projected shoulder-to-hip distance changed. Camera angle or posture may explain it. A coach should review the footage; this is not a measurement of spinal curvature.',
       shaky: 'Tracking was shaky on {share}% of frames, so the app gives no cue for this set.',
       shakyNext: 'Film again from the side, phone at hip height, about 2 to 3 m away, whole body and any equipment in frame.',
+      shakyLeftOut: '{k} rep(s) with unsure tracking were left out of the checks and score.',
       tooFew: 'The app found {n} full rep(s). It needs at least 2 to give a cue.',
       tooFewNext: 'Film the whole set, with a 2-second still start.',
       view: 'This set looks filmed from the front or back, so the app gives no cue. Side-view checks only work from the side.',
@@ -162,7 +163,8 @@
         rules: [
           {
             id: 'rdl.rounding', fault: 'Torso projection changed (experimental)', tier: 1,
-            metric: 'torsoShrink', op: 'gt', trigger: 8, unit: 'pct', scope: 'rep',
+            // Trigger 18 (Chris, Dec 20): shoulders rounding forward under dumbbells read 13-14% on a neutral hinge.
+            metric: 'torsoShrink', op: 'gt', trigger: 18, unit: 'pct', scope: 'rep',
             coachReview: true,
             cue: '', next: 'Send this video to your coach before your next set.',
             why: 'Shoulder-to-hip distance shrank {worst} from setup on {count} of {n} reps.',
@@ -203,8 +205,8 @@
           {
             id: 'rdl.fastDown', fault: 'Drops too fast', tier: 3,
             metric: 'eccTime', op: 'lt', trigger: 1.5, unit: 's', scope: 'rep',
-            cue: 'Take three seconds down.',
-            next: 'Every rep lowers for 3 seconds.',
+            cue: 'Slow the way down.',
+            next: 'Lower each rep a little slower than this set, under control to your end range.',
             why: '{count} of {n} reps took under {trigger} on the way down, the quickest in {worst}.',
             fine: 'Deadlift lowering can be quicker; this rule is for RDLs only.',
           },

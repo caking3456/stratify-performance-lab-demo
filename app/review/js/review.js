@@ -441,6 +441,7 @@ function renderCue() {
   const extra = [];
   if (set.variant==='unspecified') extra.push('Choose the exercise style or equipment before saving.');
   if (r.viewNote) extra.push(esc(r.viewNote));
+  if (r.trackNote) extra.push(esc(r.trackNote));
   if (r.keptNote) extra.push(esc(r.keptNote));
   if (r.loadNote) extra.push(esc(r.loadNote));
   const coach = document.documentElement.dataset.coach === 'on';
