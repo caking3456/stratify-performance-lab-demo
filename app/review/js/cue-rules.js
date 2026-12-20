@@ -131,8 +131,8 @@
             id: 'squat.fastDown', fault: 'Drops too fast', tier: 3,
             // Trigger 0.6 s: Chris, Dec 20. 1.0 s flagged every rep of a normal goblet squat.
             metric: 'eccTime', op: 'lt', trigger: 0.6, unit: 's', scope: 'rep',
-            cue: 'Take two seconds on the way down.',
-            next: 'Every rep lowers for 2 seconds or more.',
+            cue: 'Slow the way down.',
+            next: 'Lower each rep a little slower than this set, under control to the bottom.',
             why: '{count} of {n} reps took under {trigger} on the way down, the quickest in {worst}.',
             fine: 'Speed or jump work done on purpose.',
           },
