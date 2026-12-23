@@ -348,15 +348,16 @@
 
     // Front-view squat checks (camera facing the lifter, or behind). Depth and
     // back angle need a side view; from the front the app checks knees, balance
-    // and lowering speed. Triggers are provisional until tuned on a set filmed
-    // with the knees caving in on purpose.
+    // and lowering speed. The knee trigger was set on a set filmed with the knees
+    // caving in on purpose; balance is provisional (no shifted set filmed yet).
     front: {
       squat: {
         rules: [
           {
             id: 'front.kneesIn', fault: 'Knees cave in', tier: 1,
-            // Knee width over ankle width near the bottom. Chris's clean front reps: 1.34-1.40.
-            metric: 'kneeRatio', op: 'lt', trigger: 1.0, unit: 'x', scope: 'rep',
+            // Knee width over ankle width near the bottom. Set Dec 23 from Chris's front clips:
+            // normal reps read 1.24-1.44, reps with the knees caving in on purpose 0.74-1.00.
+            metric: 'kneeRatio', op: 'lt', trigger: 1.1, unit: 'x', scope: 'rep',
             cue: 'Push your knees out over your toes.',
             next: 'Knees over your toes from the bottom all the way up.',
             why: 'On {count} of {n} reps your knees came closer together than your feet near the bottom.',
