@@ -2,191 +2,306 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0A0D13">
-<title>Stratify Performance Lab · A physical therapist's eye, in your phone</title>
-<meta name="description" content="Film one set of squats or push-ups from the side. In 60 seconds see how deep each rep goes, where your form slips as you tire, and three drills to fix it. Built in Austin by Dr. Chris King, PT, DPT.">
+<title>Stratify Performance Lab · Movement intelligence, measured rep by rep</title>
+<meta name="description" content="Film one set on your phone. Stratify tracks every rep, checks it against a physical therapist's standards, and gives you one cue for the next set. Built in Austin by Dr. Chris King, PT, DPT.">
+<link rel="canonical" href="https://www.stratify-performance.com/">
+<meta property="og:title" content="Movement intelligence, measured rep by rep">
+<meta property="og:site_name" content="Stratify Performance Lab">
+<meta property="og:url" content="https://www.stratify-performance.com/">
+<meta property="og:description" content="Film one set on your phone. Every rep checked against a physical therapist's standards, with one cue for the next set.">
+<meta property="og:image" content="https://www.stratify-performance.com/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Stratify Performance Lab: movement intelligence, measured rep by rep. A goblet squat with tracked joints and a seven-rep knee path strip.">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Chris King",
+  "honorificPrefix": "Dr.",
+  "honorificSuffix": "PT, DPT",
+  "jobTitle": "Physical therapist and founder, Stratify Performance Lab",
+  "alumniOf": [
+    { "@type": "CollegeOrUniversity", "name": "Texas State University" },
+    { "@type": "CollegeOrUniversity", "name": "The University of Texas at Austin" }
+  ],
+  "address": { "@type": "PostalAddress", "addressLocality": "Austin", "addressRegion": "TX" },
+  "sameAs": ["https://x.com/chris_king345"]
+}
+</script>
 </head>
 <body>
 
-<header class="nav wrap">
-  <a class="brand" href="./" aria-label="Stratify Performance Lab home">
-    <img src="assets/logo-mark.svg" alt="" width="46" height="32">
-    <span>Stratify <span class="brand-sub">Performance Lab</span></span>
-  </a>
-  <nav class="nav-links" aria-label="Main">
-    <a href="#how">How it works</a>
-    <a href="#learn">Learn</a>
-    <a href="guide.html">Free guide</a>
-    <a href="#work">Work with Chris</a>
-    <a class="btn btn-primary btn-sm" href="app/review/">Start my free screen</a>
-  </nav>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="wrap nav-row">
+    <a class="brand" href="./" aria-label="Stratify Performance Lab home">
+      <img src="assets/logo-mark.svg" alt="" width="40" height="28">
+      <span>Stratify <span class="brand-sub">Performance Lab</span></span>
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#passport">Passport</a>
+      <a href="#about">About Chris</a>
+      <a href="guide.html">Free guide</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn btn-primary btn-sm" href="app/review/">Check my set</a>
+      <details class="menu">
+        <summary aria-label="Menu"><span class="menu-bars" aria-hidden="true"><i></i><i></i></span></summary>
+        <div class="menu-sheet">
+          <a href="#how">How it works</a>
+          <a href="#set">A real set</a>
+          <a href="#passport">Movement Passport</a>
+          <a href="#about">About Chris</a>
+          <a href="guide.html">Free guide</a>
+          <a href="mailto:chris.king@stratify-performance.com?subject=Stratify%20question">Email Chris</a>
+          <a href="https://x.com/chris_king345" target="_blank" rel="noopener">Chris on X</a>
+        </div>
+      </details>
+    </div>
+  </div>
 </header>
 
+<main id="main">
+
 <!-- HERO -->
-<section class="hero">
-  <svg class="contours" viewBox="0 0 1440 640" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M-20 520 C 200 440, 380 560, 620 470 S 1060 380, 1460 470" stroke="#4BA3FF"/>
-    <path d="M-20 560 C 220 480, 400 600, 640 510 S 1080 420, 1460 510" stroke="#4BA3FF"/>
-    <path d="M-20 600 C 240 520, 420 640, 660 550 S 1100 460, 1460 550" stroke="#4BA3FF"/>
-    <path d="M-20 160 C 260 90, 500 200, 760 120 S 1180 60, 1460 130" stroke="#F6A63C"/>
-    <path d="M-20 200 C 280 130, 520 240, 780 160 S 1200 100, 1460 170" stroke="#F6A63C"/>
-  </svg>
+<section class="hero" id="top">
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <span class="eyebrow">Movement lab · Austin, Texas</span>
-      <h1>A physical therapist’s eye, in your phone.</h1>
-      <p class="lede">Film one set of squats or push-ups from the side. In 60 seconds you see how deep each rep goes, where your form slips as you tire, and three drills to fix it.</p>
+      <span class="eyebrow">Built by a physical therapist · Austin, Texas</span>
+      <h1>Movement intelligence, <span class="h1-accent">measured rep by rep.</span></h1>
+      <p class="lede">Film one set on your phone. Stratify tracks every rep, checks it against a physical therapist’s standards, and gives you one cue for the next set.</p>
       <div class="cta-row">
-        <a class="btn btn-primary btn-lg" href="app/review/">Start my free screen</a>
-        <a class="btn btn-ghost btn-lg" href="guide.html">Get the free movement guide</a>
+        <a class="btn btn-primary btn-lg" href="app/review/">Check my set free</a>
+        <a class="btn btn-ghost btn-lg" href="#how">See how it works</a>
       </div>
-      <p class="fine">One short disclaimer, then you’re in. Your video stays on your device.</p>
+      <p class="trust">Dr. Chris King, PT, DPT. Your video stays on your phone.</p>
     </div>
 
-    <figure class="hero-stage hero-video">
-      <video id="heroVideo" src="assets/squat-front.mp4" poster="assets/squat-front-poster.jpg" muted autoplay loop playsinline preload="metadata" aria-label="Chris doing goblet squats facing the camera, with tracked joints. His right knee caves in on one rep and both knees on the next, those legs turn amber, the cue Push both knees out over your toes appears, and the next rep reads Better."></video>
-      <figcaption class="video-caption">
-        <span><strong>Chris’s real set, analyzed by Set review.</strong> Goblet squat from the front, with the knees caving in on 2 reps on purpose.</span>
-        <a class="btn btn-primary" href="app/review/">Check my set</a>
+    <figure class="hero-media">
+      <div class="phone">
+        <video id="heroVideo" src="assets/squat-front.mp4" poster="assets/squat-front-poster.jpg" muted autoplay loop playsinline preload="metadata" aria-label="Chris doing goblet squats facing the camera with tracked joints. His right knee caves in on one rep and both knees on the next. Those legs turn amber, the cue Push both knees out over your toes appears, and the next rep reads Better."></video>
+      </div>
+      <figcaption class="hero-tag">
+        <span class="dot amber" aria-hidden="true"></span>
+        <span><strong>Chris’s real set.</strong> Rep 4, both knees in.</span>
       </figcaption>
     </figure>
   </div>
 </section>
 
+<!-- CREDENTIALS STRIP -->
+<section class="creds" aria-label="Credentials">
+  <ul class="wrap creds-list">
+    <li><strong>Doctor of Physical Therapy</strong><span>Texas State University</span></li>
+    <li><strong>B.S. Exercise Science</strong><span>The University of Texas at Austin</span></li>
+    <li><strong>Published researcher</strong><span>Exercise science</span></li>
+    <li><strong>Clinical reviewer</strong><span>Physical therapy care for health plans</span></li>
+  </ul>
+</section>
+
 <!-- HOW IT WORKS -->
 <section id="how" class="wrap section">
-  <h2>Three steps, one minute, one clear next move.</h2>
-  <div class="grid-3">
-    <div class="card step"><span class="step-n">1</span><h3>Stand your phone up</h3><p>Prop it about eight feet away and turn side-on, with your whole body in frame. No sensors, no app to download.</p></div>
-    <div class="card step"><span class="step-n">2</span><h3>Do one set</h3><p>Eight squats or push-ups. The lab counts reps and tracks depth and joint angles as you move.</p></div>
-    <div class="card step"><span class="step-n amber">3</span><h3>Get your Movement Read</h3><p>A one-screen result: your score, the pattern that showed up, and three drills to work on this week.</p></div>
-  </div>
-</section>
-
-<!-- MOVEMENT READ -->
-<section class="wrap section-tight">
-  <div class="read">
-    <div class="read-col">
-      <div class="read-head"><span class="read-title">Your Movement Read · Squat</span><span class="pill">Example numbers</span></div>
-      <div class="read-score">
-        <div class="ring">78</div>
-        <div><h3>Strong start. Depth fades after rep 5.</h3><p class="muted">8 of 8 reps · Movement Score out of 100</p></div>
-      </div>
-      <div>
-        <span class="label">Depth per rep</span>
-        <div class="bars" role="img" aria-label="Bar chart of depth per rep: reps 1 to 5 reach full depth, reps 6 to 8 fall short">
-          <i style="height:100%"></i><i style="height:100%"></i><i style="height:98%"></i><i style="height:95%"></i><i style="height:90%"></i><i class="warn" style="height:82%"></i><i class="warn" style="height:68%"></i><i class="warn" style="height:73%"></i>
-        </div>
-        <div class="bars-axis"><span>Rep 1</span><span>Rep 8</span></div>
-      </div>
-    </div>
-    <div class="read-col">
-      <div class="overlay">
-        <svg viewBox="80 160 200 230" width="200" height="230" role="img" aria-label="Your best rep in blue overlaid with your seventh rep in orange, which stops higher">
-          <line x1="100" y1="374" x2="260" y2="374" stroke="rgba(255,255,255,0.18)" stroke-width="2"/>
-          <polyline points="184,374 150,372 196,304 124,300 168,214" fill="none" stroke="#4BA3FF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-          <polyline points="150,372 186,306 136,280 170,196" fill="none" stroke="#F6A63C" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
-          <line x1="90" y1="300" x2="270" y2="300" stroke="#C9D2E1" stroke-width="1" stroke-dasharray="4 6"/>
-        </svg>
-        <div class="legend"><span class="blue">Blue: your rep 1</span><span class="amber">Orange: your rep 7</span><span class="muted">You against your own best rep.</span></div>
-      </div>
-      <div>
-        <span class="label">This week’s three drills</span>
-        <ul class="drills">
-          <li>Tempo squat: 3 seconds down, 5 reps, stop before the fade</li>
-          <li>Ankle dorsiflexion mobilization, 2 sets of 10</li>
-          <li>Single-leg glute bridge, 2 sets of 8 each side</li>
-        </ul>
-      </div>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="app/review/">Get my own Read</a>
-        <a class="btn btn-ghost" href="#work">Have Chris review my video</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- LEARN -->
-<section id="learn" class="wrap section">
   <div class="section-head">
-    <h2>Learn the three patterns the lab looks for.</h2>
-    <p class="muted big">Each one has a name, a reason it matters, and a first drill. Tap a pattern.</p>
+    <span class="eyebrow">How it works</span>
+    <h2>Movement intelligence, in four steps.</h2>
   </div>
-  <div class="grid-3" role="tablist" aria-label="Movement patterns">
-    <button class="pattern active" role="tab" aria-selected="true" data-pattern="fade"><strong>The fade</strong><span>Depth drops in the last reps of a set.</span></button>
-    <button class="pattern" role="tab" aria-selected="false" data-pattern="cave"><strong>The cave</strong><span>Knees drift inward on a squat.</span></button>
-    <button class="pattern" role="tab" aria-selected="false" data-pattern="short"><strong>The short push-up</strong><span>Elbows stop above 90 degrees.</span></button>
+  <ol class="steps">
+    <li class="step">
+      <svg class="step-icon" viewBox="0 0 32 32" aria-hidden="true"><rect x="9" y="3" width="14" height="26" rx="3"/><circle cx="16" cy="24" r="1.5"/></svg>
+      <h3><span class="step-n">1</span>Film</h3>
+      <p>Prop your phone up and do one set, from the side or the front. No sensors and no app to download.</p>
+    </li>
+    <li class="step">
+      <svg class="step-icon" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="6" r="2.5"/><path d="M16 9v9M10 13h12M16 18l-5 10M16 18l5 10"/><circle cx="10" cy="13" r="1.5"/><circle cx="22" cy="13" r="1.5"/><circle cx="11" cy="28" r="1.5"/><circle cx="21" cy="28" r="1.5"/></svg>
+      <h3><span class="step-n">2</span>Measure</h3>
+      <p>The camera tracks 33 body points on every frame, counts your reps and measures each one.</p>
+    </li>
+    <li class="step">
+      <svg class="step-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 17l7 7L27 8"/></svg>
+      <h3><span class="step-n">3</span>Judge</h3>
+      <p>Each rep is checked against rules Chris wrote as a physical therapist: depth, knee path, tempo, lean and lockout.</p>
+    </li>
+    <li class="step">
+      <svg class="step-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26h24"/><path d="M5 21l7-6 6 4 9-10"/><circle cx="27" cy="9" r="1.5"/></svg>
+      <h3><span class="step-n amber">4</span>Track</h3>
+      <p>Every set adds a data point, so you see the trend across weeks instead of a single set.</p>
+    </li>
+  </ol>
+</section>
+
+<!-- A REAL SET -->
+<section id="set" class="wrap section">
+  <div class="section-head">
+    <span class="eyebrow">A real set</span>
+    <h2>One set, read rep by rep.</h2>
+    <p class="sub">Chris filmed seven goblet squats from the front and let his knees cave on purpose. Here is what the lab caught.</p>
   </div>
-  <div class="card pattern-detail" role="tabpanel" aria-live="polite">
-    <div><span class="label amber">What it looks like</span><p id="pLooks">Your first reps reach full depth. The last few stop higher.</p></div>
-    <div><span class="label amber">Why it matters</span><p id="pWhy">Tired legs cut range first. Training the end of the set builds strength you can use when you are tired.</p></div>
-    <div><span class="label amber">First drill</span><p id="pDrill">Tempo squat: 3 seconds down, 5 reps, and stop the set before the fade starts.</p></div>
-    <div><span class="label amber">How the camera sees it</span><p id="pCamera">Depth per rep, filmed from the side.</p></div>
+
+  <div class="panel set-panel">
+    <div class="set-chart">
+      <div class="panel-head">
+        <span class="panel-title">Knee path by rep</span>
+        <span class="pill">Chris’s set, Dec 23</span>
+      </div>
+      <ol class="rep-strip" id="repStrip" aria-label="Seven reps. Reps 1 and 2 tracked well. Rep 3, right knee in. Rep 4, both knees in. Rep 5, better after the cue. Rep 6, left knee in. Rep 7 tracked well."></ol>
+      <div class="legend" aria-hidden="true">
+        <span><i class="sw ok"></i>Knees over toes</span>
+        <span><i class="sw in"></i>Knee caved in</span>
+      </div>
+      <p class="tip" id="repTip" aria-live="polite">Tap a rep to see what happened.</p>
+    </div>
+
+    <dl class="set-facts">
+      <div><dt>Lift</dt><dd>Goblet squat, front view</dd></div>
+      <div><dt>Reps counted</dt><dd>7</dd></div>
+      <div><dt>Reps flagged</dt><dd>3: right knee, both knees, left knee</dd></div>
+      <div class="cue"><dt>Cue after rep 4</dt><dd>“Push both knees out over your toes.”</dd></div>
+      <div><dt>Next rep</dt><dd>Rep 5 tracked well and read “Better.”</dd></div>
+    </dl>
   </div>
 </section>
 
-<!-- FREE GUIDE -->
-<section class="wrap section-tight">
+<!-- MOVEMENT PASSPORT -->
+<section id="passport" class="wrap section">
+  <div class="section-head">
+    <span class="eyebrow">Movement Passport · In testing</span>
+    <h2>Your progress, charted like a growth dashboard.</h2>
+    <p class="sub">Every set you film adds a data point. Passport shows what changed, when it changed, and which cue moved it.</p>
+  </div>
+
+  <div class="panel dash">
+    <p class="example-banner"><strong>Example data.</strong> This preview shows how Passport will chart progress. The numbers are made up for illustration and are not anyone’s real results.</p>
+    <div class="dash-head">
+      <div class="kpi">
+        <span class="kpi-label">Movement Score · squat</span>
+        <span class="kpi-value" id="kpiValue">82</span>
+        <span class="kpi-delta">Up 21 points in six weeks (example)</span>
+      </div>
+      <span class="pill pill-amber">Example data</span>
+    </div>
+
+    <figure class="chart chart-main">
+      <figcaption class="chart-title">Movement Score by week (1 to 6), out of 100</figcaption>
+      <div class="chart-box" id="scoreChart"></div>
+    </figure>
+
+    <div class="minis">
+      <figure class="mini">
+        <figcaption><span class="mini-name">Depth</span><span class="mini-val" id="depthVal"></span></figcaption>
+        <div class="chart-box" id="depthChart"></div>
+        <p class="mini-note">Share of reps that reached depth</p>
+      </figure>
+      <figure class="mini">
+        <figcaption><span class="mini-name">Knee path</span><span class="mini-val" id="kneeVal"></span></figcaption>
+        <div class="chart-box" id="kneeChart"></div>
+        <p class="mini-note">Reps with a knee caving in, per set. Lower is better</p>
+      </figure>
+      <figure class="mini">
+        <figcaption><span class="mini-name">Tempo</span><span class="mini-val" id="tempoVal"></span></figcaption>
+        <div class="chart-box" id="tempoChart"></div>
+        <p class="mini-note">Seconds on the way down</p>
+      </figure>
+      <figure class="mini">
+        <figcaption><span class="mini-name">Sets filmed</span><span class="mini-val" id="setsVal"></span></figcaption>
+        <div class="chart-box" id="setsChart"></div>
+        <p class="mini-note">Per week, six-week total above</p>
+      </figure>
+    </div>
+
+    <details class="numbers">
+      <summary>See the numbers</summary>
+      <div class="table-scroll"><table id="dashTable"></table></div>
+    </details>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="wrap section">
+  <div class="about panel">
+    <img class="about-photo" src="assets/chris.jpg" alt="Dr. Chris King" width="640" height="800" loading="lazy" decoding="async">
+    <div class="about-copy">
+      <span class="eyebrow">Who built this</span>
+      <h2>Dr. Chris King, PT, DPT</h2>
+      <p class="sub">I spent years treating patients and reviewing physical therapy care, then moved into data and growth analytics. Stratify puts both in one place: a clinician’s standards for every rep, and charts that show whether you’re getting better.</p>
+      <div class="contact" id="contact">
+        <span class="label">Questions? Reach Chris directly</span>
+        <div class="contact-row">
+          <a class="btn btn-ghost" href="mailto:chris.king@stratify-performance.com?subject=Stratify%20question"><svg class="x-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M3 6l9 7 9-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Email Chris</a>
+          <a class="btn btn-ghost" href="https://x.com/chris_king345" target="_blank" rel="noopener"><svg class="x-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.9-6.4L6.3 22H3.2l7.3-8.3L1 2h6.3l4.4 5.9L18.9 2zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20z"/></svg>@chris_king345</a>
+        </div>
+      </div>
+      <ul class="cred-full">
+        <li><strong>Doctor of Physical Therapy</strong>Texas State University</li>
+        <li><strong>B.S. Exercise Science</strong>The University of Texas at Austin</li>
+        <li><strong>Published researcher</strong>Exercise science</li>
+        <li><strong>Clinical work</strong>Treated patients, then reviewed physical therapy care for health plans</li>
+        <li><strong>Data</strong>Growth analytics and data visualization, the thinking behind Passport</li>
+      </ul>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="app/review/">Check my set free</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LIMITS -->
+<section class="wrap section">
+  <div class="limits">
+    <h2>What your phone can see, and what it can’t.</h2>
+    <div class="limit"><span class="label blue">The lab measures</span><p>Reps, depth, knee, hip and elbow angles, knee path, tempo, and how each one changes across a set.</p></div>
+    <div class="limit"><span class="label amber">It does not measure</span><p>Force, muscle activation, pain or injury. It does not diagnose. If a movement hurts, see a licensed clinician.</p></div>
+  </div>
+</section>
+
+<!-- GUIDE + CLOSE -->
+<section class="wrap section">
   <div class="guide-band">
     <div>
       <span class="eyebrow">Free guide</span>
       <h2>The desk-day movement reset</h2>
-      <p class="muted big">Six rules from a physical therapist for people who sit most of the day. One page, about three minutes to read, nothing to sign up for.</p>
+      <p class="sub">Six rules from a physical therapist for people who sit most of the day. One page, about three minutes to read, nothing to sign up for.</p>
     </div>
-    <a class="btn btn-primary btn-lg" href="guide.html">Read the free guide</a>
+    <a class="btn btn-ghost btn-lg" href="guide.html">Read the free guide</a>
+  </div>
+
+  <div class="closer">
+    <h2>Film one set and see your numbers.</h2>
+    <a class="btn btn-primary btn-lg" href="app/review/">Check my set free</a>
   </div>
 </section>
 
-<!-- HONEST LIMITS -->
-<section class="wrap section">
-  <div class="limits">
-    <h2>What your phone can see, and what it can’t.</h2>
-    <div><span class="label blue">The lab measures</span><p>Reps, depth, knee, hip and elbow angles from the side, knees drifting in on a squat, and how all of that changes across a set.</p></div>
-    <div><span class="label amber">It does not measure</span><p>Force, muscle activation, pain or injury. It does not diagnose. If a movement hurts, see a licensed clinician.</p></div>
-  </div>
-</section>
-
-<!-- WORK WITH CHRIS -->
-<section id="work" class="wrap section">
-  <h2>Start free. Go deeper when you want a plan.</h2>
-  <div class="grid-4">
-    <div class="card tier"><span class="tier-price">Free</span><h3>60-second screen</h3><p>Your Movement Read and three drills, on the spot.</p><a class="btn btn-ghost btn-sm" href="app/review/">Start my free screen</a></div>
-    <div class="card tier tier-main"><span class="tier-price" data-price="review"></span><h3>Movement Review</h3><p>Chris watches your video and sends you a one-page plan.</p><a class="btn btn-primary btn-sm" data-contact data-subject="Movement Review" href="#" hidden>Ask about a review</a></div>
-    <div class="card tier"><span class="tier-price" data-price="coaching"></span><h3>Executive coaching</h3><p>A training plan built around your calendar, with a new Read every two weeks.</p><a class="btn btn-ghost btn-sm" data-contact data-subject="Executive coaching" href="#" hidden>Ask about coaching</a></div>
-    <div class="card tier tier-local"><span class="tier-price amber" data-price="inperson" data-suffix="Austin only"></span><h3>In-person lab session</h3><p>Sixty minutes with Chris at your gym or office, with a full movement screen.</p><a class="btn btn-ghost btn-sm" data-contact data-subject="In-person lab session" href="#" hidden>Ask about a session</a></div>
-  </div>
-  <p class="muted" id="offerNote">Paid options open soon. Start with the free screen.</p>
-  <p class="muted" id="contactLine" hidden>Questions first? Email <a href="mailto:chris.king@stratify-performance.com">chris.king@stratify-performance.com</a>.</p>
-  <p class="muted fine">Paid options are fitness coaching and education, not physical therapy treatment.</p>
-</section>
-
-<!-- ABOUT -->
-<section class="wrap section-tight">
-  <div class="about card">
-    <div class="photo" id="aboutPhoto" aria-hidden="true">
-      <img src="assets/logo-mark.svg" alt="" width="120" height="84">
-    </div>
-    <div class="about-copy">
-      <span class="eyebrow">Built in Austin</span>
-      <h2>Dr. Chris King, PT, DPT</h2>
-      <p>B.S. in Kinesiology. Austin local and UT alum. Chris treated patients, reviewed physical therapy care, and now builds tools that put a clinician’s eye within reach of anyone with a phone.</p>
-      <a class="btn btn-primary" href="app/review/">Start my free screen</a>
-    </div>
-  </div>
-</section>
+</main>
 
 <footer class="footer">
   <div class="wrap footer-row">
     <span class="footer-brand"><img src="assets/logo-mark.svg" alt="" width="26" height="18">Made in Austin, Texas</span>
+    <span class="footer-links"><a href="mailto:chris.king@stratify-performance.com?subject=Stratify%20question">Email Chris</a><a href="https://x.com/chris_king345" target="_blank" rel="noopener">X: @chris_king345</a></span>
     <span>Educational use only. Not medical advice.</span>
+  </div>
+  <div class="wrap">
+    <p class="privacy">Privacy: your video is analyzed in your browser, on your device. It is never uploaded or stored. Visit counts are anonymous and use no cookies.</p>
   </div>
 </footer>
 
-<script src="js/home.js"></script>
+<div class="sticky-cta" id="stickyCta" aria-hidden="true">
+  <a class="btn btn-primary" href="app/review/" tabindex="-1">Check my set free</a>
+</div>
+
+<script src="js/site.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
