@@ -14,7 +14,7 @@
   ];
 
   /* Movement Passport preview. Example data, labeled on the page. */
-  var WEEKS = ['Wk 1', 'Wk 2', 'Wk 3', 'Wk 4', 'Wk 5', 'Wk 6'];
+  var WEEKS = ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6'];
   var DASH = {
     score: [61, 64, 70, 72, 77, 82],
     depth: [55, 62, 71, 75, 83, 88],
@@ -72,7 +72,7 @@
     box.innerHTML = '';
     var W = Math.max(box.clientWidth, 200);
     var H = o.height;
-    var m = { t: o.notes ? 30 : 10, r: o.endLabel ? 34 : 8, b: o.axis ? 24 : 6, l: o.yTicks ? 30 : 6 };
+    var m = { t: o.notes ? 30 : 10, r: o.endLabel ? 34 : 8, b: o.axis ? 24 : 6, l: o.yTicks ? 40 : 6 };
     var pw = W - m.l - m.r, ph = H - m.t - m.b;
     var min = o.min, max = o.max;
     function x(i) { return m.l + (values.length === 1 ? pw / 2 : i * pw / (values.length - 1)); }
@@ -84,10 +84,13 @@
       var tx = el('text', { x: m.l - 8, y: y(t) + 4, 'text-anchor': 'end' }, svg); tx.textContent = t;
     });
     if (!o.yTicks) el('line', { class: 'grid', x1: m.l, x2: W - m.r, y1: m.t + ph, y2: m.t + ph }, svg);
-    if (o.axis) WEEKS.forEach(function (w, i) {
-      if (W < 420 && i % 2 === 1 && i !== values.length - 1) return;
-      var tx = el('text', { x: x(i), y: H - 4, 'text-anchor': i === 0 ? 'start' : (i === values.length - 1 ? 'end' : 'middle') }, svg); tx.textContent = w;
-    });
+    if (o.axis) {
+      var narrow = pw / (values.length - 1) < 64;
+      WEEKS.forEach(function (w, i) {
+        var tx = el('text', { x: x(i), y: H - 4, 'text-anchor': 'middle' }, svg);
+        tx.textContent = narrow ? String(i + 1) : w;
+      });
+    }
     (o.notes || []).forEach(function (n) {
       el('line', { class: 'note-line', x1: x(n.i), x2: x(n.i), y1: m.t - 14, y2: m.t + ph }, svg);
       var tx = el('text', { class: 'note-text', x: x(n.i) + 6, y: m.t - 18 }, svg); tx.textContent = n.text;
@@ -171,7 +174,7 @@
     setText('depthVal', pct(DASH.depth[5]));
     setText('kneeVal', num(DASH.knee[5]));
     setText('tempoVal', sec(DASH.tempo[5]));
-    setText('setsVal', DASH.sets.reduce(function (a, b) { return a + b; }, 0) + ' total');
+    setText('setsVal', String(DASH.sets.reduce(function (a, b) { return a + b; }, 0)));
   }
 
   function buildTable() {

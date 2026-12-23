@@ -89,7 +89,7 @@ h3 { font-size: 19px; font-weight: 700; }
 .hero-grid { display: grid; gap: 36px; padding-top: 36px; padding-bottom: 48px; }
 .hero-copy { display: flex; flex-direction: column; gap: 18px; }
 .hero-media { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-.phone { width: min(300px, 78vw); border-radius: 34px; padding: 10px; background: #05070B; border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55), 0 0 0 6px rgba(75, 163, 255, 0.06); }
+.phone { width: min(290px, 72vw); border-radius: 34px; padding: 10px; background: #05070B; border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55), 0 0 0 6px rgba(75, 163, 255, 0.06); }
 .phone video { width: 100%; aspect-ratio: 480 / 1004; height: auto; border-radius: 26px; background: #0a0d13; object-fit: cover; }
 .hero-tag { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; }
 .hero-tag strong { color: var(--text); font-weight: 600; }
@@ -184,7 +184,7 @@ h3 { font-size: 19px; font-weight: 700; }
 
 /* About */
 .about { padding: 20px; display: grid; gap: 22px; }
-.about-photo { width: 100%; max-width: 360px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 16px; }
+.about-photo { width: 160px; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 16px; }
 .about-copy { display: flex; flex-direction: column; gap: 14px; }
 .cred-full { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .cred-full li { display: flex; flex-direction: column; gap: 2px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15px; color: var(--muted); }
@@ -264,6 +264,7 @@ h3 { font-size: 19px; font-weight: 700; }
   .dash-head { grid-column: 1 / -1; }
   .minis { grid-template-columns: 1fr 1fr; align-content: start; }
   .numbers { grid-column: 1 / -1; }
+  .about-photo { width: 100%; }
   .about { grid-template-columns: 340px 1fr; gap: 44px; padding: 36px; align-items: start; }
   .limits { grid-template-columns: 1.2fr 1fr 1fr; gap: 40px; }
   .closer { flex-direction: row; align-items: center; justify-content: space-between; padding: 56px 0 24px; }
