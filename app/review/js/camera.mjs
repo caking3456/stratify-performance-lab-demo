@@ -2,6 +2,42 @@ import {liveSquats} from './squats.mjs';
 import { liveCoach } from './live-coach.mjs';
 import { watchFraming } from './framing.mjs';
 import { createVoice } from './voice.mjs';
+// Live stick figure over the camera preview, drawn from the same sampled points
+// as the live count. The leg named by a knee cue turns amber.
+const LEFT_LEG = [[23, 25], [25, 27], [27, 31]], RIGHT_LEG = [[24, 26], [26, 28], [28, 32]];
+const BODY = [[11, 12], [11, 23], [12, 24], [23, 24], [11, 13], [13, 15], [12, 14], [14, 16]];
+function liveSkeleton(canvas, video) {
+  const g = canvas?.getContext?.('2d');
+  function clear() { if (g) g.clearRect(0, 0, canvas.width, canvas.height); if (canvas) canvas.hidden = true; }
+  function draw(points, side) {
+    if (!g) return;
+    const vw = video.videoWidth, vh = video.videoHeight, cw = video.clientWidth, ch = video.clientHeight;
+    if (!vw || !vh || !cw || !ch) return;
+    // The preview is shown with object-fit: contain, so find the picture inside the element.
+    const k = Math.min(cw / vw, ch / vh), w = vw * k, h = vh * k, x0 = (cw - w) / 2 + video.offsetLeft, y0 = (ch - h) / 2 + video.offsetTop;
+    const dpr = window.devicePixelRatio || 1;
+    if (canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(ch * dpr)) {
+      canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
+    }
+    Object.assign(canvas.style, { left: video.offsetLeft + 'px', top: video.offsetTop + 'px', width: cw + 'px', height: ch + 'px' });
+    canvas.hidden = false;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, cw, ch);
+    if (!points) return;
+    const P = (i) => points[i] && points[i][3] >= 0.5 ? [x0 - video.offsetLeft + points[i][0] * w, y0 - video.offsetTop + points[i][1] * h] : null;
+    g.lineCap = 'round';
+    const line = (pairs, color, width) => {
+      g.strokeStyle = color; g.lineWidth = width;
+      for (const [a, b] of pairs) { const p = P(a), q = P(b); if (p && q) { g.beginPath(); g.moveTo(...p); g.lineTo(...q); g.stroke(); } }
+    };
+    const blue = '#4BA3FF', amber = '#F6A63C';
+    line(BODY, blue, 4);
+    line(LEFT_LEG, side === 'left' || side === 'both' ? amber : blue, 5);
+    line(RIGHT_LEG, side === 'right' || side === 'both' ? amber : blue, 5);
+  }
+  return { draw, clear };
+}
+
 // Each preview has an owner. Close, flip and navigation invalidate pending callbacks.
 export function setupCamera($, lock, analyze, makeSampler, getCoach) {
   const voice = createVoice($, window);
@@ -16,9 +52,10 @@ export function setupCamera($, lock, analyze, makeSampler, getCoach) {
     badge.hidden = false;
     badge.textContent = 'Live estimate · 0';
     const unavailable = () => { badge.textContent = 'Count after recording'; };
-    const coach = !front() && getCoach?.();
+    const coach = getCoach?.();
+    const isFront = front();
     const cueEl = $('liveCue');
-    let cueTimer;
+    let cueTimer, cueSide = null;
     function showCue(text, kind) {
       if (!cueEl) return;
       clearTimeout(cueTimer);
@@ -29,19 +66,23 @@ export function setupCamera($, lock, analyze, makeSampler, getCoach) {
     }
     try {
       if (coach) {
-        // Side-view squat: live rep count plus one cue at a time from the tuned cue library.
+        // Squat, side or front: live rep count, a stick figure, and one cue at a time
+        // from the same checks as the review after the set.
         badge.textContent = 'Rep 0';
+        const skeleton = liveSkeleton($('liveSkeleton'), preview);
         stopLive = liveCoach(preview, makeSampler, {
           ...coach,
+          front: isFront,
+          onPose: points => skeleton.draw(points, cueSide),
           onCount: n => { badge.textContent = 'Rep ' + n; voice.say(String(n)); },
           onEvent: e => {
-            if (e.type === 'cue') { showCue(e.cue, 'cue'); voice.say(e.cue); }
-            else if (e.type === 'better') { showCue('Better', 'better'); voice.say('Better.'); }
+            if (e.type === 'cue') { showCue(e.cue, 'cue'); voice.say(e.cue); cueSide = e.side || null; }
+            else if (e.type === 'better') { showCue('Better', 'better'); voice.say('Better.'); cueSide = null; }
           },
           unavailable,
         });
         const prevStop = stopLive;
-        stopLive = () => { prevStop(); clearTimeout(cueTimer); if (cueEl) cueEl.hidden = true; };
+        stopLive = () => { prevStop(); clearTimeout(cueTimer); if (cueEl) cueEl.hidden = true; skeleton.clear(); };
       } else {
         stopLive = liveSquats(preview, makeSampler, front(), n => {
           badge.textContent = 'Live estimate · ' + n;
