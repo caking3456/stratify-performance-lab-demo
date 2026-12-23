@@ -57,7 +57,8 @@ img, video, svg { display: block; max-width: 100%; }
 .nav-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 64px; }
 .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; color: var(--text); font-weight: 800; font-size: 17px; letter-spacing: -0.01em; white-space: nowrap; }
 .brand .wordmark { height: 28px; width: auto; }
-.footer-brand .wordmark-sm { height: 22px; width: auto; }
+
+.footer-brand .lockup { height: 80px; width: auto; }
 .brand-sub { font-weight: 500; color: var(--muted); display: none; }
 .nav-links { display: none; }
 .nav-actions { display: flex; align-items: center; gap: 8px; }
@@ -218,7 +219,7 @@ h3 { font-size: 19px; font-weight: 700; }
 /* Footer */
 .footer { border-top: 1px solid var(--line); margin-top: 48px; padding: 24px 0 110px; font-size: 14px; color: var(--muted); }
 .footer-row { display: flex; flex-direction: column; gap: 10px; }
-.footer-brand { display: inline-flex; gap: 10px; align-items: center; }
+.footer-brand { display: inline-flex; flex-direction: column; gap: 8px; align-items: flex-start; }
 
 /* Sticky phone button */
 .sticky-cta { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; padding: 10px var(--pad) calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(to top, rgba(10, 13, 19, 0.98) 60%, rgba(10, 13, 19, 0)); transform: translateY(110%); transition: transform 0.2s ease; }
