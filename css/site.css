@@ -195,6 +195,15 @@ h3 { font-size: 19px; font-weight: 700; }
 .cred-full li { display: flex; flex-direction: column; gap: 2px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15px; color: var(--muted); }
 .cred-full strong { color: var(--text); font-weight: 700; }
 
+/* Contact */
+.contact { padding-top: 2px; }
+.contact-row { display: flex; flex-direction: column; gap: 10px; }
+.contact-row .btn { width: 100%; gap: 10px; }
+.x-icon { width: 18px; height: 18px; fill: currentColor; flex-shrink: 0; }
+.footer-links { display: flex; gap: 18px; flex-wrap: wrap; }
+.footer-links a { color: var(--soft); text-decoration: none; }
+.footer-links a:hover { color: var(--text); }
+
 /* Limits */
 .limits { border-top: 1px solid var(--line); padding-top: 40px; display: grid; gap: 24px; }
 .limit p { font-size: 16px; line-height: 1.65; color: var(--soft); }
@@ -237,6 +246,8 @@ h3 { font-size: 19px; font-weight: 700; }
   .brand-sub { display: inline; }
   .cta-row { flex-direction: row; flex-wrap: wrap; }
   .cta-row .btn { width: auto; }
+  .contact-row { flex-direction: row; flex-wrap: wrap; }
+  .contact-row .btn { width: auto; }
   .steps { grid-template-columns: 1fr 1fr; }
   .minis { grid-template-columns: repeat(4, 1fr); }
   .set-panel, .dash, .about { padding: 28px; }
