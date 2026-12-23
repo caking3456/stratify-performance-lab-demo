@@ -73,9 +73,10 @@ img, video, svg { display: block; max-width: 100%; }
 
 /* Type */
 .eyebrow { font-size: 14px; font-weight: 600; color: var(--amber); letter-spacing: 0.02em; }
-h1 { font-size: clamp(44px, 12vw, 84px); line-height: 0.98; font-weight: 900; letter-spacing: -0.035em; }
+h1 { font-size: clamp(40px, 10.5vw, 64px); line-height: 0.98; font-weight: 900; letter-spacing: -0.035em; }
 h2 { font-size: clamp(28px, 7.4vw, 46px); line-height: 1.08; font-weight: 800; letter-spacing: -0.02em; max-width: 760px; }
 h3 { font-size: 19px; font-weight: 700; }
+.h1-accent { display: block; color: var(--blue-soft); }
 .lede { font-size: 18px; line-height: 1.55; color: var(--soft); max-width: 540px; }
 .sub { font-size: 17px; line-height: 1.55; color: var(--soft); max-width: 640px; }
 .trust { font-size: 14px; color: var(--muted); }
