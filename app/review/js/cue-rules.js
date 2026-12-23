@@ -359,6 +359,12 @@
             // normal reps read 1.24-1.44, reps with the knees caving in on purpose 0.74-1.00.
             metric: 'kneeRatio', op: 'lt', trigger: 1.1, unit: 'x', scope: 'rep',
             cue: 'Push your knees out over your toes.',
+            // Which knee came in, from each knee's position against its own foot (Chris, Dec 23).
+            cueBySide: {
+              left: 'Push your left knee out over your toes.',
+              right: 'Push your right knee out over your toes.',
+              both: 'Push both knees out over your toes.',
+            },
             next: 'Knees over your toes from the bottom all the way up.',
             why: 'On {count} of {n} reps your knees came closer together than your feet near the bottom.',
           },

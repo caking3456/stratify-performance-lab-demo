@@ -4,6 +4,7 @@
  * Reps come from the same counter as the live count. For each rep the frames
  * near the bottom are checked for:
  *   - knee tracking: knee width over ankle width (knees caving in), facing the camera only,
+ *     and which knee came in (a selfie video saved mirrored would swap the sides),
  *   - balance: hip midpoint offset from the feet midpoint (shift to one side),
  *   - lowering speed: same trigger as the side view.
  * One cue per set, lowest tier first, using the same flagging rule as the
@@ -27,10 +28,15 @@ function frameInfo(lm) {
     // Facing the camera, the lifter's left shoulder shows on the right of the image.
     facing: x(11) > x(12),
     kneeRatio: Math.abs(x(25) - x(26)) / ank,
+    // How far each knee sits toward the middle from its own ankle, as a share of stance width.
+    // Below 0 the knee is outside the foot line. Landmarks are the lifter's own left and right.
+    leftIn: inward(x(25), x(27), (x(27) + x(28)) / 2) / ank,
+    rightIn: inward(x(26), x(28), (x(27) + x(28)) / 2) / ank,
     shift: Math.abs((x(23) + x(24)) / 2 - (x(27) + x(28)) / 2) / ank,
   };
 }
 
+const inward = (knee, ankle, mid) => ((ankle - mid) - (knee - mid)) * Math.sign(ankle - mid);
 const quantile = (a, q) => { const s = [...a].sort((p, r) => p - r); return s[Math.min(s.length - 1, Math.floor(q * s.length))]; };
 const median = (a) => quantile(a, 0.5);
 const fails = (rule, value) => Number.isFinite(value) && (rule.op === 'lt' ? value < rule.trigger : value > rule.trigger);
@@ -54,9 +60,18 @@ export function frontAnalyze(pose, cfg) {
       kneeRatio: null,
       shift: clear ? median(info.map((i) => i.shift)) : null,
     };
-    if (rep.facing) rep.kneeRatio = quantile(info.map((i) => i.kneeRatio), 0.2);
+    if (rep.facing) {
+      rep.kneeRatio = quantile(info.map((i) => i.kneeRatio), 0.2);
+      rep.leftIn = quantile(info.map((i) => i.leftIn), 0.8);
+      rep.rightIn = quantile(info.map((i) => i.rightIn), 0.8);
+    }
     rep.eccTime = rep.ecc;
     rep.checks = rules.map((rule) => ({ id: rule.id, status: !clear || !Number.isFinite(rep[rule.metric]) ? 'skip' : fails(rule, rep[rule.metric]) ? 'fault' : 'ok' }));
+    const knee = rep.checks.find((c) => c.id === 'front.kneesIn');
+    if (knee && knee.status === 'fault') {
+      const l = rep.leftIn > 0, r = rep.rightIn > 0;
+      rep.caveSide = l && r ? 'both' : l ? 'left' : r ? 'right' : rep.leftIn > rep.rightIn ? 'left' : 'right';
+    }
     return rep;
   });
   const good = reps.filter((r) => !r.leftOut);
@@ -71,6 +86,14 @@ export function frontAnalyze(pose, cfg) {
     .sort((a, b) => a.rule.tier - b.rule.tier);
   if (!flagged.length) return { ...base, verdict: 'clean', cue: cfg.front.squat.clean, next: cfg.front.squat.cleanNext, faultId: null };
   const { rule, hits } = flagged[0];
-  return { ...base, verdict: 'cue', cue: rule.cue, next: rule.next, faultId: rule.id,
+  let cue = rule.cue, side = null;
+  if (rule.id === 'front.kneesIn' && rule.cueBySide) {
+    // Name the knee that caved on more of the flagged reps; a tie names both.
+    const caved = good.filter((r) => r.caveSide);
+    const left = caved.filter((r) => r.caveSide !== 'right').length, right = caved.filter((r) => r.caveSide !== 'left').length;
+    side = left > right ? 'left' : right > left ? 'right' : 'both';
+    cue = rule.cueBySide[side];
+  }
+  return { ...base, verdict: 'cue', cue, side, next: rule.next, faultId: rule.id,
     why: rule.why.replace('{count}', hits).replace('{n}', good.length).replace('{trigger}', rule.trigger) };
 }

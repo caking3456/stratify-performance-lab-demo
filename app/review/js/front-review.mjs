@@ -3,7 +3,8 @@ import {createPassportRecord} from './passport-store.mjs';
 import {saveCloudAssessment} from './passport-cloud.mjs';
 import {frontAnalyze} from './front-checks.mjs';
 
-const kneeText = r => r.leftOut ? 'Unclear' : !r.facing ? 'Facing away' : r.checks.find(c=>c.id==='front.kneesIn').status==='fault' ? 'Caved in' : 'Over feet';
+const SIDE = {left:'Left caved in', right:'Right caved in', both:'Both caved in'};
+const kneeText = r => r.leftOut ? 'Unclear' : !r.facing ? 'Facing away' : r.caveSide ? SIDE[r.caveSide] : 'Over feet';
 const balanceText = r => r.leftOut ? 'Unclear' : r.checks.find(c=>c.id==='front.shift').status==='fault' ? 'Shifted' : 'Even';
 
 export function setupFront($, getCfg, next) {
