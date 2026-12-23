@@ -576,7 +576,9 @@ $('sampleBtn').addEventListener('click', () => {
   toast('Sample sets loaded. These are drawn figures, not a real lifter.');
 });
 
-const guideVoice = setupCamera($, lockSetup, analyzeVideo, previewSampler);
+// Live squat cues use the same engine and tuned cue library as the after-set review.
+const guideVoice = setupCamera($, lockSetup, analyzeVideo, previewSampler,
+  () => (state.lift === 'squat' ? { A, cfg: cfg(), variant: state.variant } : null));
 
 $('hurtToggle').addEventListener('change', renderCue);
 

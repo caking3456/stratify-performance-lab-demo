@@ -37,13 +37,23 @@ export function createVoice($, host) {
   }
   const available = !!(engine?.speak && engine?.cancel && Utterance);
   $('voiceOptions').hidden = !available;
-  toggle.checked = false;
+  // Spoken cues are on by default; turning them off (visual cues only) is remembered on this device.
+  const KEY = 'stratify.voice';
+  let saved = null;
+  try { saved = host.localStorage?.getItem(KEY); } catch {}
+  toggle.checked = available && saved !== 'off';
+  const onHint = 'On: spoken rep count and cues. Turn off for visual cues only.';
+  if (toggle.checked) {
+    $('voiceHint').textContent = onHint;
+    if ($('delayStart')) $('delayStart').checked = true;
+  }
   toggle.onchange = () => {
+    try { host.localStorage?.setItem(KEY, toggle.checked ? 'on' : 'off'); } catch {}
     stop();
     $('voiceStatus').textContent = '';
     $('voiceHint').textContent = toggle.checked
-      ? 'Voice on. The in-app camera will count down and tell you when to begin.'
-      : 'Optional for in-app recording. No microphone needed.';
+      ? onHint
+      : 'Off: visual cues only. Rep count and cues show large on screen.';
     if (toggle.checked) {
       $('delayStart').checked = true;
       say('Voice on. You’ll hear a countdown, then a cue to begin.');
