@@ -227,6 +227,7 @@
         <video id="cameraPreview" playsinline muted autoplay hidden></video>
         <strong id="countNumber" hidden></strong>
         <strong id="liveCount" hidden></strong>
+        <canvas id="liveSkeleton" aria-hidden="true" hidden></canvas>
         <strong id="liveCue" role="status" aria-live="assertive" hidden></strong>
         <strong id="startCue" hidden></strong>
       </div>
@@ -258,7 +259,10 @@
         <p class="rv-note" id="frontCueWhy"></p>
       </div>
       <p class="rv-note">From the front the app checks knee tracking, side-to-side balance and lowering speed. Depth and back angle need a side view.</p>
-      <video id="frontVideo" playsinline muted controls></video>
+      <div class="rv-stage" id="frontStage">
+        <video id="frontVideo" playsinline muted controls></video>
+        <canvas id="frontOverlay" aria-hidden="true"></canvas>
+      </div>
       <table class="rv-table" id="frontTable"></table>
       <label class="rv-hurt" data-passport-ui><input type="checkbox" id="frontConfirm"> I faced the camera throughout and the rep count matches.</label>
       <label class="rv-hurt" data-passport-ui><input type="checkbox" id="frontPain"> This set hurt</label>

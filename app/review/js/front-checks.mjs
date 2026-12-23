@@ -53,7 +53,7 @@ export function frontAnalyze(pose, cfg) {
     const info = near.map((f) => frameInfo(f.lm)).filter(Boolean);
     const clear = near.length > 0 && info.length / near.length >= 0.6;
     const rep = {
-      n: r.n, ecc: r.down, conc: r.up, key: r.down + r.up, leftOut: !clear,
+      n: r.n, ecc: r.down, conc: r.up, key: r.down + r.up, leftOut: !clear, start: r.end - r.up - r.down, end: r.end,
       // Knee tracking is checked facing the camera only: from behind, knee width read
       // about 20% narrower on the same lifter and form, too close to the trigger.
       facing: clear && info.filter((i) => i.facing).length > info.length / 2,
