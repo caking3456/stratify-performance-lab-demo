@@ -218,8 +218,8 @@ const frontReview = setupFront($, () => cfg(), (angle, variant) => {
   retryClip = null;
   guideStep(true, true);
 });
-// Front-view checks: on staging (where Passport is on) and in coach mode; off on the public demo until tuned.
-const frontBeta = document.documentElement.dataset.coach === 'on' || document.documentElement.dataset.passport === 'on';
+// Front-view checks are open to everyone (Chris, Dec 23).
+const frontBeta = true;
 const isFront = () => frontBeta && state.lift === 'squat' && ['bodyweight','goblet'].includes(state.variant) && $('angleSelect').value === 'front';
 function syncView() {
   $('viewField').hidden = !frontBeta || state.lift !== 'squat' || !['bodyweight','goblet'].includes(state.variant);
