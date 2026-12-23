@@ -48,27 +48,13 @@
       <p class="fine">One short disclaimer, then you’re in. Your video stays on your device.</p>
     </div>
 
-    <div class="hero-stage">
-      <svg viewBox="40 80 300 320" class="squat" role="img" aria-label="A stick figure squatting, with its depth checked against a parallel line">
-        <line x1="70" y1="300" x2="300" y2="300" stroke="#F6A63C" stroke-width="1.5" stroke-dasharray="5 6"/>
-        <text x="250" y="292" fill="#F6A63C" font-size="12">Parallel</text>
-        <line x1="100" y1="374" x2="260" y2="374" stroke="rgba(255,255,255,0.18)" stroke-width="2"/>
-        <line x1="150" y1="372" x2="184" y2="374" stroke="#EEF2F8" stroke-width="7" stroke-linecap="round"/>
-        <line x1="150" y1="372" x2="154" y2="300" stroke="#EEF2F8" stroke-width="7" stroke-linecap="round"><animate attributeName="x2" values="154;196;196;154" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/><animate attributeName="y2" values="300;304;304;300" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/></line>
-        <line x1="154" y1="300" x2="150" y2="226" stroke="#4BA3FF" stroke-width="8" stroke-linecap="round"><animate attributeName="x1" values="154;196;196;154" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/><animate attributeName="y1" values="300;304;304;300" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/><animate attributeName="x2" values="150;124;124;150" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/><animate attributeName="y2" values="226;300;300;226" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/></line>
-        <line x1="150" y1="226" x2="156" y2="136" stroke="#EEF2F8" stroke-width="8" stroke-linecap="round"><animate attributeName="x1" values="150;124;124;150" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/><animate attributeName="y1" values="226;300;300;226" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/><animate attributeName="x2" values="156;168;168;156" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/><animate attributeName="y2" values="136;214;214;136" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/></line>
-        <line x1="156" y1="136" x2="206" y2="170" stroke="#EEF2F8" stroke-width="6" stroke-linecap="round"><animate attributeName="x1" values="156;168;168;156" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/><animate attributeName="y1" values="136;214;214;136" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/><animate attributeName="x2" values="206;236;236;206" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/><animate attributeName="y2" values="170;232;232;170" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/></line>
-        <circle cx="160" cy="110" r="16" fill="#EEF2F8"><animate attributeName="cx" values="160;180;180;160" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/><animate attributeName="cy" values="110;190;190;110" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/></circle>
-        <circle cx="154" cy="300" r="7" fill="#F6A63C"><animate attributeName="cx" values="154;196;196;154" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/><animate attributeName="cy" values="300;304;304;300" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/></circle>
-        <circle cx="150" cy="226" r="7" fill="#4BA3FF"><animate attributeName="cx" values="150;124;124;150" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/><animate attributeName="cy" values="226;300;300;226" keyTimes="0;0.45;0.6;1" dur="3.2s" repeatCount="indefinite"/></circle>
-      </svg>
-      <div class="chips-tl">
-        <span class="chip">Rep <strong>6</strong> of 8</span>
-        <span class="chip chip-amber">Knee 88°</span>
-      </div>
-      <span class="chip chip-blue chip-br">Depth: past parallel</span>
-      <span class="stage-tag">Demo animation</span>
-    </div>
+    <figure class="hero-stage hero-video">
+      <video id="heroVideo" src="assets/squat-front.mp4" poster="assets/squat-front-poster.jpg" muted autoplay loop playsinline preload="metadata" aria-label="Chris doing goblet squats facing the camera, with tracked joints. His right knee caves in on one rep and both knees on the next, those legs turn amber, the cue Push both knees out over your toes appears, and the next rep reads Better."></video>
+      <figcaption class="video-caption">
+        <span><strong>Chris’s real set, analyzed by Set review.</strong> Goblet squat from the front, with the knees caving in on 2 reps on purpose.</span>
+        <a class="btn btn-primary" href="app/review/">Check my set</a>
+      </figcaption>
+    </figure>
   </div>
 </section>
 
