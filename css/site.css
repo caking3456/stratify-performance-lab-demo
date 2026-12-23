@@ -81,6 +81,10 @@ h3 { font-size: 19px; font-weight: 700; }
 .sub { font-size: 17px; line-height: 1.55; color: var(--soft); max-width: 640px; }
 .trust { font-size: 14px; color: var(--muted); }
 .label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+.example-banner { grid-column: 1 / -1; font-size: 14px; line-height: 1.45; color: var(--text); background: rgba(246, 166, 60, 0.1); border: 1px solid rgba(246, 166, 60, 0.45); border-radius: 12px; padding: 10px 14px; }
+.example-banner strong { color: var(--amber); }
+.pill.pill-amber { color: var(--amber); border-color: rgba(246, 166, 60, 0.55); font-weight: 700; font-size: 13px; }
+.privacy { font-size: 13px; color: var(--muted); margin-top: 14px; max-width: 720px; }
 .pill { font-size: 12px; color: var(--muted); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
 
 /* Hero */
