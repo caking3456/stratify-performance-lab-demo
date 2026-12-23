@@ -54,3 +54,44 @@ function run(pose, mapLm = (lm) => lm) {
   assert.equal(events.filter((e) => e.type === 'cue').length, 0);
   console.log('Clean set: no cue: passed.');
 }
+
+// Front view, live: the knee cue waits for 2 reps in a row, names the knee, then "Better".
+{
+  const { createFrontCueTracker } = await import('../app/review/js/live-coach.mjs');
+  function frontFrame(depth, only) {
+    const lm = Array.from({ length: 33 }, () => [0.5, 0.3, 0, 1]);
+    const put = (i, x, y) => { lm[i] = [x, y, 0, 1]; };
+    const wide = 0.04 * depth, cave = only ? (0.04 - 0.16) * depth : wide;
+    // Facing the camera: the lifter's left side (odd landmarks) shows on the right of the image.
+    put(11, 0.58, 0.35 + depth * 0.2); put(12, 0.42, 0.35 + depth * 0.2);
+    put(23, 0.56, 0.46 + depth * 0.22); put(24, 0.44, 0.46 + depth * 0.22);
+    put(25, 0.56 + (only === 'left' ? cave : wide), 0.69); put(26, 0.44 - (only === 'right' ? cave : wide), 0.69);
+    put(27, 0.56, 0.9); put(28, 0.44, 0.9);
+    return lm;
+  }
+  const plan = [null, 'right', 'right', null];
+  const tr = createFrontCueTracker(cfg);
+  const count = squatCounter(true);
+  const events = []; let t = 0, until = -1, counts = 0;
+  const push = (d, only) => {
+    const lm = frontFrame(d, only);
+    tr.add(t, lm);
+    if (count(lm, t)) { counts++; until = t + 1.5; }
+    if (t <= until) events.push(...tr.afterRep());
+    t += 1 / 15;
+  };
+  for (let i = 0; i < 30; i++) push(0);
+  for (const only of plan) {
+    for (let i = 0; i < 22; i++) push(i / 22, only);
+    for (let i = 0; i < 3; i++) push(1, only);
+    for (let i = 0; i < 12; i++) push(1 - i / 12, only);
+    for (let i = 0; i < 8; i++) push(0);
+  }
+  assert.equal(counts, 4);
+  const cue = events.find((e) => e.type === 'cue');
+  assert.equal(cue.rep, 3);
+  assert.equal(cue.cue, 'Push your right knee out over your toes.');
+  assert.equal(cue.side, 'right');
+  assert.deepEqual(events.filter((e) => e.type === 'better').map((e) => e.rep), [4]);
+  console.log('Front view live: knee cue on the 2nd caved rep, names the knee, then "Better": passed.');
+}
