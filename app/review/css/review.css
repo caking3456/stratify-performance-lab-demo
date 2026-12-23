@@ -202,3 +202,8 @@ a.nav-item, button.nav-item { text-decoration: none; background: none; border-to
 /* Clients see the rep count and timing; scores and per-rep checks are coach tools. */
 html[data-coach="off"] #repTable th:nth-child(6), html[data-coach="off"] #repTable td:nth-child(6) { display: none; }
 html[data-coach="off"] #repChecks { display: none; }
+
+/* Live cues: readable from 6-8 feet away. */
+#liveCount { font-size: clamp(28px, 8vw, 48px); font-weight: 800; }
+#liveCue { position:absolute; left:4%; right:4%; bottom:6%; padding:12px 16px; border-radius:14px; background:#091829ee; color:#fff; font-size:clamp(32px,10vw,72px); font-weight:800; line-height:1.15; text-align:center; text-shadow:0 1px 8px #000; pointer-events:none; }
+#liveCue[data-kind="better"] { color:#5ef0c4; }
