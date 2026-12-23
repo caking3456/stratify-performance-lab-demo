@@ -422,7 +422,7 @@
     if (tuning.tracking) Object.assign(cfg.tracking, tuning.tracking);
     if (tuning.flagging) Object.assign(cfg.flagging, tuning.flagging);
     if (tuning.timing) cfg.timing = Object.assign({}, cfg.timing, tuning.timing);
-    for (const lift of Object.values(cfg.lifts)) for (const r of lift.rules) {
+    for (const lift of Object.values(cfg.lifts).concat(Object.values(cfg.front || {}))) for (const r of lift.rules) {
       const o = tuning.rules && tuning.rules[r.id];
       if (o && Number.isFinite(o.trigger)) r.trigger = o.trigger;
       if (o && typeof o.off === 'boolean') r.off = o.off;

@@ -37,7 +37,7 @@ export function createPassportRecord(set, options = {}) {
   const keyValues = usable.map((rep) => rep.key).filter(Number.isFinite);
   const sourceMode = set.videoUrl ? 'video_analysis' : 'pose_import';
   const keyCol = result.keyCol || {};
-  const cueText = result.type === 'cue' || result.type === 'clean' ? result.cue : null;
+  const cueText = result.type === 'cue' || result.type === 'clean' || front ? result.cue || null : null;
 
   return {
     schemaVersion: 1,
