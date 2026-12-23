@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<script>/* Movement Passport is in private testing: on for the staging preview and local copies only. */document.documentElement.dataset.passport=/^(localhost|127\.0\.0\.1)$|\.vercel\.app$/.test(location.hostname)?"on":"off";/* Coach tools show after one visit with ?coach=1 on this device. */try{if(new URLSearchParams(location.search).has("coach"))localStorage.setItem("stratify.coach","1");document.documentElement.dataset.coach=localStorage.getItem("stratify.coach")==="1"?"on":"off";}catch(e){document.documentElement.dataset.coach="off";}</script>
+<script>/* Movement Passport is in private testing: on for the staging preview and local copies only. */document.documentElement.dataset.passport=/^(localhost|127\.0\.0\.1)$|^stratify-performance-l.*\.vercel\.app$/.test(location.hostname)?"on":"off";/* Coach tools show after one visit with ?coach=1 on this device. */try{if(new URLSearchParams(location.search).has("coach"))localStorage.setItem("stratify.coach","1");document.documentElement.dataset.coach=localStorage.getItem("stratify.coach")==="1"?"on":"off";}catch(e){document.documentElement.dataset.coach="off";}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0A0D13">
 <title>Set review · Stratify Performance Lab</title>
