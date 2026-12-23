@@ -9,7 +9,7 @@ const RULES = require('../app/review/js/cue-rules.js');
 const cfg = A.mergeRules(RULES, {});
 
 // depth 0 = standing, 1 = bottom. kneeIn: how far each knee moves toward the middle at the bottom.
-function frame(depth, { kneeIn = 0, shift = 0, facing = true } = {}) {
+function frame(depth, { kneeIn = 0, shift = 0, facing = true, only } = {}) {
   const lm = Array.from({ length: 33 }, () => [0.5, 0.3, 0, 1]);
   const side = (left, right, y) => { const [l, r] = facing ? [left, right] : [right, left]; return [[l, y], [r, y]]; };
   const out = 0.04 * depth - kneeIn * depth, s = shift * depth * 0.12;
@@ -17,7 +17,8 @@ function frame(depth, { kneeIn = 0, shift = 0, facing = true } = {}) {
   // Facing the camera, the lifter's left side (odd landmarks) shows on the right of the image.
   side(0.58 + s, 0.42 + s, 0.35 + depth * 0.2).forEach((p, k) => put(11 + k, p));
   side(0.56 + s, 0.44 + s, 0.46 + depth * 0.22).forEach((p, k) => put(23 + k, p));
-  side(0.56 + out, 0.44 - out, 0.69).forEach((p, k) => put(25 + k, p));
+  const wide = 0.04 * depth, outL = only === 'right' ? wide : out, outR = only === 'left' ? wide : out;
+  side(0.56 + outL, 0.44 - outR, 0.69).forEach((p, k) => put(25 + k, p));
   side(0.56, 0.44, 0.9).forEach((p, k) => put(27 + k, p));
   return lm;
 }
@@ -49,7 +50,16 @@ console.log('Fast lowering from the front gets the tempo cue: passed.');
 r = frontAnalyze(set(0.4, { kneeIn: 0.08 }), cfg);
 assert.equal(r.faultId, 'front.kneesIn', 'knees outrank tempo');
 assert.match(r.why, /4 of 4 reps/);
+assert.equal(r.cue, 'Push both knees out over your toes.');
 console.log('Knees caving in gets the knee cue, ahead of tempo: passed.');
+
+for (const only of ['left', 'right']) {
+  r = frontAnalyze(set(1.5, { kneeIn: 0.16, only }), cfg);
+  assert.equal(r.faultId, 'front.kneesIn');
+  assert.ok(r.reps.every((x) => x.caveSide === only), only);
+  assert.equal(r.cue, `Push your ${only} knee out over your toes.`);
+}
+console.log('One knee caving in names that knee: passed.');
 
 r = frontAnalyze(set(1.5, { shift: 2 }), cfg);
 assert.equal(r.faultId, 'front.shift');
