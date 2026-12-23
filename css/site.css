@@ -56,7 +56,8 @@ img, video, svg { display: block; max-width: 100%; }
 .nav { position: sticky; top: 0; z-index: 30; background: rgba(10, 13, 19, 0.88); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .nav-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 64px; }
 .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; color: var(--text); font-weight: 800; font-size: 17px; letter-spacing: -0.01em; white-space: nowrap; }
-.brand img { width: 34px; height: auto; }
+.brand .wordmark { height: 28px; width: auto; }
+.footer-brand .wordmark-sm { height: 22px; width: auto; }
 .brand-sub { font-weight: 500; color: var(--muted); display: none; }
 .nav-links { display: none; }
 .nav-actions { display: flex; align-items: center; gap: 8px; }
@@ -243,7 +244,7 @@ h3 { font-size: 19px; font-weight: 700; }
 /* Tablet */
 @media (min-width: 640px) {
   :root { --pad: 32px; }
-  .brand-sub { display: inline; }
+  .brand .wordmark { height: 32px; }
   .cta-row { flex-direction: row; flex-wrap: wrap; }
   .cta-row .btn { width: auto; }
   .contact-row { flex-direction: row; flex-wrap: wrap; }
@@ -259,6 +260,7 @@ h3 { font-size: 19px; font-weight: 700; }
 
 /* Laptop */
 @media (min-width: 960px) {
+  .brand .wordmark { height: 36px; }
   .nav-links { display: flex; gap: 26px; font-size: 15px; }
   .nav-links a { color: var(--soft); text-decoration: none; }
   .nav-links a:hover { color: var(--text); }
