@@ -90,6 +90,8 @@
 
     // Bones.
     for (const [a, b] of BONES) {
+      // From the front the ear-to-shoulder line reads as a stray line by the face (Chris, Dec 28).
+      if (ctx.frontClip && a === 'ear') continue;
       const key = a + '-' + b;
       const status = st[key];
       g.strokeStyle = status === 'fault' ? COLOR.fault : status === 'near' ? COLOR.near : (ctx.repOf[i] >= 0 ? COLOR.ok : COLOR.base);
