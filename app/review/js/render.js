@@ -98,6 +98,20 @@
       const pa = P(a), pb = P(b);
       g.beginPath(); g.moveTo(pa.x, pa.y); g.lineTo(pb.x, pb.y); g.stroke();
     }
+    // From the front or back, draw the far side as well, joined across the
+    // shoulders and hips (Chris, Dec 28: front view showed one side only).
+    if (ctx.frontClip && ctx.pDraw2) {
+      const Q = (nm) => { const pt = ctx.pDraw2[nm][i]; return { x: pt.x * sx, y: pt.y * sy }; };
+      const seen2 = (nm) => !ctx.vis2 || ctx.vis2[nm][i] >= 0.5;
+      g.strokeStyle = ctx.repOf[i] >= 0 ? COLOR.ok : COLOR.base; g.lineWidth = lw;
+      const segs = BONES.filter(([a, b]) => a !== 'ear' && seen2(a) && seen2(b)).map(([a, b]) => [Q(a), Q(b)]);
+      for (const nm of ['sh', 'hip']) if (seen(nm) && seen2(nm)) segs.push([P(nm), Q(nm)]);
+      for (const [pa, pb] of segs) { g.beginPath(); g.moveTo(pa.x, pa.y); g.lineTo(pb.x, pb.y); g.stroke(); }
+      for (const nm of ['sh', 'el', 'wr', 'hip', 'knee', 'ank', 'heel', 'toe']) {
+        if (!seen2(nm)) continue;
+        const pt = Q(nm); g.fillStyle = COLOR.text; g.beginPath(); g.arc(pt.x, pt.y, lw * 0.75, 0, Math.PI * 2); g.fill();
+      }
+    }
     // Joints.
     for (const nm of ['sh', 'el', 'wr', 'hip', 'knee', 'ank', 'heel', 'toe']) {
       if (!seen(nm)) continue;
