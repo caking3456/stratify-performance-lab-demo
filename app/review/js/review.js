@@ -459,7 +459,7 @@ function renderReps() {
   const head = `<tr><th>Rep</th><th>${ecc ? 'Down' : 'Up'}</th><th>${ecc ? 'Up' : 'Down'}</th><th>Hold</th><th>${esc(r.keyCol.label)}</th><th>Score</th></tr>`;
   const rows = r.reps.map((rep, k) => {
     const first = ecc ? rep.ecc : rep.conc, second = ecc ? rep.conc : rep.ecc;
-    return `<tr data-k="${k}" class="${k === state.selRep ? 'on' : ''}"><td>${rep.n}</td><td>${first.toFixed(1)} s</td><td>${second.toFixed(1)} s</td><td>${rep.hold.toFixed(1)} s</td><td>${esc(rep.keyText)}</td><td class="${statusClass(rep.score)}">${rep.offView ? 'Not side view' : rep.score == null ? '—' : rep.score}</td></tr>`;
+    return `<tr data-k="${k}" class="${k === state.selRep ? 'on' : ''}"><td>${rep.n}</td><td>${A.fmt(first, 's')}</td><td>${A.fmt(second, 's')}</td><td>${A.fmt(rep.hold, 's')}</td><td>${esc(rep.keyText)}</td><td class="${statusClass(rep.score)}">${rep.offView ? 'Not side view' : rep.score == null ? '—' : rep.score}</td></tr>`;
   }).join('');
   $('repTable').innerHTML = r.reps.length ? head + rows : '<tr><td>No full reps found in this video.</td></tr>';
   $('repTable').querySelectorAll('tr[data-k]').forEach((tr) => tr.addEventListener('click', () => selectRep(+tr.dataset.k)));
