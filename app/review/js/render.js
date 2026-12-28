@@ -61,7 +61,10 @@
     opts = opts || {};
     if (!ctx || i < 0 || i >= ctx.N) return;
     const sx = w / ctx.W, sy = h / ctx.H, s = Math.min(sx, sy);
-    const P = (nm, k) => { const pt = ctx.p[nm][k == null ? i : k]; return { x: pt.x * sx, y: pt.y * sy }; };
+    const pts = ctx.pDraw || ctx.p;
+    const P = (nm, k) => { const pt = pts[nm][k == null ? i : k]; return { x: pt.x * sx, y: pt.y * sy }; };
+    // Hide a point the tracker can barely see, such as a foot out of frame.
+    const seen = (nm) => !ctx.vis || !ctx.vis[nm] || ctx.vis[nm][i] >= 0.5;
     const lw = Math.max(2, 5 * s * (ctx.H / 1000));
     const fs = Math.max(11, Math.round(h / 38));
     const st = boneStatus(ctx, result, rules, i);
@@ -87,15 +90,33 @@
 
     // Bones.
     for (const [a, b] of BONES) {
+      // From the front the ear-to-shoulder line reads as a stray line by the face (Chris, Dec 28).
+      if (ctx.frontClip && a === 'ear') continue;
       const key = a + '-' + b;
       const status = st[key];
       g.strokeStyle = status === 'fault' ? COLOR.fault : status === 'near' ? COLOR.near : (ctx.repOf[i] >= 0 ? COLOR.ok : COLOR.base);
       g.lineWidth = status === 'fault' ? lw * 1.4 : lw;
+      if (!seen(a) || !seen(b)) continue;
       const pa = P(a), pb = P(b);
       g.beginPath(); g.moveTo(pa.x, pa.y); g.lineTo(pb.x, pb.y); g.stroke();
     }
+    // From the front or back, draw the far side as well, joined across the
+    // shoulders and hips (Chris, Dec 28: front view showed one side only).
+    if (ctx.frontClip && ctx.pDraw2) {
+      const Q = (nm) => { const pt = ctx.pDraw2[nm][i]; return { x: pt.x * sx, y: pt.y * sy }; };
+      const seen2 = (nm) => !ctx.vis2 || ctx.vis2[nm][i] >= 0.5;
+      g.strokeStyle = ctx.repOf[i] >= 0 ? COLOR.ok : COLOR.base; g.lineWidth = lw;
+      const segs = BONES.filter(([a, b]) => a !== 'ear' && seen2(a) && seen2(b)).map(([a, b]) => [Q(a), Q(b)]);
+      for (const nm of ['sh', 'hip']) if (seen(nm) && seen2(nm)) segs.push([P(nm), Q(nm)]);
+      for (const [pa, pb] of segs) { g.beginPath(); g.moveTo(pa.x, pa.y); g.lineTo(pb.x, pb.y); g.stroke(); }
+      for (const nm of ['sh', 'el', 'wr', 'hip', 'knee', 'ank', 'heel', 'toe']) {
+        if (!seen2(nm)) continue;
+        const pt = Q(nm); g.fillStyle = COLOR.text; g.beginPath(); g.arc(pt.x, pt.y, lw * 0.75, 0, Math.PI * 2); g.fill();
+      }
+    }
     // Joints.
     for (const nm of ['sh', 'el', 'wr', 'hip', 'knee', 'ank', 'heel', 'toe']) {
+      if (!seen(nm)) continue;
       const pt = P(nm);
       g.fillStyle = COLOR.text; g.beginPath(); g.arc(pt.x, pt.y, lw * 0.75, 0, Math.PI * 2); g.fill();
     }

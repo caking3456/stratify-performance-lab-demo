@@ -68,6 +68,7 @@
 
   /* ── Small math helpers ── */
   const DEG = 180 / Math.PI;
+  const ms = (v) => Math.round(v * 1000) / 1000;
   function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
   function angleAt(a, b, c) {
     const v1x = a.x - b.x, v1y = a.y - b.y, v2x = c.x - b.x, v2y = c.y - b.y;
@@ -108,6 +109,26 @@
       sm[i] = s / k;
     }
     return sm;
+  }
+
+  /** For drawing only: fill gaps, drop one-off jumps with a running median,
+      then a light centred Gaussian. Both are centred, so a fast rep is not
+      drawn late, and a steady move passes the median unchanged. */
+  function drawSeries(vals, medWin, sigma) {
+    const filled = smoothSeries(vals, 1), n = filled.length;
+    const h = Math.floor(medWin / 2), med = new Array(n);
+    for (let i = 0; i < n; i++) {
+      const w = filled.slice(Math.max(0, i - h), Math.min(n, i + h + 1)).sort((a, b) => a - b);
+      med[i] = w[Math.floor(w.length / 2)];
+    }
+    if (!(sigma > 0)) return med;
+    const r = Math.ceil(sigma * 2.5), out = new Array(n);
+    for (let i = 0; i < n; i++) {
+      let s = 0, k = 0;
+      for (let j = Math.max(0, i - r); j <= Math.min(n - 1, i + r); j++) { const wt = Math.exp(-((j - i) ** 2) / (2 * sigma * sigma)); s += med[j] * wt; k += wt; }
+      out[i] = s / k;
+    }
+    return out;
   }
 
   /* ══════════════════════════════════════════
@@ -152,6 +173,42 @@
       p[nm] = xs.map((x, i) => ({ x, y: ys[i] }));
     }
 
+    // Drawing only (Chris, Dec 28: the stick figure was too jumpy). Every point
+    // gets a running median plus a light centred blur; on presses the legs,
+    // which should stay still, get a longer median. Each point also keeps a
+    // smoothed visibility so the overlay can hide a foot that is out of frame.
+    // Angles, times and checks still use p.
+    const pDraw = {}, vis = {};
+    // A point at the very edge of the picture is the tracker's guess at a body part out of frame.
+    const seenAt = (f, li) => {
+      const l = f.lm && f.lm[li]; if (!l) return 0;
+      if (l[0] < 0.01 || l[0] > 0.99 || l[1] < 0.01 || l[1] > 0.96) return 0;
+      return visAvailable ? (l[3] || 0) : 1;
+    };
+    const press = liftId === 'ohp' || liftId === 'pulldown';
+    const medWin = Math.max(3, Math.round(fps * 0.33) | 1), sigma = Math.max(1.2, fps * 0.1);
+    for (const nm of Object.keys(ptIdx)) {
+      const li = ptIdx[nm];
+      vis[nm] = smoothSeries(range(0, N - 1).map((i) => seenAt(frames[i], li)), Math.round(fps * 0.4) | 1);
+      const leg = press && ['knee', 'ank', 'heel', 'toe'].includes(nm);
+      const mw = leg ? (Math.round(fps * 0.8) | 1) : medWin, sg = leg ? sigma * 3 : sigma;
+      const xs = drawSeries(range(0, N - 1).map((i) => getXY(i, li, 0)), mw, sg);
+      const ys = drawSeries(range(0, N - 1).map((i) => getXY(i, li, 1)), mw, sg);
+      pDraw[nm] = xs.map((x, i) => ({ x, y: ys[i] }));
+    }
+    // The far side too, so a clip filmed from the front draws both arms and
+    // legs (Chris, Dec 28). Same smoothing; drawing only.
+    const ix2 = IDX[side === 'right' ? 'left' : 'right'], pDraw2 = {}, vis2 = {};
+    for (const nm of POINT_NAMES) {
+      const li = ix2[nm];
+      vis2[nm] = smoothSeries(range(0, N - 1).map((i) => seenAt(frames[i], li)), Math.round(fps * 0.4) | 1);
+      const leg = press && ['knee', 'ank', 'heel', 'toe'].includes(nm);
+      const mw = leg ? (Math.round(fps * 0.8) | 1) : medWin, sg = leg ? sigma * 3 : sigma;
+      const xs = drawSeries(range(0, N - 1).map((i) => getXY(i, li, 0)), mw, sg);
+      const ys = drawSeries(range(0, N - 1).map((i) => getXY(i, li, 1)), mw, sg);
+      pDraw2[nm] = xs.map((x, i) => ({ x, y: ys[i] }));
+    }
+
     // Shaky frames: no pose, or a key point under the visibility score.
     const keyIdx = lift.key.map((nm) => ix[nm]);
     const shaky = frames.map((f) => {
@@ -172,6 +229,8 @@
       return tl > 0 ? (sw + hw) / 2 / tl : null;
     });
     const offView = viewWidth.map((v) => v != null && v > maxViewWidth);
+    // Mostly filmed from the front or back: the overlay draws both sides for the whole clip.
+    const frontClip = N > 0 && offView.filter(Boolean).length / N > 0.5;
 
     // Reference lengths (medians, so a few bad frames don't move them).
     const all = range(0, N - 1);
@@ -247,7 +306,7 @@
 
     return {
       liftId, lift, fps, N, t, W, H, side, facing, visAvailable,
-      p, ref, c, e, reps, shaky, shakyShare, phase, repOf, viewWidth, offView,
+      p, pDraw, vis, pDraw2, vis2, frontClip, ref, c, e, reps, shaky, shakyShare, phase, repOf, viewWidth, offView,
       excursionLo: lo, excursionHi: hi, activeWindow: active,
     };
   }
@@ -300,12 +359,22 @@
       let start = -1; for (let i = peak; i >= left; i--) if (e[i] <= sLevel) { start = i; break; }
       let end = -1; for (let i = peak; i <= right; i++) if (e[i] <= eLevel) { end = i; break; }
       if (start < 0 || end < 0) return; // clip cut this rep off
+      // A still pause in the low part of the rep (a setup before the first rep,
+      // a hold in the rack, sitting up after the last) is not part of the rep.
+      // Trim the rep to the moving part (Chris, Dec 28: RDL rep 1 read 2.3 s down,
+      // press rep 1 counted the curl up to the shoulders).
+      const span = t.length > 1 ? (t[t.length - 1] - t[0]) / (t.length - 1) : 1 / 30;
+      const w = Math.max(3, Math.round(0.4 / span));
+      const still = (a) => { let mn = Infinity, mx = -Infinity; for (let j = a; j <= a + w; j++) { mn = Math.min(mn, e[j]); mx = Math.max(mx, e[j]); } return mx - mn < 0.05 * (pv - sBase); };
+      for (let i = peak - w; i >= start; i--) if (e[i + w] < sBase + 0.3 * (pv - sBase) && still(i)) { start = i + w; break; }
+      for (let i = peak; i + w <= end; i++) if (e[i] < eBase + 0.3 * (pv - eBase) && still(i)) { end = i; break; }
       const farLevel = pv - fL * (pv - Math.min(startBase, endBase));
       let arrive = peak; for (let i = start; i <= peak; i++) if (e[i] >= farLevel) { arrive = i; break; }
       let leave = peak; for (let i = end; i >= peak; i--) if (e[i] >= farLevel) { leave = i; break; }
       reps.push({
         start, arrive, peak, leave, end, restBefore, restAfter,
-        toFar: t[arrive] - t[start], hold: t[leave] - t[arrive], fromFar: t[end] - t[leave],
+        // Rounded to the millisecond so 9 frames at 15 fps counts as 0.6 s, not 0.5999 s.
+        toFar: ms(t[arrive] - t[start]), hold: ms(t[leave] - t[arrive]), fromFar: ms(t[end] - t[leave]),
       });
     });
     return reps;
@@ -354,7 +423,16 @@
     },
 
     // Overhead press
-    leanBackPress: (x, r) => maxOver(range(r.start, r.arrive), (i) => -x.c.torso[i]),
+    // Lean back measured from the lifter's own stance in the rack just before
+    // the rep (Chris, Dec 28): someone who stands 6 degrees back isn't faulted
+    // for it. A forward stance is not held against them (base never below 0).
+    leanBackPress: (x, r) => {
+      const from = Math.max(r.restBefore, r.start - Math.round(0.5 * x.fps));
+      const rack = range(from, r.start).map((i) => -x.c.torso[i]).filter(Number.isFinite);
+      const base = rack.length ? Math.max(0, percentile(rack, 50)) : 0;
+      const m = maxOver(range(r.start, r.arrive), (i) => -x.c.torso[i]);
+      return m == null ? null : m - base;
+    },
     wristAheadTop: (x, r) => x.c.fwd(x.p.wr[r.peak].x, r.peak),
     elbowTop: (x, r) => maxOver(range(r.arrive, r.leave), (i) => x.c.elbow[i]),
     wristAboveChinBottom: (x, r) => (x.p.mouth[r.restBefore].y - x.p.wr[r.restBefore].y) / x.ref.armLen * 100,
@@ -390,7 +468,8 @@
   function fmt(v, unit) {
     if (v == null || !Number.isFinite(v)) return '—';
     switch (unit) {
-      case 's': return v.toFixed(1) + ' s';
+      // Under a second, show hundredths so a flagged 0.57 s never reads as 0.6 s.
+      case 's': return (v < 1 ? String(Math.round(v * 100) / 100) : v.toFixed(1)) + ' s';
       case 'deg': return Math.round(v) + '°';
       case 'pct': return Math.round(v) + '%';
       case 'x': return v.toFixed(1) + '×';
@@ -521,9 +600,23 @@
 
     // Decide what the client sees.
     const vars = { n: nGood };
-    if (nGood < cfg.flagging.minReps && offViewCount && offViewCount * 2 >= reps.length) {
+    // A press filmed lying or on an incline bench reads as a huge lean back.
+    // Standing-press cues don't apply, so give none (Chris's bench clips, Dec 28).
+    if (ctx.liftId === 'ohp' && M.lying) {
+      const lean = [];
+      for (const r of reps) for (let i = r.start; i <= r.end; i++) if (Number.isFinite(ctx.c.torso[i])) lean.push(-ctx.c.torso[i]);
+      if (lean.length && percentile(lean, 50) > 35) {
+        result.setScore = null;
+        for (const r of reps) r.score = null; // no per-rep scores for a lift we don't review
+        return Object.assign(result, { type: 'lying', cue: null, why: M.lying, next: M.lyingNext, viewNote: null });
+      }
+    }
+    // A front-view clip can find no reps at all (an RDL's hip bend barely shows
+    // from the front). Say it was filmed from the front, not that no reps were done.
+    const frontShare = ctx.offView.length ? ctx.offView.filter(Boolean).length / ctx.offView.length : 0;
+    if (nGood < cfg.flagging.minReps && ((offViewCount && offViewCount * 2 >= reps.length) || (!reps.length && frontShare > 0.5))) {
       result.setScore = null;
-      return Object.assign(result, { type: 'view', cue: null, why: M.view, next: M.viewNext, viewNote: null });
+      return Object.assign(result, { type: 'view', cue: null, why: M.view, next: (ctx.liftId === 'ohp' && M.viewNextPress) || M.viewNext, viewNote: null });
     }
     // A set gets no cue for shaky tracking only when too few side-view reps
     // tracked well. Otherwise the clean reps are scored and the rest left out,
@@ -556,10 +649,17 @@
     }
     const rule = pick.rule;
     const why = fill(rule.why, { count: pick.count, n: nGood, worst: fmt(pick.worst, rule.unit), trigger: fmt(rule.trigger, rule.unit) });
+    // A second cue under the main one (Chris, Dec 28: "both cues"), from the
+    // next flagged fault, so a depth cue doesn't hide a tempo cue.
+    const nextUp = cands.find((f) => f !== pick && !f.rule.draft);
+    const second = nextUp ? {
+      cue: nextUp.rule.cue, faultId: nextUp.rule.id,
+      why: fill(nextUp.rule.why, { count: nextUp.count, n: nGood, worst: fmt(nextUp.worst, nextUp.rule.unit), trigger: fmt(nextUp.rule.trigger, nextUp.rule.unit) }),
+    } : null;
     const loadCfg = cfg.loadDrop || {};
     const heavyFault = cands.find((f) => (loadCfg.tiers || [1, 2]).includes(f.rule.tier) && f.count > nGood * (loadCfg.overShare || 0.5));
     return Object.assign(result, {
-      type: 'cue', cue: rule.cue, why, next: rule.next, faultId: rule.id, fault: rule.fault, tier: rule.tier,
+      type: 'cue', cue: rule.cue, why, next: rule.next, second, faultId: rule.id, fault: rule.fault, tier: rule.tier,
       draft: !!rule.draft, kept, keptNote: kept ? M.sameCue : null,
       loadNote: heavyFault && (variant !== 'bodyweight') && variant !== 'unspecified' ? loadCfg.text : null,
       others: cands.filter((f) => f !== pick).map((f) => f.rule.fault),

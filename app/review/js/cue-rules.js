@@ -82,6 +82,10 @@
       tooFewNext: 'Film the whole set, with a 2-second still start.',
       view: 'This set looks filmed from the front or back, so the app gives no cue. Side-view checks only work from the side.',
       viewNext: 'Film again from the side, phone at hip height, about 2 to 3 m away, whole body and any equipment in frame.',
+      lying: 'This looks like a press on a bench, so the app gives no cue. The press review is for standing presses for now.',
+      lyingNext: 'To review a standing press, film it from the side with your whole body in frame. Bench and incline press reviews are not built yet.',
+      // Press filmed from the front: a bench or incline clip shouldn't be sent to film again from the side.
+      viewNextPress: 'Film a standing press from the side, phone at hip height, about 2 to 3 m away, whole body in frame. Bench and incline press reviews are not built yet.',
       viewLeftOut: '{k} rep(s) filmed from the front or back were left out of the checks and score.',
       // Fixed line when the client says the set hurt. Chris to word this.
       pain: 'Stop this exercise for today and check with your coach or a clinician.',
@@ -130,8 +134,9 @@
           },
           {
             id: 'squat.fastDown', fault: 'Drops too fast', tier: 3,
-            // Trigger 0.6 s: Chris, Dec 20. 1.0 s flagged every rep of a normal goblet squat.
-            metric: 'eccTime', op: 'lt', trigger: 0.6, unit: 's', scope: 'rep',
+            // Trigger 0.7 s: Chris, Dec 28 (was 0.6 s from Dec 20). He wants his
+            // bodyweight and goblet squats (descents 0.53 to 0.67 s) cued to slow down.
+            metric: 'eccTime', op: 'lt', trigger: 0.7, unit: 's', scope: 'rep',
             cue: 'Slow the way down.',
             next: 'Lower each rep a little slower than this set, under control to the bottom.',
             why: '{count} of {n} reps took under {trigger} on the way down, the quickest in {worst}.',
@@ -230,8 +235,9 @@
             id: 'ohp.leanBack', fault: 'Leans back', tier: 1,
             metric: 'leanBackPress', op: 'gt', trigger: 10, unit: 'deg', scope: 'rep',
             cue: 'Squeeze your glutes and stand like your back is on a wall.',
-            next: 'Lean of 10 degrees or less; take 5 to 10% off if needed.',
-            why: 'You leaned back {worst} while pressing on {count} of {n} reps.',
+            // Measured from your stance in the rack before each rep (Chris, Dec 28).
+            next: 'Lean no more than 10 degrees past your starting stance; take 5 to 10% off if needed.',
+            why: 'You leaned back {worst} past your starting stance while pressing on {count} of {n} reps.',
             fine: 'A lean of 5 to 10 degrees to clear the face is normal.',
           },
           {
