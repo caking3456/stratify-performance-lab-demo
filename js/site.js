@@ -203,20 +203,18 @@
     io.observe(node);
   }
 
+  // Phone bar: shown from the first screen so the one action sits under the thumb.
+  // It steps aside only while the closer (which has its own button) is on screen.
   function stickyCta() {
     var bar = document.getElementById('stickyCta');
-    var hero = document.querySelector('.hero');
     var closer = document.querySelector('.closer');
-    if (!bar || !hero || !('IntersectionObserver' in window)) return;
-    var heroOut = false, closerIn = false;
-    function update() {
-      var on = heroOut && !closerIn;
+    if (!bar || !closer || !('IntersectionObserver' in window)) return;
+    new IntersectionObserver(function (e) {
+      var on = !e[0].isIntersecting;
       bar.classList.toggle('show', on);
       bar.setAttribute('aria-hidden', on ? 'false' : 'true');
       bar.querySelector('a').tabIndex = on ? 0 : -1;
-    }
-    new IntersectionObserver(function (e) { heroOut = !e[0].isIntersecting; update(); }).observe(hero);
-    if (closer) new IntersectionObserver(function (e) { closerIn = e[0].isIntersecting; update(); }).observe(closer);
+    }).observe(closer);
   }
 
   function menu() {
@@ -226,10 +224,68 @@
     document.addEventListener('click', function (e) { if (d.open && !d.contains(e.target)) d.open = false; });
   }
 
-  function heroVideo() {
-    var v = document.getElementById('heroVideo');
-    if (!v) return;
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; }
+  // Hero reel: swipe between real sets. Only the clip in view plays; the rest
+  // wait on their posters and load when reached. "Try it free" opens the review
+  // set up for the lift on screen.
+  function reel() {
+    var box = document.getElementById('reel');
+    if (!box) return;
+    var cards = [].slice.call(box.querySelectorAll('.reel-card'));
+    var dots = [].slice.call(document.querySelectorAll('.reel-dots button'));
+    var label = document.getElementById('reelLabel');
+    var ctas = [document.getElementById('heroCta'), document.querySelector('#stickyCta a')];
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var cur = 0, heroIn = true, held = {};
+
+    function sync() {
+      cards.forEach(function (c, i) {
+        var v = c.querySelector('video'), on = i === cur;
+        c.classList.toggle('on', on);
+        dots[i] && dots[i].setAttribute('aria-current', on ? 'true' : 'false');
+        if (on && heroIn && !still && !held[i]) {
+          if (v.preload === 'none') v.preload = 'auto';
+          var p = v.play(); if (p && p.catch) p.catch(function () { c.classList.add('paused'); });
+        } else if (!v.paused) v.pause();
+        c.classList.toggle('paused', on && (still || held[i] || v.paused) && heroIn);
+        if (on && v.paused === false) c.classList.remove('paused');
+      });
+      label.textContent = cards[cur].dataset.lift;
+      ctas.forEach(function (a) { if (a) a.href = cards[cur].dataset.href; });
+    }
+    function nearest() {
+      var mid = box.scrollLeft + box.clientWidth / 2, best = 0, d = 1e9;
+      cards.forEach(function (c, i) { var x = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (x < d) { d = x; best = i; } });
+      return best;
+    }
+    var t;
+    box.addEventListener('scroll', function () {
+      clearTimeout(t);
+      t = setTimeout(function () { var n = nearest(); if (n !== cur) { cur = n; sync(); } }, 80);
+    }, { passive: true });
+    function go(i) {
+      var c = cards[i];
+      box.scrollTo({ left: c.offsetLeft + c.offsetWidth / 2 - box.clientWidth / 2, behavior: still ? 'auto' : 'smooth' });
+    }
+    dots.forEach(function (d, i) { d.addEventListener('click', function () { go(i); }); });
+    cards.forEach(function (c, i) {
+      var v = c.querySelector('video');
+      v.removeAttribute('autoplay');
+      v.addEventListener('playing', function () { if (i === cur) c.classList.remove('paused'); });
+      c.addEventListener('click', function () {
+        if (i !== cur) { go(i); return; }
+        if (v.paused) { held[i] = false; still = false; } else held[i] = true;
+        sync();
+      });
+    });
+    box.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' && cur < cards.length - 1) { e.preventDefault(); go(cur + 1); }
+      if (e.key === 'ArrowLeft' && cur > 0) { e.preventDefault(); go(cur - 1); }
+    });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (e) { heroIn = e[0].isIntersecting; sync(); }, { threshold: 0.25 }).observe(box);
+    }
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) sync(); });
+    sync();
   }
 
   buildReps();
@@ -237,7 +293,7 @@
   drawDash();
   stickyCta();
   menu();
-  heroVideo();
+  reel();
   var rt;
   window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(drawDash, 150); });
 })();

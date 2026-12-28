@@ -79,26 +79,45 @@
 <!-- HERO -->
 <section class="hero" id="top">
   <div class="wrap hero-grid">
-    <div class="hero-copy">
+    <div class="hero-head">
       <span class="eyebrow">Built by a physical therapist · Austin, Texas</span>
       <h1>Movement intelligence, <span class="h1-accent">measured rep by rep.</span></h1>
+    </div>
+
+    <figure class="hero-reel" aria-roledescription="carousel" aria-label="Real sets reviewed by Stratify">
+      <div class="reel" id="reel" tabindex="0">
+        <div class="reel-card" data-lift="Goblet squat · front view" data-href="app/review/?lift=squat&amp;variant=goblet&amp;view=front">
+          <video src="assets/squat-front.mp4" poster="assets/squat-front-poster.jpg" muted loop playsinline autoplay preload="metadata" aria-label="Chris doing goblet squats facing the camera with tracked joints. Both knees cave in on one rep, the legs turn amber and the cue reads Both knees caving in."></video>
+        </div>
+        <div class="reel-card" data-lift="Goblet squat · side view" data-href="app/review/?lift=squat&amp;variant=goblet">
+          <video src="assets/reel/goblet-squat-side.mp4" poster="assets/reel/goblet-squat-side-poster.jpg" muted loop playsinline preload="none" aria-label="Chris doing goblet squats filmed from the side with hip and knee angles. The cue reads Slow the way down."></video>
+        </div>
+        <div class="reel-card" data-lift="Overhead press · side view" data-href="app/review/?lift=ohp&amp;variant=strict">
+          <video src="assets/reel/overhead-press-side.mp4" poster="assets/reel/overhead-press-side-poster.jpg" muted loop playsinline preload="none" aria-label="Chris pressing a dumbbell overhead filmed from the side with the elbow angle tracked. The cue reads Lower it for a two count."></video>
+        </div>
+        <div class="reel-card" data-lift="Dumbbell RDL · side view" data-href="app/review/?lift=rdl&amp;variant=dumbbell">
+          <video src="assets/reel/rdl-side.mp4" poster="assets/reel/rdl-side-poster.jpg" muted loop playsinline preload="none" aria-label="Chris doing dumbbell Romanian deadlifts filmed from the side with hip and knee angles. The cue reads Slow the way down."></video>
+        </div>
+      </div>
+      <figcaption class="reel-bar">
+        <span class="reel-label" id="reelLabel" aria-live="polite">Goblet squat · front view</span>
+        <span class="reel-dots" role="group" aria-label="Choose a lift">
+          <button type="button" aria-label="Goblet squat, front view" aria-current="true"></button>
+          <button type="button" aria-label="Goblet squat, side view"></button>
+          <button type="button" aria-label="Overhead press, side view"></button>
+          <button type="button" aria-label="Dumbbell RDL, side view"></button>
+        </span>
+      </figcaption>
+    </figure>
+
+    <div class="hero-more">
       <p class="lede">Film one set on your phone. Stratify tracks every rep, checks it against a physical therapist’s standards, and gives you one cue for the next set.</p>
       <div class="cta-row">
-        <a class="btn btn-primary btn-lg" href="app/review/">Try it free</a>
+        <a class="btn btn-primary btn-lg" id="heroCta" href="app/review/">Try it free</a>
         <a class="btn btn-ghost btn-lg" href="#how">See how it works</a>
       </div>
       <p class="trust">Dr. Chris King, PT, DPT. Your video stays on your phone.</p>
     </div>
-
-    <figure class="hero-media">
-      <div class="phone">
-        <video id="heroVideo" src="assets/squat-front.mp4" poster="assets/squat-front-poster.jpg" muted autoplay loop playsinline preload="metadata" aria-label="Chris doing goblet squats facing the camera with tracked joints. His right knee caves in on one rep and both knees on the next. Those legs turn amber, the cue Push both knees out over your toes appears, and the next rep reads Better."></video>
-      </div>
-      <figcaption class="hero-tag">
-        <span class="dot amber" aria-hidden="true"></span>
-        <span><strong>Chris’s real set.</strong> Rep 4, both knees in.</span>
-      </figcaption>
-    </figure>
   </div>
 </section>
 
@@ -296,8 +315,8 @@
   </div>
 </footer>
 
-<div class="sticky-cta" id="stickyCta" aria-hidden="true">
-  <a class="btn btn-primary" href="app/review/" tabindex="-1">Try it free</a>
+<div class="sticky-cta show" id="stickyCta">
+  <a class="btn btn-primary btn-lg" href="app/review/">Try it free</a>
 </div>
 
 <script src="js/site.js"></script>
