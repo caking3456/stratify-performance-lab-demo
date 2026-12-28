@@ -84,6 +84,8 @@
       viewNext: 'Film again from the side, phone at hip height, about 2 to 3 m away, whole body and any equipment in frame.',
       lying: 'This looks like a press on a bench, so the app gives no cue. The press review is for standing presses for now.',
       lyingNext: 'To review a standing press, film it from the side with your whole body in frame. Bench and incline press reviews are not built yet.',
+      // Press filmed from the front: a bench or incline clip shouldn't be sent to film again from the side.
+      viewNextPress: 'Film a standing press from the side, phone at hip height, about 2 to 3 m away, whole body in frame. Bench and incline press reviews are not built yet.',
       viewLeftOut: '{k} rep(s) filmed from the front or back were left out of the checks and score.',
       // Fixed line when the client says the set hurt. Chris to word this.
       pain: 'Stop this exercise for today and check with your coach or a clinician.',

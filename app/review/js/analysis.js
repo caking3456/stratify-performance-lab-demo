@@ -179,11 +179,17 @@
     // smoothed visibility so the overlay can hide a foot that is out of frame.
     // Angles, times and checks still use p.
     const pDraw = {}, vis = {};
+    // A point at the very edge of the picture is the tracker's guess at a body part out of frame.
+    const seenAt = (f, li) => {
+      const l = f.lm && f.lm[li]; if (!l) return 0;
+      if (l[0] < 0.01 || l[0] > 0.99 || l[1] < 0.01 || l[1] > 0.96) return 0;
+      return visAvailable ? (l[3] || 0) : 1;
+    };
     const press = liftId === 'ohp' || liftId === 'pulldown';
     const medWin = Math.max(3, Math.round(fps * 0.33) | 1), sigma = Math.max(1.2, fps * 0.1);
     for (const nm of Object.keys(ptIdx)) {
       const li = ptIdx[nm];
-      vis[nm] = smoothSeries(range(0, N - 1).map((i) => { const f = frames[i]; return f.lm && f.lm[li] ? (visAvailable ? (f.lm[li][3] || 0) : 1) : 0; }), Math.round(fps * 0.4) | 1);
+      vis[nm] = smoothSeries(range(0, N - 1).map((i) => seenAt(frames[i], li)), Math.round(fps * 0.4) | 1);
       const leg = press && ['knee', 'ank', 'heel', 'toe'].includes(nm);
       const mw = leg ? (Math.round(fps * 0.8) | 1) : medWin, sg = leg ? sigma * 3 : sigma;
       const xs = drawSeries(range(0, N - 1).map((i) => getXY(i, li, 0)), mw, sg);
@@ -195,7 +201,7 @@
     const ix2 = IDX[side === 'right' ? 'left' : 'right'], pDraw2 = {}, vis2 = {};
     for (const nm of POINT_NAMES) {
       const li = ix2[nm];
-      vis2[nm] = smoothSeries(range(0, N - 1).map((i) => { const f = frames[i]; return f.lm && f.lm[li] ? (visAvailable ? (f.lm[li][3] || 0) : 1) : 0; }), Math.round(fps * 0.4) | 1);
+      vis2[nm] = smoothSeries(range(0, N - 1).map((i) => seenAt(frames[i], li)), Math.round(fps * 0.4) | 1);
       const leg = press && ['knee', 'ank', 'heel', 'toe'].includes(nm);
       const mw = leg ? (Math.round(fps * 0.8) | 1) : medWin, sg = leg ? sigma * 3 : sigma;
       const xs = drawSeries(range(0, N - 1).map((i) => getXY(i, li, 0)), mw, sg);
@@ -353,6 +359,15 @@
       let start = -1; for (let i = peak; i >= left; i--) if (e[i] <= sLevel) { start = i; break; }
       let end = -1; for (let i = peak; i <= right; i++) if (e[i] <= eLevel) { end = i; break; }
       if (start < 0 || end < 0) return; // clip cut this rep off
+      // A still pause in the low part of the rep (a setup before the first rep,
+      // a hold in the rack, sitting up after the last) is not part of the rep.
+      // Trim the rep to the moving part (Chris, Dec 28: RDL rep 1 read 2.3 s down,
+      // press rep 1 counted the curl up to the shoulders).
+      const span = t.length > 1 ? (t[t.length - 1] - t[0]) / (t.length - 1) : 1 / 30;
+      const w = Math.max(3, Math.round(0.4 / span));
+      const still = (a) => { let mn = Infinity, mx = -Infinity; for (let j = a; j <= a + w; j++) { mn = Math.min(mn, e[j]); mx = Math.max(mx, e[j]); } return mx - mn < 0.05 * (pv - sBase); };
+      for (let i = peak - w; i >= start; i--) if (e[i + w] < sBase + 0.3 * (pv - sBase) && still(i)) { start = i + w; break; }
+      for (let i = peak; i + w <= end; i++) if (e[i] < eBase + 0.3 * (pv - eBase) && still(i)) { end = i; break; }
       const farLevel = pv - fL * (pv - Math.min(startBase, endBase));
       let arrive = peak; for (let i = start; i <= peak; i++) if (e[i] >= farLevel) { arrive = i; break; }
       let leave = peak; for (let i = end; i >= peak; i--) if (e[i] >= farLevel) { leave = i; break; }
@@ -601,7 +616,7 @@
     const frontShare = ctx.offView.length ? ctx.offView.filter(Boolean).length / ctx.offView.length : 0;
     if (nGood < cfg.flagging.minReps && ((offViewCount && offViewCount * 2 >= reps.length) || (!reps.length && frontShare > 0.5))) {
       result.setScore = null;
-      return Object.assign(result, { type: 'view', cue: null, why: M.view, next: M.viewNext, viewNote: null });
+      return Object.assign(result, { type: 'view', cue: null, why: M.view, next: (ctx.liftId === 'ohp' && M.viewNextPress) || M.viewNext, viewNote: null });
     }
     // A set gets no cue for shaky tracking only when too few side-view reps
     // tracked well. Otherwise the clean reps are scored and the rest left out,
