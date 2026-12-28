@@ -438,6 +438,7 @@ function renderCue() {
   html += `<div class="rv-cue-main">${esc(main)}</div>`;
   if (r.why) html += `<h3>Why</h3><p>${esc(r.why)}</p>`;
   if (r.next) html += `<h3>Next set</h3><p>${esc(r.next)}</p>`;
+  if (r.type === 'cue' && r.second) html += `<h3>Also</h3><p><b>${esc(r.second.cue)}</b> ${esc(r.second.why)}</p>`;
   const extra = [];
   if (set.variant==='unspecified') extra.push('Choose the exercise style or equipment before saving.');
   if (r.viewNote) extra.push(esc(r.viewNote));
