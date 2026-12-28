@@ -540,6 +540,7 @@
       for (const r of reps) for (let i = r.start; i <= r.end; i++) if (Number.isFinite(ctx.c.torso[i])) lean.push(-ctx.c.torso[i]);
       if (lean.length && percentile(lean, 50) > 35) {
         result.setScore = null;
+        for (const r of reps) r.score = null; // no per-rep scores for a lift we don't review
         return Object.assign(result, { type: 'lying', cue: null, why: M.lying, next: M.lyingNext, viewNote: null });
       }
     }
