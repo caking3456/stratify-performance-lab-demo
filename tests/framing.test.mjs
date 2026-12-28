@@ -73,3 +73,10 @@ try {
   assert.deepEqual(errors,['offline']);
 } finally {globalThis.setTimeout=realSet;globalThis.clearTimeout=realClear;}
 console.log('Framing guidance, opt-in countdown, lost framing, teardown and model failure passed.');
+
+// A set that starts standing and squats within the first second describes the standing frames only.
+{
+  const crouch = pose(); for (const i of [0,7,8]) crouch[i][1] = .45;
+  const set = { fps: 15, frames: [...Array(8).fill(good), ...Array(22).fill(crouch)].map(lm => ({ lm })) };
+  assert.match(framingSummary(set,'squat'), /Head and feet/);
+}

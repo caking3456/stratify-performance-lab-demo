@@ -605,6 +605,12 @@ function cueParts(set) {
   return { cueLabel: lbl, cue: r.type === 'cue' || r.type === 'clean' ? r.cue : 'No cue for this set.', why: r.why, next: r.next };
 }
 
+// With Passport off (the public site), this panel only holds the rep count and
+// the next-step buttons, so it goes after the result instead of above it.
+if (document.documentElement.dataset.passport !== 'on') {
+  const panel = $('savePanel'), grid = panel && panel.parentElement.querySelector('.rv-grid');
+  if (grid) grid.after(panel);
+}
 function resetSavePanel(set) {
   $('viewSaved').hidden = true;
   $('savePanel').hidden = !set.videoUrl;
