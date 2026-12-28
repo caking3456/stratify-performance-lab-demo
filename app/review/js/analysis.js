@@ -356,7 +356,16 @@
     },
 
     // Overhead press
-    leanBackPress: (x, r) => maxOver(range(r.start, r.arrive), (i) => -x.c.torso[i]),
+    // Lean back measured from the lifter's own stance in the rack just before
+    // the rep (Chris, Dec 28): someone who stands 6 degrees back isn't faulted
+    // for it. A forward stance is not held against them (base never below 0).
+    leanBackPress: (x, r) => {
+      const from = Math.max(r.restBefore, r.start - Math.round(0.5 * x.fps));
+      const rack = range(from, r.start).map((i) => -x.c.torso[i]).filter(Number.isFinite);
+      const base = rack.length ? Math.max(0, percentile(rack, 50)) : 0;
+      const m = maxOver(range(r.start, r.arrive), (i) => -x.c.torso[i]);
+      return m == null ? null : m - base;
+    },
     wristAheadTop: (x, r) => x.c.fwd(x.p.wr[r.peak].x, r.peak),
     elbowTop: (x, r) => maxOver(range(r.arrive, r.leave), (i) => x.c.elbow[i]),
     wristAboveChinBottom: (x, r) => (x.p.mouth[r.restBefore].y - x.p.wr[r.restBefore].y) / x.ref.armLen * 100,
@@ -534,7 +543,10 @@
         return Object.assign(result, { type: 'lying', cue: null, why: M.lying, next: M.lyingNext, viewNote: null });
       }
     }
-    if (nGood < cfg.flagging.minReps && offViewCount && offViewCount * 2 >= reps.length) {
+    // A front-view clip can find no reps at all (an RDL's hip bend barely shows
+    // from the front). Say it was filmed from the front, not that no reps were done.
+    const frontShare = ctx.offView.length ? ctx.offView.filter(Boolean).length / ctx.offView.length : 0;
+    if (nGood < cfg.flagging.minReps && ((offViewCount && offViewCount * 2 >= reps.length) || (!reps.length && frontShare > 0.5))) {
       result.setScore = null;
       return Object.assign(result, { type: 'view', cue: null, why: M.view, next: M.viewNext, viewNote: null });
     }
