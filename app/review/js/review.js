@@ -165,8 +165,30 @@ function syncRestoredSelection() {
   state.lift = lift;
   syncVariant();
 }
+// Deep link from the homepage: ?lift=rdl&variant=dumbbell (and &view=front for squats)
+// opens straight at the filming step for that lift, one tap from record or upload.
+function openFromLink() {
+  try {
+    const q = new URLSearchParams(location.search);
+    const lift = q.get('lift');
+    if (!lift || !Object.hasOwn(BASE.lifts, lift)) return false;
+    const v = q.get('variant');
+    const vars = BASE.lifts[lift].variants || {};
+    if (!v || !Object.hasOwn(vars, v) || v === 'unspecified') return false;
+    state.lift = $('liftSelect').value = lift;
+    state.variant = v;
+    syncVariant();
+    if (q.get('view') === 'front' && !$('viewField').hidden) { $('angleSelect').value = 'front'; syncView(); }
+    guideStep(true, true);
+    return true;
+  } catch (e) { return false; }
+}
 window.addEventListener('pageshow', () => {
-  if (!state.set && !state.abort && $('cameraCard').hidden) { syncRestoredSelection(); guideStep(false); renderTune(); }
+  if (!state.set && !state.abort && $('cameraCard').hidden) {
+    syncRestoredSelection();
+    if (!openFromLink()) guideStep(false);
+    renderTune();
+  }
 });
 async function readClip(v, url, signal) {
   let ready, failed;
@@ -887,3 +909,4 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowLeft') { main.pause(); main.seekFrame(Math.max(0, main.frame - 1)); }
   if (e.key === 'ArrowRight') { main.pause(); main.seekFrame(main.frame + 1); }
 });
+
