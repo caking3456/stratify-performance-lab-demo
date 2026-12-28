@@ -68,6 +68,7 @@
 
   /* ── Small math helpers ── */
   const DEG = 180 / Math.PI;
+  const ms = (v) => Math.round(v * 1000) / 1000;
   function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
   function angleAt(a, b, c) {
     const v1x = a.x - b.x, v1y = a.y - b.y, v2x = c.x - b.x, v2y = c.y - b.y;
@@ -305,7 +306,8 @@
       let leave = peak; for (let i = end; i >= peak; i--) if (e[i] >= farLevel) { leave = i; break; }
       reps.push({
         start, arrive, peak, leave, end, restBefore, restAfter,
-        toFar: t[arrive] - t[start], hold: t[leave] - t[arrive], fromFar: t[end] - t[leave],
+        // Rounded to the millisecond so 9 frames at 15 fps counts as 0.6 s, not 0.5999 s.
+        toFar: ms(t[arrive] - t[start]), hold: ms(t[leave] - t[arrive]), fromFar: ms(t[end] - t[leave]),
       });
     });
     return reps;
@@ -390,7 +392,8 @@
   function fmt(v, unit) {
     if (v == null || !Number.isFinite(v)) return '—';
     switch (unit) {
-      case 's': return v.toFixed(1) + ' s';
+      // Under a second, show hundredths so a flagged 0.57 s never reads as 0.6 s.
+      case 's': return (v < 1 ? v.toFixed(2) : v.toFixed(1)) + ' s';
       case 'deg': return Math.round(v) + '°';
       case 'pct': return Math.round(v) + '%';
       case 'x': return v.toFixed(1) + '×';
@@ -521,6 +524,16 @@
 
     // Decide what the client sees.
     const vars = { n: nGood };
+    // A press filmed lying or on an incline bench reads as a huge lean back.
+    // Standing-press cues don't apply, so give none (Chris's bench clips, Dec 28).
+    if (ctx.liftId === 'ohp' && M.lying) {
+      const lean = [];
+      for (const r of reps) for (let i = r.start; i <= r.end; i++) if (Number.isFinite(ctx.c.torso[i])) lean.push(-ctx.c.torso[i]);
+      if (lean.length && percentile(lean, 50) > 35) {
+        result.setScore = null;
+        return Object.assign(result, { type: 'lying', cue: null, why: M.lying, next: M.lyingNext, viewNote: null });
+      }
+    }
     if (nGood < cfg.flagging.minReps && offViewCount && offViewCount * 2 >= reps.length) {
       result.setScore = null;
       return Object.assign(result, { type: 'view', cue: null, why: M.view, next: M.viewNext, viewNote: null });
