@@ -384,8 +384,8 @@
           },
           {
             id: 'front.fastDown', fault: 'Drops too fast', tier: 3,
-            // Same trigger and cue as the side-view tempo check.
-            metric: 'eccTime', op: 'lt', trigger: 0.6, unit: 's', scope: 'rep',
+            // Same trigger and cue as the side-view tempo check (0.7 s, Chris, Dec 28).
+            metric: 'eccTime', op: 'lt', trigger: 0.7, unit: 's', scope: 'rep',
             cue: 'Slow the way down.',
             next: 'Lower each rep a little slower than this set, under control to the bottom.',
             why: '{count} of {n} reps took under {trigger} s on the way down.',
