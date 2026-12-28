@@ -402,7 +402,7 @@
     if (v == null || !Number.isFinite(v)) return '—';
     switch (unit) {
       // Under a second, show hundredths so a flagged 0.57 s never reads as 0.6 s.
-      case 's': return (v < 1 ? v.toFixed(2) : v.toFixed(1)) + ' s';
+      case 's': return (v < 1 ? String(Math.round(v * 100) / 100) : v.toFixed(1)) + ' s';
       case 'deg': return Math.round(v) + '°';
       case 'pct': return Math.round(v) + '%';
       case 'x': return v.toFixed(1) + '×';
