@@ -190,6 +190,18 @@
       const ys = drawSeries(range(0, N - 1).map((i) => getXY(i, li, 1)), mw, sg);
       pDraw[nm] = xs.map((x, i) => ({ x, y: ys[i] }));
     }
+    // The far side too, so a clip filmed from the front draws both arms and
+    // legs (Chris, Dec 28). Same smoothing; drawing only.
+    const ix2 = IDX[side === 'right' ? 'left' : 'right'], pDraw2 = {}, vis2 = {};
+    for (const nm of POINT_NAMES) {
+      const li = ix2[nm];
+      vis2[nm] = smoothSeries(range(0, N - 1).map((i) => { const f = frames[i]; return f.lm && f.lm[li] ? (visAvailable ? (f.lm[li][3] || 0) : 1) : 0; }), Math.round(fps * 0.4) | 1);
+      const leg = press && ['knee', 'ank', 'heel', 'toe'].includes(nm);
+      const mw = leg ? (Math.round(fps * 0.8) | 1) : medWin, sg = leg ? sigma * 3 : sigma;
+      const xs = drawSeries(range(0, N - 1).map((i) => getXY(i, li, 0)), mw, sg);
+      const ys = drawSeries(range(0, N - 1).map((i) => getXY(i, li, 1)), mw, sg);
+      pDraw2[nm] = xs.map((x, i) => ({ x, y: ys[i] }));
+    }
 
     // Shaky frames: no pose, or a key point under the visibility score.
     const keyIdx = lift.key.map((nm) => ix[nm]);
@@ -211,6 +223,8 @@
       return tl > 0 ? (sw + hw) / 2 / tl : null;
     });
     const offView = viewWidth.map((v) => v != null && v > maxViewWidth);
+    // Mostly filmed from the front or back: the overlay draws both sides for the whole clip.
+    const frontClip = N > 0 && offView.filter(Boolean).length / N > 0.5;
 
     // Reference lengths (medians, so a few bad frames don't move them).
     const all = range(0, N - 1);
@@ -286,7 +300,7 @@
 
     return {
       liftId, lift, fps, N, t, W, H, side, facing, visAvailable,
-      p, pDraw, vis, ref, c, e, reps, shaky, shakyShare, phase, repOf, viewWidth, offView,
+      p, pDraw, vis, pDraw2, vis2, frontClip, ref, c, e, reps, shaky, shakyShare, phase, repOf, viewWidth, offView,
       excursionLo: lo, excursionHi: hi, activeWindow: active,
     };
   }
