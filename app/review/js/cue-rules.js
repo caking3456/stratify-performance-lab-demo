@@ -232,8 +232,9 @@
             id: 'ohp.leanBack', fault: 'Leans back', tier: 1,
             metric: 'leanBackPress', op: 'gt', trigger: 10, unit: 'deg', scope: 'rep',
             cue: 'Squeeze your glutes and stand like your back is on a wall.',
-            next: 'Lean of 10 degrees or less; take 5 to 10% off if needed.',
-            why: 'You leaned back {worst} while pressing on {count} of {n} reps.',
+            // Measured from your stance in the rack before each rep (Chris, Dec 28).
+            next: 'Lean no more than 10 degrees past your starting stance; take 5 to 10% off if needed.',
+            why: 'You leaned back {worst} past your starting stance while pressing on {count} of {n} reps.',
             fine: 'A lean of 5 to 10 degrees to clear the face is normal.',
           },
           {
