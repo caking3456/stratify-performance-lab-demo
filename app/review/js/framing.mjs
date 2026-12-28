@@ -86,13 +86,15 @@ export function framingSummary(pose,lift) {
   const frames = pose.frames;
   if (!frames?.length) return '';
   const votes = {};
-  // Only describe the opening position. Reaching or squatting changes the silhouette.
-  const sample = frames.slice(0,Math.max(1,Math.round(pose.fps * 2)));
+  // Only describe the opening position: the first half second, before the first rep.
+  // A longer window takes in the squat itself, where a crouched body reads as a
+  // different framing and made every normal set look "inconsistent".
+  const sample = frames.slice(0,Math.max(3,Math.round(pose.fps * .5)));
   for (const f of sample) {
     const code = framing(f.lm,lift);
     votes[code] = (votes[code] || 0) + 1;
   }
   const [code,count] = Object.entries(votes).sort((a,b)=>b[1]-a[1])[0];
-  if (count / sample.length < .65) return 'Opening view was inconsistent. Check the video before saving.';
+  if (count / sample.length < .65) return 'Tracking varied in the first frames. Compare your result with your video.';
   return code === 'ready' ? 'Head and feet tracked in the opening frames.' : 'For your next clip · ' + tips[code];
 }
