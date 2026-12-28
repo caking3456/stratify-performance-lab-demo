@@ -111,6 +111,26 @@
     return sm;
   }
 
+  /** For drawing only: fill gaps, drop one-off jumps with a running median,
+      then a light centred Gaussian. Both are centred, so a fast rep is not
+      drawn late, and a steady move passes the median unchanged. */
+  function drawSeries(vals, medWin, sigma) {
+    const filled = smoothSeries(vals, 1), n = filled.length;
+    const h = Math.floor(medWin / 2), med = new Array(n);
+    for (let i = 0; i < n; i++) {
+      const w = filled.slice(Math.max(0, i - h), Math.min(n, i + h + 1)).sort((a, b) => a - b);
+      med[i] = w[Math.floor(w.length / 2)];
+    }
+    if (!(sigma > 0)) return med;
+    const r = Math.ceil(sigma * 2.5), out = new Array(n);
+    for (let i = 0; i < n; i++) {
+      let s = 0, k = 0;
+      for (let j = Math.max(0, i - r); j <= Math.min(n - 1, i + r); j++) { const wt = Math.exp(-((j - i) ** 2) / (2 * sigma * sigma)); s += med[j] * wt; k += wt; }
+      out[i] = s / k;
+    }
+    return out;
+  }
+
   /* ══════════════════════════════════════════
      1. BUILD CONTEXT  (heavy part, run once per clip and lift)
      ══════════════════════════════════════════ */
@@ -151,6 +171,24 @@
       const xs = smoothSeries(range(0, N - 1).map((i) => getXY(i, li, 0)), win);
       const ys = smoothSeries(range(0, N - 1).map((i) => getXY(i, li, 1)), win);
       p[nm] = xs.map((x, i) => ({ x, y: ys[i] }));
+    }
+
+    // Drawing only (Chris, Dec 28: the stick figure was too jumpy). Every point
+    // gets a running median plus a light centred blur; on presses the legs,
+    // which should stay still, get a longer median. Each point also keeps a
+    // smoothed visibility so the overlay can hide a foot that is out of frame.
+    // Angles, times and checks still use p.
+    const pDraw = {}, vis = {};
+    const press = liftId === 'ohp' || liftId === 'pulldown';
+    const medWin = Math.max(3, Math.round(fps * 0.33) | 1), sigma = Math.max(1.2, fps * 0.1);
+    for (const nm of Object.keys(ptIdx)) {
+      const li = ptIdx[nm];
+      vis[nm] = smoothSeries(range(0, N - 1).map((i) => { const f = frames[i]; return f.lm && f.lm[li] ? (visAvailable ? (f.lm[li][3] || 0) : 1) : 0; }), Math.round(fps * 0.4) | 1);
+      const leg = press && ['knee', 'ank', 'heel', 'toe'].includes(nm);
+      const mw = leg ? (Math.round(fps * 0.8) | 1) : medWin, sg = leg ? sigma * 3 : sigma;
+      const xs = drawSeries(range(0, N - 1).map((i) => getXY(i, li, 0)), mw, sg);
+      const ys = drawSeries(range(0, N - 1).map((i) => getXY(i, li, 1)), mw, sg);
+      pDraw[nm] = xs.map((x, i) => ({ x, y: ys[i] }));
     }
 
     // Shaky frames: no pose, or a key point under the visibility score.
@@ -248,7 +286,7 @@
 
     return {
       liftId, lift, fps, N, t, W, H, side, facing, visAvailable,
-      p, ref, c, e, reps, shaky, shakyShare, phase, repOf, viewWidth, offView,
+      p, pDraw, vis, ref, c, e, reps, shaky, shakyShare, phase, repOf, viewWidth, offView,
       excursionLo: lo, excursionHi: hi, activeWindow: active,
     };
   }
@@ -582,10 +620,17 @@
     }
     const rule = pick.rule;
     const why = fill(rule.why, { count: pick.count, n: nGood, worst: fmt(pick.worst, rule.unit), trigger: fmt(rule.trigger, rule.unit) });
+    // A second cue under the main one (Chris, Dec 28: "both cues"), from the
+    // next flagged fault, so a depth cue doesn't hide a tempo cue.
+    const nextUp = cands.find((f) => f !== pick && !f.rule.draft);
+    const second = nextUp ? {
+      cue: nextUp.rule.cue, faultId: nextUp.rule.id,
+      why: fill(nextUp.rule.why, { count: nextUp.count, n: nGood, worst: fmt(nextUp.worst, nextUp.rule.unit), trigger: fmt(nextUp.rule.trigger, nextUp.rule.unit) }),
+    } : null;
     const loadCfg = cfg.loadDrop || {};
     const heavyFault = cands.find((f) => (loadCfg.tiers || [1, 2]).includes(f.rule.tier) && f.count > nGood * (loadCfg.overShare || 0.5));
     return Object.assign(result, {
-      type: 'cue', cue: rule.cue, why, next: rule.next, faultId: rule.id, fault: rule.fault, tier: rule.tier,
+      type: 'cue', cue: rule.cue, why, next: rule.next, second, faultId: rule.id, fault: rule.fault, tier: rule.tier,
       draft: !!rule.draft, kept, keptNote: kept ? M.sameCue : null,
       loadNote: heavyFault && (variant !== 'bodyweight') && variant !== 'unspecified' ? loadCfg.text : null,
       others: cands.filter((f) => f !== pick).map((f) => f.rule.fault),
