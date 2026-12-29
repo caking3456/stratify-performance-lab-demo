@@ -78,7 +78,6 @@ img, video, svg { display: block; max-width: 100%; }
 h1 { font-size: clamp(34px, 9.4vw, 64px); line-height: 0.98; font-weight: 900; letter-spacing: -0.035em; }
 h2 { font-size: clamp(28px, 7.4vw, 46px); line-height: 1.08; font-weight: 800; letter-spacing: -0.02em; max-width: 760px; }
 h3 { font-size: 19px; font-weight: 700; }
-.h1-accent { display: block; color: var(--blue-soft); }
 .lede { font-size: 18px; line-height: 1.55; color: var(--soft); max-width: 540px; }
 .sub { font-size: 17px; line-height: 1.55; color: var(--soft); max-width: 640px; }
 .trust { font-size: 14px; color: var(--muted); }
@@ -94,15 +93,20 @@ h3 { font-size: 19px; font-weight: 700; }
   radial-gradient(120% 60% at 85% 10%, rgba(75, 163, 255, 0.12), transparent 60%),
   radial-gradient(80% 50% at 0% 100%, rgba(246, 166, 60, 0.07), transparent 60%); }
 .hero-grid { display: grid; gap: 18px; padding-top: 20px; padding-bottom: 48px; grid-template-areas: "head" "reel" "more"; }
-.hero-head { grid-area: head; display: flex; flex-direction: column; gap: 10px; }
+.hero-head { grid-area: head; display: flex; flex-direction: column; gap: 14px; }
+.byline { display: inline-flex; align-items: center; gap: 10px; align-self: flex-start; text-decoration: none; color: var(--text); }
+.byline img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(255, 255, 255, 0.18); }
+.byline > span { display: flex; flex-direction: column; line-height: 1.25; }
+.byline strong { font-size: 14px; font-weight: 700; }
+.byline strong + span { font-size: 13px; color: var(--muted); }
 .hero-more { grid-area: more; display: flex; flex-direction: column; gap: 18px; padding-top: 10px; }
 .hero-more .btn-primary, .nav-actions > .btn-primary { display: none; }
 .hero-tag { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; }
 .hero-tag strong { color: var(--text); font-weight: 600; }
 
 /* Swipe reel: one real set at a time, the visible one plays */
-.hero-reel { grid-area: reel; --card-w: clamp(170px, calc((100vh - 410px) * 0.478), 250px); margin: 0 calc(var(--pad) * -1); display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-@supports (height: 100svh) { .hero-reel { --card-w: clamp(170px, calc((100svh - 410px) * 0.478), 250px); } }
+.hero-reel { grid-area: reel; --card-w: clamp(170px, calc((100vh - 426px) * 0.478), 250px); margin: 0 calc(var(--pad) * -1); display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+@supports (height: 100svh) { .hero-reel { --card-w: clamp(170px, calc((100svh - 426px) * 0.478), 250px); } }
 .reel { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; padding: 4px calc(50% - var(--card-w) / 2); -webkit-overflow-scrolling: touch; }
 .reel::-webkit-scrollbar { display: none; }
 .reel:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
