@@ -81,7 +81,6 @@
   <div class="wrap hero-grid">
     <div class="hero-head">
       <a class="byline" href="#about">
-        <img src="assets/chris-avatar.jpg" alt="" width="64" height="64">
         <span><strong>Dr. Chris King, PT, DPT</strong><span>Physical therapist in Austin, Texas</span></span>
       </a>
       <h1>Movement intelligence, measured rep by rep.</h1>
@@ -137,38 +136,28 @@
 <!-- HOW IT WORKS -->
 <section id="how" class="wrap section">
   <div class="section-head">
-    <span class="eyebrow">How it works</span>
-    <h2>Movement intelligence, in four steps.</h2>
+    <h2>How it works</h2>
+    <p class="sub">Prop your phone up and film one set from the side or the front. No sensors and no app to download.</p>
   </div>
-  <ol class="steps">
-    <li class="step">
-      <svg class="step-icon" viewBox="0 0 32 32" aria-hidden="true"><rect x="9" y="3" width="14" height="26" rx="3"/><circle cx="16" cy="24" r="1.5"/></svg>
-      <h3><span class="step-n">1</span>Film</h3>
-      <p>Prop your phone up and do one set, from the side or the front. No sensors and no app to download.</p>
-    </li>
-    <li class="step">
-      <svg class="step-icon" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="6" r="2.5"/><path d="M16 9v9M10 13h12M16 18l-5 10M16 18l5 10"/><circle cx="10" cy="13" r="1.5"/><circle cx="22" cy="13" r="1.5"/><circle cx="11" cy="28" r="1.5"/><circle cx="21" cy="28" r="1.5"/></svg>
-      <h3><span class="step-n">2</span>Measure</h3>
-      <p>The camera tracks 33 body points on every frame, counts your reps and measures each one.</p>
-    </li>
-    <li class="step">
-      <svg class="step-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 17l7 7L27 8"/></svg>
-      <h3><span class="step-n">3</span>Judge</h3>
-      <p>Each rep is checked against rules Chris wrote as a physical therapist: depth, knee path, tempo, lean and lockout.</p>
-    </li>
-    <li class="step">
-      <svg class="step-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26h24"/><path d="M5 21l7-6 6 4 9-10"/><circle cx="27" cy="9" r="1.5"/></svg>
-      <h3><span class="step-n amber">4</span>Track</h3>
-      <p>Every set adds a data point, so you see the trend across weeks instead of a single set.</p>
-    </li>
-  </ol>
+  <div class="how">
+    <figure class="how-still">
+      <img src="assets/how-still.jpg" alt="Chris at the bottom of a goblet squat filmed from the side, with tracked joints, his hip and knee angles, and the cue Slow the way down." width="600" height="828" loading="lazy" decoding="async">
+      <span class="how-mark" style="left:35%;top:16%" aria-hidden="true">1</span>
+      <span class="how-mark" style="left:83%;top:36%" aria-hidden="true">2</span>
+      <span class="how-mark" style="left:7%;top:88.5%" aria-hidden="true">3</span>
+    </figure>
+    <ol class="how-list">
+      <li><strong>Tracks your body.</strong> The camera finds 33 body points on every frame and counts your reps.</li>
+      <li><strong>Measures each rep.</strong> Angles, depth, knee path and tempo are checked against rules Chris wrote as a physical therapist.</li>
+      <li><strong>Gives one cue.</strong> One thing to change on your next set, from the rep that needed it most.</li>
+    </ol>
+  </div>
 </section>
 
 <!-- A REAL SET -->
 <section id="set" class="wrap section">
   <div class="section-head">
-    <span class="eyebrow">A real set</span>
-    <h2>One set, read rep by rep.</h2>
+    <h2>What it caught in one of Chris’s sets</h2>
     <p class="sub">Chris filmed seven goblet squats from the front and let his knees cave on purpose. Here is what the lab caught.</p>
   </div>
 
@@ -199,55 +188,47 @@
 <!-- MOVEMENT PASSPORT -->
 <section id="passport" class="wrap section">
   <div class="section-head">
-    <span class="eyebrow">Movement Passport · In testing</span>
-    <h2>Your progress, charted like a growth dashboard.</h2>
-    <p class="sub">Every set you film adds a data point. Passport shows what changed, when it changed, and which cue moved it.</p>
+    <h2>Chris’s sets so far</h2>
+    <p class="sub">Five of Chris’s sets from December, read by the same rules you get. Movement Passport is in testing and will keep a log like this for you.</p>
   </div>
-
-  <div class="panel dash">
-    <p class="example-banner"><strong>Example data.</strong> This preview shows how Passport will chart progress. The numbers are made up for illustration and are not anyone’s real results.</p>
-    <div class="dash-head">
-      <div class="kpi">
-        <span class="kpi-label">Movement Score · squat</span>
-        <span class="kpi-value" id="kpiValue">82</span>
-        <span class="kpi-delta">Up 21 points in six weeks (example)</span>
-      </div>
-      <span class="pill pill-amber">Example data</span>
-    </div>
-
-    <figure class="chart chart-main">
-      <figcaption class="chart-title">Movement Score by week (1 to 6), out of 100</figcaption>
-      <div class="chart-box" id="scoreChart"></div>
-    </figure>
-
-    <div class="minis">
-      <figure class="mini">
-        <figcaption><span class="mini-name">Depth</span><span class="mini-val" id="depthVal"></span></figcaption>
-        <div class="chart-box" id="depthChart"></div>
-        <p class="mini-note">Share of reps that reached depth</p>
-      </figure>
-      <figure class="mini">
-        <figcaption><span class="mini-name">Knee path</span><span class="mini-val" id="kneeVal"></span></figcaption>
-        <div class="chart-box" id="kneeChart"></div>
-        <p class="mini-note">Reps with a knee caving in, per set. Lower is better</p>
-      </figure>
-      <figure class="mini">
-        <figcaption><span class="mini-name">Tempo</span><span class="mini-val" id="tempoVal"></span></figcaption>
-        <div class="chart-box" id="tempoChart"></div>
-        <p class="mini-note">Seconds on the way down</p>
-      </figure>
-      <figure class="mini">
-        <figcaption><span class="mini-name">Sets filmed</span><span class="mini-val" id="setsVal"></span></figcaption>
-        <div class="chart-box" id="setsChart"></div>
-        <p class="mini-note">Per week, six-week total above</p>
-      </figure>
-    </div>
-
-    <details class="numbers">
-      <summary>See the numbers</summary>
-      <div class="table-scroll"><table id="dashTable"></table></div>
-    </details>
-  </div>
+  <ol class="set-log">
+      <li>
+        <span class="log-date">Dec 23</span>
+        <span class="log-lift">Goblet squat, front</span>
+        <span class="log-dots" role="img" aria-label="7 reps, 3 knees caved in"><i class="ok"></i><i class="ok"></i><i class="in"></i><i class="in"></i><i class="ok"></i><i class="in"></i><i class="ok"></i></span>
+        <span class="log-flag">3 knees caved in</span>
+        <span class="log-cue">“Push both knees out over your toes.”</span>
+      </li>
+      <li>
+        <span class="log-date">Dec 28</span>
+        <span class="log-lift">Bodyweight squat, side</span>
+        <span class="log-dots" role="img" aria-label="5 reps, 5 stopped above depth"><i class="in"></i><i class="in"></i><i class="in"></i><i class="in"></i><i class="in"></i></span>
+        <span class="log-flag">5 stopped above depth</span>
+        <span class="log-cue">“Sit until your hip crease is level with your knees.”</span>
+      </li>
+      <li>
+        <span class="log-date">Dec 28</span>
+        <span class="log-lift">Goblet squat, side</span>
+        <span class="log-dots" role="img" aria-label="5 reps, 4 down in under 0.7 s"><i class="ok"></i><i class="in"></i><i class="in"></i><i class="in"></i><i class="in"></i></span>
+        <span class="log-flag">4 down in under 0.7 s</span>
+        <span class="log-cue">“Slow the way down.”</span>
+      </li>
+      <li>
+        <span class="log-date">Dec 28</span>
+        <span class="log-lift">Overhead press, side</span>
+        <span class="log-dots" role="img" aria-label="5 reps, 5 down in under 1.0 s"><i class="in"></i><i class="in"></i><i class="in"></i><i class="in"></i><i class="in"></i></span>
+        <span class="log-flag">5 down in under 1.0 s</span>
+        <span class="log-cue">“Lower it for a two count.”</span>
+      </li>
+      <li>
+        <span class="log-date">Dec 28</span>
+        <span class="log-lift">Dumbbell RDL, side</span>
+        <span class="log-dots" role="img" aria-label="5 reps, 5 down in under 1.5 s"><i class="in"></i><i class="in"></i><i class="in"></i><i class="in"></i><i class="in"></i></span>
+        <span class="log-flag">5 down in under 1.5 s</span>
+        <span class="log-cue">“Slow the way down.”</span>
+      </li>
+  </ol>
+  <p class="log-key" aria-hidden="true"><span><i class="ok"></i>Rep met the standard</span><span><i class="in"></i>Rep flagged</span></p>
 </section>
 
 <!-- ABOUT -->
@@ -255,7 +236,6 @@
   <div class="about panel">
     <img class="about-photo" src="assets/chris.jpg" alt="Dr. Chris King" width="640" height="800" loading="lazy" decoding="async">
     <div class="about-copy">
-      <span class="eyebrow">Who built this</span>
       <h2>Dr. Chris King, PT, DPT</h2>
       <p class="sub">I spent years treating patients and reviewing physical therapy care, then moved into data and growth analytics. Stratify puts both in one place: a clinician’s standards for every rep, and charts that show whether you’re getting better.</p>
       <div class="contact" id="contact">
@@ -265,13 +245,6 @@
           <a class="btn btn-ghost" href="https://x.com/chris_king345" target="_blank" rel="noopener"><svg class="x-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.9-6.4L6.3 22H3.2l7.3-8.3L1 2h6.3l4.4 5.9L18.9 2zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20z"/></svg>@chris_king345</a>
         </div>
       </div>
-      <ul class="cred-full">
-        <li><strong>Doctor of Physical Therapy</strong>Texas State University</li>
-        <li><strong>B.S. Exercise Science</strong>The University of Texas at Austin</li>
-        <li><strong>Published researcher</strong>Exercise science</li>
-        <li><strong>Clinical work</strong>Treated patients, then reviewed physical therapy care for health plans</li>
-        <li><strong>Data</strong>Growth analytics and data visualization, the thinking behind Passport</li>
-      </ul>
       <div class="cta-row">
         <a class="btn btn-primary" href="app/review/">Try it free</a>
       </div>
@@ -282,9 +255,9 @@
 <!-- LIMITS -->
 <section class="wrap section">
   <div class="limits">
-    <h2>What your phone can see, and what it can’t.</h2>
-    <div class="limit"><span class="label blue">The lab measures</span><p>Reps, depth, knee, hip and elbow angles, knee path, tempo, and how each one changes across a set.</p></div>
-    <div class="limit"><span class="label amber">It does not measure</span><p>Force, muscle activation, pain or injury. It does not diagnose. If a movement hurts, see a licensed clinician.</p></div>
+    <h2>What it measures</h2>
+    <div class="limit"><span class="label">It measures</span><p>Reps, depth, knee, hip and elbow angles, knee path, tempo, and how each one changes across a set.</p></div>
+    <div class="limit"><span class="label">It does not measure</span><p>Force, muscle activation, pain or injury. It does not diagnose. If a movement hurts, see a licensed clinician.</p></div>
   </div>
 </section>
 
@@ -292,7 +265,6 @@
 <section class="wrap section">
   <div class="guide-band">
     <div>
-      <span class="eyebrow">Free guide</span>
       <h2>The desk-day movement reset</h2>
       <p class="sub">Six rules from a physical therapist for people who sit most of the day. One page, about three minutes to read, nothing to sign up for.</p>
     </div>
